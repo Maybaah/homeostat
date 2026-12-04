@@ -27,7 +27,7 @@ _What we built, in one paragraph._
 - **Frontend:** React 19 + Vite, plain CSS (`frontend/`).
 - **Backend:** one Cloudflare Worker (`backend/`) that serves the built frontend and the `/api/*` routes.
 - **Shared:** TypeScript types for every request and response (`shared/`), imported by both sides.
-- **AI:** Gemini (`gemini-3.8-flash`, set in `backend/src/ai/gemini.ts`) through the official `@google/genai` SDK, on the free tier of a Google AI Studio key.
+- **AI:** Gemini (`gemini-3.8-flash`, falling back to `gemini-3.5-flash` and `gemini-2.5-flash` when it is overloaded; set in `backend/src/ai/gemini.ts`) through the official `@google/genai` SDK, on the free tier of a Google AI Studio key.
 - **Devices:** simulated smart home sensors (`backend/src/devices/simulator.ts`) until real hardware is plugged in.
 
 ## Getting started
