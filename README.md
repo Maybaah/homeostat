@@ -89,7 +89,7 @@ For answers the UI has to render, prefer `/api/json` with a schema over parsing 
 
 ## Demo
 
-_Link to the demo video or live deployment._
+Live: https://hackathon.maybaah.com
 
 ## Workflow
 
