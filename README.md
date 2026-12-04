@@ -26,8 +26,8 @@ _What we built, in one paragraph._
 
 - **Frontend:** React 19 + Vite, plain CSS (`src/`).
 - **Backend:** one Cloudflare Worker (`worker/`) that serves the built frontend and the `/api/*` routes.
-- **AI:** Claude (`claude-sonnet-5-5`, set in `worker/claude.ts`) through the official `@anthropic-ai/sdk`, with server-side refusal fallback enabled.
-- **Files:** images and PDFs go to Claude as-is; `.xlsx`/`.csv`/`.txt` are turned into text in the browser.
+- **AI:** Gemini (`gemini-3.8-flash`, set in `worker/gemini.ts`) through the official `@google/genai` SDK, on the free tier of a Google AI Studio key.
+- **Files:** images and PDFs go to Gemini as-is; `.xlsx`/`.csv`/`.txt` are turned into text in the browser.
 
 ## Getting started
 
@@ -37,7 +37,7 @@ Needs Node 20+.
 git clone https://github.com/Maybaah/hackathon418.git
 cd hackathon418
 npm install
-cp .dev.vars.example .dev.vars   # then paste your ANTHROPIC_API_KEY
+cp .dev.vars.example .dev.vars   # then paste your GEMINI_API_KEY from https://aistudio.google.com/apikey
 npm run dev                      # http://localhost:5173
 ```
 
@@ -50,7 +50,7 @@ If `npm install` reports blocked install scripts, run `npm install-scripts appro
 | `npm run build` | Production build into `dist/` |
 | `npm run deploy` | Build and deploy to Cloudflare (`wrangler login` once) |
 
-Before the first deploy, store the key as a secret: `npx wrangler secret put ANTHROPIC_API_KEY`.
+Before the first deploy, store the key as a secret: `npx wrangler secret put GEMINI_API_KEY`.
 
 ## API
 
@@ -68,7 +68,7 @@ Before the first deploy, store the key as a secret: `npx wrangler secret put ANT
 .
 ├── worker/
 │   ├── index.ts     routes: /api/health, /api/chat, /api/json, static assets
-│   └── claude.ts    model id, client, streaming and structured-output helpers
+│   └── gemini.ts    model id, client, streaming and structured-output helpers
 ├── src/
 │   ├── App.tsx      Chat and Structured JSON demo tabs
 │   ├── api.ts       fetch helpers for the routes above
@@ -81,7 +81,7 @@ Before the first deploy, store the key as a secret: `npx wrangler secret put ANT
 
 ## Adding a feature
 
-1. Put the prompt logic in `worker/claude.ts` (or a new file next to it).
+1. Put the prompt logic in `worker/gemini.ts` (or a new file next to it).
 2. Add a route in `worker/index.ts`.
 3. Call it from `src/api.ts` and build the screen in `src/`.
 
