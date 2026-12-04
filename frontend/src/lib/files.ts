@@ -1,4 +1,4 @@
-import type { Attachment } from "./api";
+import type { Attachment } from "@hackathon418/shared";
 
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 

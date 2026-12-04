@@ -1,13 +1,7 @@
 import { FinishReason, GoogleGenAI, type Content, type Part } from "@google/genai";
+import type { Attachment, ChatTurn } from "@hackathon418/shared";
 
 export const MODEL = "gemini-3.8-flash";
-
-export type Attachment =
-  | { kind: "image"; name: string; mediaType: string; data: string }
-  | { kind: "pdf"; name: string; data: string }
-  | { kind: "text"; name: string; text: string };
-
-export type ChatTurn = { role: "user" | "assistant"; content: string };
 
 const BLOCKED = new Set<string>([
   FinishReason.SAFETY,

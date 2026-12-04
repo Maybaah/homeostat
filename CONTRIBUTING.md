@@ -20,5 +20,10 @@ All code, comments, commit messages, issues and docs are written in English.
 
 ## Secrets
 
-- Never commit API keys. Put them in `.env`, which is ignored by git.
-- Add every new variable to `.env.example` with an empty value.
+- Never commit API keys. Backend secrets go in `backend/.dev.vars`, which is ignored by git.
+- Add every new variable to `backend/.dev.vars.example` with an empty value and to `Env` in `backend/src/env.ts`.
+
+## Before you push
+
+- Run `npm run check` from the root.
+- If you changed `shared/`, say so in the PR so the other side can catch up.

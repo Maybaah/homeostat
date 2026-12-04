@@ -55,3 +55,8 @@ textarea {
 .code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
 pre.code { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px; overflow: auto; }
 .error { color: #a12b2b; margin: 0; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.card { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.card small { color: var(--muted); }
+.card .value { font-size: 22px; }
