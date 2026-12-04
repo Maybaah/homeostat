@@ -87,7 +87,7 @@ Before the first deploy, store the key as a secret: `cd backend && npx wrangler 
 ## Who works where
 
 - Frontend work stays in `frontend/`, backend work in `backend/`.
-- `shared/` is the contract between the two. Change it first, in its own small PR or commit, and tell the other person. `npm run check` then shows every place on both sides that needs updating.
+- `shared/` is the contract between the two. Change it first, in its own small commit, and tell the other person. `npm run check` then shows every place on both sides that needs updating.
 - The backend can ship a route with simulated data before the real logic exists, so the frontend is never blocked.
 
 ## API

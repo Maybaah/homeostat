@@ -2,28 +2,20 @@
 
 All code, comments, commit messages, issues and docs are written in English.
 
-## Branches
+## Workflow
 
-- `main` must always run. Do not push broken code to it.
-- Work on short-lived branches: `feat/<topic>`, `fix/<topic>`, `chore/<topic>`.
-- Merge back with a merge commit or fast-forward. Do not squash.
+- Everyone commits straight to `main`. No branches or pull requests needed.
+- Each person owns a folder: one works in `frontend/`, the other in `backend/`. Do not edit the other folder without telling its owner.
+- `shared/` is the contract between the two. Change it in a separate commit and tell the other person.
+- `main` must always run: run `npm run check` before you push.
+- Run `git pull --rebase` before you push to keep history linear.
 
 ## Commits
 
 - Commit small and often.
 - One short line in the imperative mood: `Add speech-to-text endpoint`.
 
-## Pull requests
-
-- Keep them small so they can be reviewed in a few minutes.
-- One teammate approves before merge when there is time; during the final hours, merge freely and fix forward.
-
 ## Secrets
 
 - Never commit API keys. Backend secrets go in `backend/.dev.vars`, which is ignored by git.
 - Add every new variable to `backend/.dev.vars.example` with an empty value and to `Env` in `backend/src/env.ts`.
-
-## Before you push
-
-- Run `npm run check` from the root.
-- If you changed `shared/`, say so in the PR so the other side can catch up.
