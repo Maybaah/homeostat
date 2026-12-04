@@ -4,7 +4,7 @@ import type {
   BetaMessageParam,
 } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 
-export const MODEL = "claude-opus-5-5";
+export const MODEL = "claude-sonnet-5-5";
 const BETAS = ["server-side-fallback-2026-07-01"];
 
 export type Attachment =

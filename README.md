@@ -26,7 +26,7 @@ _What we built, in one paragraph._
 
 - **Frontend:** React 19 + Vite, plain CSS (`src/`).
 - **Backend:** one Cloudflare Worker (`worker/`) that serves the built frontend and the `/api/*` routes.
-- **AI:** Claude (`claude-opus-5-5`) through the official `@anthropic-ai/sdk`, with server-side refusal fallback enabled.
+- **AI:** Claude (`claude-sonnet-5-5`, set in `worker/claude.ts`) through the official `@anthropic-ai/sdk`, with server-side refusal fallback enabled.
 - **Files:** images and PDFs go to Claude as-is; `.xlsx`/`.csv`/`.txt` are turned into text in the browser.
 
 ## Getting started
