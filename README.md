@@ -24,26 +24,68 @@ _What we built, in one paragraph._
 
 ## Tech stack
 
-_To be decided at the event._
+- **Frontend:** React 19 + Vite, plain CSS (`src/`).
+- **Backend:** one Cloudflare Worker (`worker/`) that serves the built frontend and the `/api/*` routes.
+- **AI:** Claude (`claude-opus-5-5`) through the official `@anthropic-ai/sdk`, with server-side refusal fallback enabled.
+- **Files:** images and PDFs go to Claude as-is; `.xlsx`/`.csv`/`.txt` are turned into text in the browser.
 
 ## Getting started
 
+Needs Node 20+.
+
 ```bash
-git clone <repo-url>
-cd <repo-name>
-cp .env.example .env   # then fill in your API keys
+git clone https://github.com/Maybaah/hackathon418.git
+cd hackathon418
+npm install
+cp .dev.vars.example .dev.vars   # then paste your ANTHROPIC_API_KEY
+npm run dev                      # http://localhost:5173
 ```
 
-Run instructions will be added once the stack is chosen.
+If `npm install` reports blocked install scripts, run `npm install-scripts approve esbuild workerd` and `npm rebuild`.
+
+| Command | What it does |
+| ------- | ------------ |
+| `npm run dev` | Frontend and Worker together, with hot reload |
+| `npm run check` | TypeScript check |
+| `npm run build` | Production build into `dist/` |
+| `npm run deploy` | Build and deploy to Cloudflare (`wrangler login` once) |
+
+Before the first deploy, store the key as a secret: `npx wrangler secret put ANTHROPIC_API_KEY`.
+
+## API
+
+| Route | Body | Returns |
+| ----- | ---- | ------- |
+| `GET /api/health` | | `{ ok, model, key }` |
+| `POST /api/chat` | `{ system?, messages: [{role, content}], files? }` | Plain-text stream of the answer |
+| `POST /api/json` | `{ system?, prompt, schema, files? }` | JSON that matches `schema` (JSON Schema, `additionalProperties: false` on every object) |
+
+`files` is a list of attachments built by `readAttachment()` in `src/files.ts`; they are attached to the last user message.
 
 ## Project structure
 
 ```
 .
-├── docs/        notes, architecture, pitch material
-├── .github/     PR template
-└── README.md
+├── worker/
+│   ├── index.ts     routes: /api/health, /api/chat, /api/json, static assets
+│   └── claude.ts    model id, client, streaming and structured-output helpers
+├── src/
+│   ├── App.tsx      Chat and Structured JSON demo tabs
+│   ├── api.ts       fetch helpers for the routes above
+│   ├── files.ts     turns a picked File into an attachment
+│   └── styles.css
+├── docs/            notes, architecture, pitch material
+├── wrangler.jsonc   Worker config
+└── vite.config.ts
 ```
+
+## Adding a feature
+
+1. Put the prompt logic in `worker/claude.ts` (or a new file next to it).
+2. Add a route in `worker/index.ts`.
+3. Call it from `src/api.ts` and build the screen in `src/`.
+
+For answers the UI has to render, prefer `/api/json` with a schema over parsing free text.
 
 ## Demo
 
