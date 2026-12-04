@@ -26,7 +26,7 @@ _What we built, in one paragraph._
 
 - **Frontend:** React 19 + Vite, plain CSS (`src/`).
 - **Backend:** one Cloudflare Worker (`worker/`) that serves the built frontend and the `/api/*` routes.
-- **AI:** Gemini (`gemini-3.8-flash`, set in `worker/gemini.ts`) through the official `@google/genai` SDK, on the free tier of a Google AI Studio key.
+- **AI:** Gemini (`gemini-3.8-flash`, falling back to `gemini-3.5-flash` and `gemini-2.5-flash` when it is overloaded; set in `worker/gemini.ts`) through the official `@google/genai` SDK, on the free tier of a Google AI Studio key.
 - **Files:** images and PDFs go to Gemini as-is; `.xlsx`/`.csv`/`.txt` are turned into text in the browser.
 
 ## Getting started

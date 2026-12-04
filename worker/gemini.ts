@@ -1,6 +1,20 @@
-import { FinishReason, GoogleGenAI, type Content, type Part } from "@google/genai";
+import { ApiError, FinishReason, GoogleGenAI, type Content, type Part } from "@google/genai";
 
-export const MODEL = "gemini-3.8-flash";
+export const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
+export const MODEL = MODELS[0];
+
+async function withFallback<T>(call: (model: string) => Promise<T>): Promise<T> {
+  let lastError: unknown;
+  for (const model of MODELS) {
+    try {
+      return await call(model);
+    } catch (err) {
+      if (!(err instanceof ApiError) || ![429, 500, 503].includes(err.status)) throw err;
+      lastError = err;
+    }
+  }
+  throw lastError;
+}
 
 export type Attachment =
   | { kind: "image"; name: string; mediaType: string; data: string }
@@ -38,11 +52,13 @@ export function toContents(turns: ChatTurn[], files: Attachment[] = []): Content
 }
 
 export async function* streamChat(ai: GoogleGenAI, opts: { system?: string; contents: Content[] }) {
-  const stream = await ai.models.generateContentStream({
-    model: MODEL,
-    contents: opts.contents,
-    config: { systemInstruction: opts.system },
-  });
+  const stream = await withFallback((model) =>
+    ai.models.generateContentStream({
+      model,
+      contents: opts.contents,
+      config: { systemInstruction: opts.system },
+    }),
+  );
   for await (const chunk of stream) {
     if (chunk.text) yield chunk.text;
     const reason = chunk.candidates?.[0]?.finishReason;
@@ -56,15 +72,17 @@ export async function askJson(
   ai: GoogleGenAI,
   opts: { system?: string; contents: Content[]; schema: Record<string, unknown> },
 ) {
-  const res = await ai.models.generateContent({
-    model: MODEL,
-    contents: opts.contents,
-    config: {
-      systemInstruction: opts.system,
-      responseMimeType: "application/json",
-      responseJsonSchema: opts.schema,
-    },
-  });
+  const res = await withFallback((model) =>
+    ai.models.generateContent({
+      model,
+      contents: opts.contents,
+      config: {
+        systemInstruction: opts.system,
+        responseMimeType: "application/json",
+        responseJsonSchema: opts.schema,
+      },
+    }),
+  );
   const reason = res.candidates?.[0]?.finishReason;
   if ((reason && BLOCKED.has(reason)) || res.promptFeedback?.blockReason || !res.text) {
     throw new Error("The model declined this request.");
