@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "hackathon418",
   "version": "0.1.0",
   "private": true,
@@ -15,7 +15,7 @@
     "url": "git+https://github.com/Maybaah/hackathon418.git"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
+    "@google/genai": "^3.7.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "xlsx": "^0.18.5",
