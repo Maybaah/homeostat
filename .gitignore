@@ -34,3 +34,8 @@ data/raw/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Cloudflare
+.dev.vars
+.wrangler/
+!.dev.vars.example
