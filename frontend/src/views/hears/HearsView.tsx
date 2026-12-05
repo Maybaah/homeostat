@@ -1,13 +1,14 @@
-import { Info, Mic, MicOff, Play, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Info, Mic, MicOff, Play, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { ViewFrame } from "@/app/ViewFrame";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMode, useModules, useRooms } from "@/data";
 import { cn } from "@/lib/utils";
 import { Panel, SourceBadge } from "@/primitives";
 import { audioSession, useAudioSession, type Heard } from "./audioSession";
-import { HomeEvents, MicNodes, SensorGrid, TeachSound } from "./HearsSide";
+import { HomeEvents, MicNodes, SensorGrid, TeachSound, useHearsPick } from "./HearsSide";
 import { BROWSER_SOURCE, melSource, MIC_PROBLEM, prettyClass, SEVERITY_WORD } from "./labels";
 import { MelSpectrogram } from "./MelSpectrogram";
 
@@ -148,9 +149,75 @@ function DetectionCard() {
   const age = latest ? now - Date.parse(latest.at) : Infinity;
   const current = latest && age < CURRENT_MS && !(frame?.speech && age > 2500) ? latest : null;
   const active = listening || !!playing;
+  const pick = useHearsPick((s) => s.pick);
+  const setPick = useHearsPick((s) => s.setPick);
+
+  useEffect(() => {
+    if (!pick) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPick(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pick, setPick]);
 
   let body;
-  if (current) {
+  if (pick) {
+    const Icon = pick.severity === "info" ? Info : TriangleAlert;
+    const top = (pick.topk ?? []).slice(0, 4);
+    body = (
+      <div data-hears-pick={pick.id} className="fade-enter grid min-h-0 grid-cols-[minmax(0,1fr)_minmax(0,11rem)] gap-x-4">
+        <div className="flex min-w-0 flex-col justify-center gap-1">
+          <p className="flex items-center gap-2 text-label text-ink-2">
+            <Icon className={cn("size-4 shrink-0", pick.severity === "alert" ? "text-crit" : pick.severity === "warning" ? "text-warn" : "text-ink-3")} aria-hidden />
+            <span className="truncate">
+              Picked, <span className="readout">{pick.time}</span>
+            </span>
+          </p>
+          <p className="truncate text-readout leading-tight font-semibold text-ink">{pick.label}</p>
+          <p className="readout text-readout-sm text-ink">
+            <span className="font-sans">{pick.room}</span> · {pick.confidence.toFixed(2)}
+          </p>
+          <p className="line-clamp-2 text-meta text-ink-2">
+            Heard by{" "}
+            {pick.sources?.length
+              ? pick.sources.map((s, i) => (
+                  <span key={s.nodeId}>
+                    {i > 0 && ", "}
+                    <span className="text-ink">{s.nodeName}</span>
+                    <span className="readout">
+                      {" "}
+                      {s.confidence.toFixed(2)}
+                      {s.levelDb === undefined || s.levelDb === null ? "" : ` ${Math.round(s.levelDb)} dB`}
+                    </span>
+                  </span>
+                ))
+              : pick.origin === "twin"
+                ? "the twin's simulated microphone"
+                : pick.origin}
+          </p>
+        </div>
+        <div className="flex min-w-0 flex-col justify-center gap-1 border-l border-line-soft pl-4">
+          <p className="text-meta text-ink-3">Top classes at that moment</p>
+          {top.length === 0 ? (
+            <p className="text-meta text-ink-2">Not kept for this event.</p>
+          ) : (
+            <div className="grid grid-cols-[minmax(0,1fr)_2.5rem_max-content] items-center gap-x-2 gap-y-0.5">
+              {top.map((row, i) => (
+                <div key={row.label} className="contents">
+                  <span className={cn("truncate text-meta", i === 0 ? "font-semibold text-ink" : "text-ink-2")}>{prettyClass(row.label)}</span>
+                  <span className="h-2 rounded-[2px] bg-line-soft">
+                    <span className="block h-full rounded-[2px] bg-sound" style={{ width: `${Math.max(2, row.confidence * 100)}%`, opacity: i === 0 ? 1 : 0.55 }} />
+                  </span>
+                  <span className={cn("readout text-meta", i === 0 ? "text-ink" : "text-ink-3")}>{row.confidence.toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  } else if (current) {
     const severity = current.severity ?? "info";
     const Icon = severity === "info" ? Info : TriangleAlert;
     const headline = current.message?.split(" · ")[0] ?? current.label;
@@ -204,8 +271,24 @@ function DetectionCard() {
       data-tour="hears-detection"
       aria-live="polite"
       aria-label="Current detection"
-      className={cn("flex min-h-0 min-w-0 flex-col justify-center gap-1.5 rounded-panel border bg-well px-5 py-3", current ? "border-l-4 border-ink border-l-sound" : "border-line")}
+      className={cn(
+        "relative flex min-h-0 min-w-0 flex-col justify-center gap-1.5 rounded-panel border bg-well px-5 py-3",
+        pick ? "border-line-strong" : current ? "border-l-4 border-ink border-l-sound" : "border-line",
+      )}
     >
+      {pick && (
+        <Tooltip content="Back to the live detection (Esc)">
+          <button
+            type="button"
+            data-tour="hears-pick-dismiss"
+            aria-label="Dismiss the picked event"
+            onClick={() => setPick(null)}
+            className="pressable absolute top-2 right-2 grid size-7 place-items-center rounded-control text-ink-2 hover:bg-hover hover:text-ink"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        </Tooltip>
+      )}
       {body}
     </section>
   );

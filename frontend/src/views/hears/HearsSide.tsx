@@ -1,10 +1,13 @@
 import type { AudioEventSource, DataSource, Severity } from "@hackathon418/shared";
 import { CircleDot, Info, Smartphone, Trash2, TriangleAlert } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { create } from "zustand";
 import { Button } from "@/components/ui/button";
 import { useAudioEvents, useMode, useRooms } from "@/data";
 import { formatClock, formatClockShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { listItem } from "@/motion";
 import { Panel, SourceBadge } from "@/primitives";
 import { audioSession, useAudioSession } from "./audioSession";
 import { BROWSER_SOURCE, prettyClass, REPLACED_SENSORS } from "./labels";
@@ -13,8 +16,10 @@ import { useAudioNodes } from "./useAudioNodes";
 const EXAMPLES = 5;
 const CLIP_MS = 3000;
 
-type Row = {
+export type Row = {
   id: string;
+  label: string;
+  topk?: { label: string; confidence: number }[];
   time: string;
   message: string;
   confidence: number;
@@ -25,6 +30,12 @@ type Row = {
   source: DataSource;
   sources?: AudioEventSource[];
 };
+
+/** The event picked from the timeline; the detection card shows it until it is dismissed. */
+export const useHearsPick = create<{ pick: Row | null; setPick: (pick: Row | null) => void }>((set) => ({
+  pick: null,
+  setPick: (pick) => set({ pick }),
+}));
 
 const dbText = (db: number | undefined | null) => (db === undefined || db === null ? "" : ` ${Math.round(db)} dB`);
 
@@ -39,6 +50,8 @@ function useHomeEventRows(): Row[] {
       .reverse()
       .map<Row>((event) => ({
         id: event.id,
+        label: prettyClass(event.label),
+        topk: event.topk,
         time: formatClock(event.t),
         message: event.homeEvent?.message ?? `${prettyClass(event.label)} · ${roomName(event.room)}`,
         confidence: event.confidence,
@@ -53,6 +66,7 @@ function useHomeEventRows(): Row[] {
       .filter((h) => h.delivery === "local" || h.delivery === "failed")
       .map<Row>((h) => ({
         id: h.id,
+        label: h.label,
         time: new Date(h.at).toLocaleTimeString("en-GB"),
         message: `${h.label} · ${roomName(h.room)}`,
         confidence: h.confidence,
@@ -120,48 +134,163 @@ export function MicNodes() {
   );
 }
 
+const TONE: Record<Severity, string> = { info: "bg-sound", warning: "bg-warn", alert: "bg-crit" };
+
+function ScrubStrip({ rows, scrub, picked, onScrub, onPick }: { rows: Row[]; scrub: string | null; picked: string | null; onScrub: (id: string | null) => void; onPick: (row: Row) => void }) {
+  const ordered = useMemo(() => [...rows].reverse(), [rows]);
+  const strip = useRef<HTMLDivElement | null>(null);
+  const index = scrub ? ordered.findIndex((row) => row.id === scrub) : -1;
+  const at = index >= 0 ? ordered[index] : null;
+  const nearest = (clientX: number): Row | null => {
+    const rect = strip.current?.getBoundingClientRect();
+    if (!rect || ordered.length === 0) return null;
+    const f = Math.min(0.9999, Math.max(0, (clientX - rect.left) / rect.width));
+    return ordered[Math.floor(f * ordered.length)];
+  };
+  const step = (delta: number) => {
+    const next = ordered[Math.min(ordered.length - 1, Math.max(0, (index < 0 ? ordered.length - 1 : index) + delta))];
+    if (next) onScrub(next.id);
+  };
+  return (
+    <div className="sticky top-0 z-10 -mt-1 bg-well pt-1 pb-2">
+      <div
+        ref={strip}
+        data-tour="hears-scrub"
+        role="slider"
+        tabIndex={0}
+        aria-label="Scrub through home events, oldest on the left"
+        aria-valuemin={1}
+        aria-valuemax={ordered.length}
+        aria-valuenow={index >= 0 ? index + 1 : ordered.length}
+        aria-valuetext={at ? `${at.time}, ${at.label}, ${at.confidence.toFixed(2)}` : "newest event"}
+        className="relative flex h-8 cursor-ew-resize touch-none items-end gap-px rounded-tag border-b border-line-strong"
+        onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+        onPointerMove={(event) => onScrub(nearest(event.clientX)?.id ?? null)}
+        onPointerLeave={() => onScrub(null)}
+        onClick={(event) => {
+          const row = nearest(event.clientX);
+          if (row) onPick(row);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") step(-1);
+          else if (event.key === "ArrowRight") step(1);
+          else if (event.key === "Enter" && at) onPick(at);
+          else return;
+          event.preventDefault();
+        }}
+        onBlur={() => onScrub(null)}
+      >
+        {ordered.map((row) => (
+          <span key={row.id} className="flex h-full min-w-0 flex-1 items-end justify-center">
+            <span
+              className={cn(
+                "grow-enter w-full max-w-2 rounded-t-[2px] transition-opacity duration-[120ms] ease-instrument",
+                TONE[row.severity],
+                row.id === scrub || row.id === picked ? "opacity-100" : scrub || picked ? "opacity-35" : "opacity-70",
+                row.id === picked && "outline-1 outline-offset-1 outline-ink",
+              )}
+              style={{ height: `${Math.round(25 + 75 * Math.min(1, Math.max(0, row.confidence)))}%` }}
+            />
+          </span>
+        ))}
+        {at && (
+          <span
+            data-scrub-tip
+            className="readout pointer-events-none absolute bottom-full z-20 mb-1 rounded-panel border border-line-strong bg-raised px-3 py-2 text-meta whitespace-nowrap text-ink shadow-float"
+            style={index / ordered.length > 0.5 ? { right: `${100 - ((index + 1) / ordered.length) * 100}%` } : { left: `${(index / ordered.length) * 100}%` }}
+          >
+            {at.time} <span className="font-sans font-semibold">{at.label}</span> {at.confidence.toFixed(2)}
+          </span>
+        )}
+      </div>
+      <p className="flex justify-between pt-0.5 text-meta text-ink-3">
+        <span className="readout">{ordered[0]?.time}</span>
+        <span>{ordered.length} events in order, bar height is confidence</span>
+        <span className="readout">{ordered[ordered.length - 1]?.time}</span>
+      </p>
+    </div>
+  );
+}
+
 export function HomeEvents() {
   const rows = useHomeEventRows();
   const mode = useMode();
+  const pick = useHearsPick((s) => s.pick);
+  const setPick = useHearsPick((s) => s.setPick);
+  const [scrub, setScrub] = useState<string | null>(null);
+  const list = useRef<HTMLOListElement | null>(null);
+
+  useEffect(() => {
+    if (!scrub) return;
+    const el = [...(list.current?.children ?? [])].find((child) => (child as HTMLElement).dataset.eventId === scrub);
+    el?.scrollIntoView({ block: "nearest" });
+  }, [scrub]);
+
+  const toggle = (row: Row) => setPick(pick?.id === row.id ? null : row);
+
   return (
     <Panel title="Home events" note={mode === "replay" ? "recording: nothing is sent" : "what the home was told"} className="min-h-40 flex-1" bodyClassName="scroll-quiet overflow-y-auto">
       {rows.length === 0 ? (
         <p className="text-label text-ink-2">No events yet. Sounds the microphone, a sample or the twin produce are listed here, newest first.</p>
       ) : (
-        <ol data-tour="hears-timeline">
-          {rows.map((row) => {
-            const Icon = row.severity === "info" ? Info : TriangleAlert;
-            const hasConfidence = /\d\.\d\d$/.test(row.message);
-            return (
-              <li key={row.id} data-event-sources={row.sources?.map((s) => s.nodeId).join(",")} className="flex flex-wrap items-center gap-x-2 border-t border-line-soft py-1 first:border-t-0">
-                <span className="readout shrink-0 text-meta text-ink-3">{row.time}</span>
-                <Icon className={cn("size-4 shrink-0", row.severity === "alert" ? "text-crit" : row.severity === "warning" ? "text-warn" : "text-ink-3")} aria-hidden />
-                <span className="min-w-0 flex-1 truncate text-label text-ink">
-                  {row.message}
-                  {!hasConfidence && <span className="readout text-ink-2"> · {row.confidence.toFixed(2)}</span>}
-                </span>
-                <span className="shrink-0 text-meta text-ink-3">{row.origin}</span>
-                <SourceBadge source={row.source} size="dot" />
-                {row.sources && row.sources.length > 1 && (
-                  <span className="w-full truncate pl-[4.25rem] text-meta text-ink-3">
-                    heard by{" "}
-                    {row.sources.map((s, i) => (
-                      <span key={s.nodeId}>
-                        {i > 0 && ", "}
-                        <span className={i === 0 ? "text-ink-2" : undefined}>{s.nodeName}</span>
-                        <span className="readout">
-                          {" "}
-                          {s.room} {s.confidence.toFixed(2)}
-                          {dbText(s.levelDb)}
-                        </span>
+        <>
+          <ScrubStrip rows={rows} scrub={scrub} picked={pick?.id ?? null} onScrub={setScrub} onPick={toggle} />
+          <ol ref={list} data-tour="hears-timeline">
+            <AnimatePresence initial={false}>
+              {rows.map((row) => {
+                const Icon = row.severity === "info" ? Info : TriangleAlert;
+                const hasConfidence = /\d\.\d\d$/.test(row.message);
+                const picked = pick?.id === row.id;
+                return (
+                  <motion.li
+                    key={row.id}
+                    layout="position"
+                    {...listItem}
+                    data-event-id={row.id}
+                    data-event-sources={row.sources?.map((s) => s.nodeId).join(",")}
+                    className="border-t border-line-soft first:border-t-0"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={picked}
+                      title={picked ? "Shown in the detection card. Click to dismiss." : "Show this event in the detection card"}
+                      onClick={() => toggle(row)}
+                      className={cn(
+                        "flex w-full flex-wrap items-center gap-x-2 border-l-2 py-1 pr-1 pl-1.5 text-left hover:bg-hover",
+                        picked ? "border-ink bg-raised" : row.id === scrub ? "border-transparent bg-hover" : "border-transparent",
+                      )}
+                    >
+                      <span className="readout shrink-0 text-meta text-ink-3">{row.time}</span>
+                      <Icon className={cn("size-4 shrink-0", row.severity === "alert" ? "text-crit" : row.severity === "warning" ? "text-warn" : "text-ink-3")} aria-hidden />
+                      <span className="min-w-0 flex-1 truncate text-label text-ink">
+                        {row.message}
+                        {!hasConfidence && <span className="readout text-ink-2"> · {row.confidence.toFixed(2)}</span>}
                       </span>
-                    ))}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+                      <span className="shrink-0 text-meta text-ink-3">{row.origin}</span>
+                      <SourceBadge source={row.source} size="dot" />
+                      {row.sources && row.sources.length > 1 && (
+                        <span className="w-full truncate pl-[4.25rem] text-meta text-ink-3">
+                          heard by{" "}
+                          {row.sources.map((s, i) => (
+                            <span key={s.nodeId}>
+                              {i > 0 && ", "}
+                              <span className={i === 0 ? "text-ink-2" : undefined}>{s.nodeName}</span>
+                              <span className="readout">
+                                {" "}
+                                {s.room} {s.confidence.toFixed(2)}
+                                {dbText(s.levelDb)}
+                              </span>
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </button>
+                  </motion.li>
+                );
+              })}
+            </AnimatePresence>
+          </ol>
+        </>
       )}
     </Panel>
   );
