@@ -71,7 +71,7 @@ def run_pass(
     pred = np.zeros((C, P, n), dtype=np.int8)
     ptrue = np.zeros((C, P, n), dtype=np.float32)
     calib: dict[str, list] = {"thermal": [], "pir": [], "csi": [], "hint": {"nilm": [0, 0], "audio": [0, 0]}}
-    committer = RoomCommitter()
+    committer = RoomCommitter(hold_s=1.0)
     prev_room: dict[str, str | None] = {p: None for p in day.people}
     variants = ("hybrid", "motion_only", "habit_only")
     hpred = {v: np.full((P, n), -1, dtype=np.int16) for v in variants}
@@ -250,11 +250,11 @@ class EvalSetup:
     source: str
 
 
-def fixture_setup(hours: float = 24.0, train_days: int = 7) -> EvalSetup:
+def fixture_setup(hours: float = 24.0, train_days: int = 7, start_h: float = 0.0) -> EvalSetup:
     return EvalSetup(
-        calib_day=make_day(101, hours=hours),
-        test_day=make_day(0, hours=hours),
-        train_days=[make_day(200 + i, hours=hours) for i in range(train_days)],
+        calib_day=make_day(101, start_h=start_h, hours=hours),
+        test_day=make_day(0, start_h=start_h, hours=hours),
+        train_days=[make_day(200 + i) for i in range(train_days)],
         devices=fixture_devices(),
         installed=full_install(make_day(0, hours=0.01).graph),
         source="presence fixture day (own 7-room terrace, activity chains)",

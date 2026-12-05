@@ -67,6 +67,7 @@ class PresenceSim:
                 walls, floors = graph.walls_between(room, rx.room)
                 self.pair_offset[(room, rx.id)] = self.rng.normal(0, 1.5 + 1.5 * (walls + floors))
         self.shadow: dict[tuple[str, str], float] = {}
+        self.visit_offset: dict[str, float] = {}
         self.thermal = {r: ThermalArraySim(graph.spec[r], self.rng) for r in installed.get("thermal", set()) if r in graph.spec}
         self.pir = PirSim(self.rng)
         self.csi = CsiSim(self.rng)
@@ -100,6 +101,9 @@ class PresenceSim:
                 self.target[p] = self.graph.spec[tp.room].center if transit else self._spot(tp.room)
                 self.room[p] = tp.room
                 self.entered[p] = t
+                for d in self.devices:
+                    if d.person == p:
+                        self.visit_offset[d.id] = float(self.rng.normal(-4.0, 3.0))
             x, y = self.pos[p]
             tx, ty = self.target[p]
             d = float(np.hypot(tx - x, ty - y))
@@ -157,15 +161,15 @@ class PresenceSim:
             for rx in self.receivers:
                 key = (d.id, rx.id)
                 s = self.shadow.get(key, 0.0)
-                s = rho * s + np.sqrt(1 - rho**2) * self.rng.normal(0, 3.5)
+                s = rho * s + np.sqrt(1 - rho**2) * self.rng.normal(0, 5.0)
                 self.shadow[key] = s
                 if loc is None:
                     continue
                 room, xy = loc
                 carried = self.device_room.get(d.id) is None
-                body = -3.0 if carried else 0.0
+                body = self.visit_offset.get(d.id, -3.0) if carried else 0.0
                 mu = float(expected_rssi(self.graph, room, np.array(xy), rx, TX_DBM_AT_1M.get(d.kind, -60.0), self.pl)[0])
-                rssi = mu + self.tx_offset[d.id] + self.pair_offset[(room, rx.id)] + body + s + self.rng.normal(0, 2.0)
+                rssi = mu + self.tx_offset[d.id] + self.pair_offset[(room, rx.id)] + body + s + self.rng.normal(0, 3.0)
                 if rssi >= self.pl.sensitivity_dbm and self.rng.random() < self.pl.p_adv:
                     out.ble.append((d.id, rx.id, round(float(rssi), 1)))
         occupants: dict[str, list[str]] = {}
