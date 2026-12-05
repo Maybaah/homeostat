@@ -51,8 +51,11 @@ def test_no_complaint(text):
 
 def test_falls_back_when_worker_unreachable(monkeypatch):
     monkeypatch.setattr(parser, "WORKER_URL", "http://127.0.0.1:9")
+    monkeypatch.setitem(parser._backoff, "until", 0.0)
     intent, reason = parse("too bright", "ben", ["ava", "ben", "cleo"])
     assert intent is not None and intent.parser == "deterministic"
+    again, reason2 = parse("too loud", "ben", ["ava", "ben", "cleo"])
+    assert again.dimension == "volume" and "retry in" in reason2
     assert reason and "worker unavailable" in reason
 
 
@@ -67,6 +70,7 @@ def test_worker_path(monkeypatch):
             200, json={"complaint": True, "person": "Cleo", "dimension": "light", "direction": -1, "magnitude": 2}
         )
 
+    monkeypatch.setitem(parser._backoff, "until", 0.0)
     transport = httpx.MockTransport(handler)
     real = httpx.Client
     monkeypatch.setattr(httpx, "Client", lambda **kw: real(transport=transport, **kw))

@@ -1,5 +1,6 @@
 import os
 import re
+import time
 from dataclasses import dataclass
 
 import httpx
@@ -138,12 +139,20 @@ def parse_with_worker(text: str, person: str, people: list[str], timeout: float 
     return Intent(who, dim, direction, mag, "gemini")
 
 
+_backoff = {"until": 0.0, "reason": ""}
+BACKOFF_S = 60.0
+
+
 def parse(text: str, person: str, people: list[str], use_worker: bool = True) -> tuple[Intent | None, str | None]:
-    """Worker first when reachable and keyed, else the deterministic parser. Returns (intent, fallback reason)."""
+    """Worker first when reachable and keyed, else the deterministic parser. Returns (intent, fallback reason).
+    After a worker failure the worker is skipped for BACKOFF_S so a dead Worker does not slow every message."""
     reason = None
-    if use_worker:
+    if use_worker and time.monotonic() < _backoff["until"]:
+        reason = f"{_backoff['reason']} (retry in {_backoff['until'] - time.monotonic():.0f}s)"
+    elif use_worker:
         try:
             return parse_with_worker(text, person, people), None
         except Exception as exc:  # noqa: BLE001
             reason = f"worker unavailable: {type(exc).__name__}: {exc}"[:200]
+            _backoff.update(until=time.monotonic() + BACKOFF_S, reason=reason)
     return parse_deterministic(text, person), reason
