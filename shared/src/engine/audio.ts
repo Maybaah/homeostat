@@ -44,6 +44,8 @@ export type AudioEventRequest = {
   confidence: number;
   topk?: { label: string; confidence: number }[];
   fewShot?: boolean;
+  device?: string;
+  classId?: string;
 };
 
 export type AudioEventResponse = { event: AudioEvent; traceId: string };
