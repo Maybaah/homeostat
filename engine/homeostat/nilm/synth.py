@@ -9,8 +9,13 @@ from .disaggregator import ARTIFACTS, SAMPLE_S
 
 LONG_CYCLE = frozenset({"washing_machine", "dishwasher"})
 ALIASES = {
-    "washer": "washing_machine", "washingmachine": "washing_machine", "washing machine": "washing_machine",
-    "dish_washer": "dishwasher", "dish washer": "dishwasher", "fridge_freezer": "fridge", "fridge freezer": "fridge",
+    "washer": "washing_machine",
+    "washingmachine": "washing_machine",
+    "washing machine": "washing_machine",
+    "dish_washer": "dishwasher",
+    "dish washer": "dishwasher",
+    "fridge_freezer": "fridge",
+    "fridge freezer": "fridge",
     "microwave_oven": "microwave",
 }
 
@@ -57,8 +62,16 @@ class MainsSynth:
         self.fridge_auto = fridge
         self._fridge_wait = int(self.rng.choice(library.fridge_off_s) // SAMPLE_S) if fridge else 0
 
-    def switch(self, appliance: str, on: bool, *, room: str | None = None, label: str | None = None,
-               nominal_w: float | None = None, person: str | None = None) -> str | None:
+    def switch(
+        self,
+        appliance: str,
+        on: bool,
+        *,
+        room: str | None = None,
+        label: str | None = None,
+        nominal_w: float | None = None,
+        person: str | None = None,
+    ) -> str | None:
         a = canonical(appliance)
         if a in self.lib.activations:
             if on:

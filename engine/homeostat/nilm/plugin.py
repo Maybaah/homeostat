@@ -75,15 +75,28 @@ def setup(engine: Engine) -> None:
         m["lagS"] = lag * SAMPLE_S
         det = info.get("detector")
         if det:
-            m.update({"detectW": det["detectW"], "f1Detector": det["testF1AtDetectW"]})
+            m.update(
+                {
+                    k: v
+                    for k, v in (
+                        ("detectW", det.get("detectW")),
+                        ("detectP", det.get("detectP")),
+                        ("minOnSamples", det.get("minOnSamples")),
+                        ("f1Detector", det.get("testF1AtDetectW", det.get("testF1Detector"))),
+                    )
+                    if v is not None
+                }
+            )
+        status = info.get("status", "ready")
         engine.register(
             ModuleInfo(
                 id=MODEL_PREFIX + app_id,
                 area=AREA,
                 label=f"seq2point: {info['label']}",
                 kind="model",
-                description=f"{info['label']} power from the mains total alone (6 s samples, 599-sample window)",
-                status="ready",
+                description=f"{info['label']} power from the mains total alone (6 s samples, 599-sample window)"
+                + (f"; degraded: {info['statusNote']}" if status == "degraded" and info.get("statusNote") else ""),
+                status=status,
                 source=model_src,
                 card=ModelCard(
                     architecture=card["architecture"],
@@ -113,8 +126,9 @@ def setup(engine: Engine) -> None:
             area=AREA,
             label="Appliance on/off detector",
             kind="algorithm",
-            description=f"Threshold per appliance on the seq2point estimate with a {dis.min_on}-sample "
-            "debounce; emits nilm.appliance",
+            description="Per appliance: on-probability (or power) threshold and minimum-on debounce tuned on "
+            "houses 1/5 validation; washer, dishwasher and microwave cannot switch on while the kettle is on; "
+            "emits nilm.appliance",
             status="ready",
             source=model_src,
         )

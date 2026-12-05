@@ -21,9 +21,21 @@ class ApplianceModel:
     session: ort.InferenceSession
     card: dict = field(default_factory=dict)
     detect_w: float = 0.0
+    detect_p: float | None = None
+    min_on: int | None = None
+    suppressed_by: tuple[str, ...] = ()
 
     def run(self, windows: np.ndarray) -> np.ndarray:
-        return self.session.run(None, {"mains_w": windows.astype(np.float32, copy=False)})[0].astype(np.float64)
+        return self.run_both(windows)[0]
+
+    def run_both(self, windows: np.ndarray) -> tuple[np.ndarray, np.ndarray | None]:
+        out = self.session.run(None, {"mains_w": windows.astype(np.float32, copy=False)})
+        return out[0].astype(np.float64), (out[1].astype(np.float64) if len(out) > 1 else None)
+
+    def raw_on(self, watts: float, prob: float | None) -> bool:
+        if prob is not None and self.detect_p is not None:
+            return prob >= self.detect_p
+        return watts >= self.detect_w
 
 
 def load_card(artifacts: Path = ARTIFACTS) -> dict:
@@ -50,6 +62,9 @@ def load_models(
             sess,
             info,
             float(info.get("detectW", info["onW"])),
+            info.get("detectP"),
+            info.get("minOnSamples"),
+            tuple(info.get("suppressedBy", ())),
         )
     return models
 
@@ -134,25 +149,38 @@ class StreamingDisaggregator:
         self.count += len(new)
         t0 = time.perf_counter()
         windows = online_windows(self.buf, len(new), self.lag)
-        est = np.stack([m.run(windows) for m in self.models.values()], axis=1)
+        outs = [m.run_both(windows) for m in self.models.values()]
         self.latency_ms = (time.perf_counter() - t0) * 1000
         self.calls += 1
+        keys = list(self.models)
         rows = []
-        for r in est:
+        for i in range(len(new)):
+            raw = {}
+            for k, (w, p) in zip(keys, outs, strict=True):
+                raw[k] = self.models[k].raw_on(float(w[i]), None if p is None else float(p[i]))
             row = []
-            for j, (k, m) in enumerate(self.models.items()):
-                w = float(r[j])
-                raw_on = w >= m.detect_w
+            for k, (w, p) in zip(keys, outs, strict=True):
+                m = self.models[k]
+                wi = float(w[i])
+                raw_on = raw[k]
+                if raw_on and not self.state[k] and any(raw.get(s) or self.state.get(s) for s in m.suppressed_by):
+                    raw_on = False
                 changed = False
                 if raw_on != self.state[k]:
                     self._streak[k] += 1
-                    if self._streak[k] >= (self.min_on if raw_on else self.min_off):
+                    need = (m.min_on or self.min_on) if raw_on else self.min_off
+                    if self._streak[k] >= need:
                         self.state[k] = raw_on
                         self._streak[k] = 0
                         changed = True
                 else:
                     self._streak[k] = 0
-                row.append(Estimate(k, w, self.state[k], confidence(w, m.detect_w, self.state[k]), changed))
+                if p is not None and m.detect_p is not None:
+                    pi = float(p[i])
+                    conf = round(pi if self.state[k] else 1.0 - pi, 3)
+                else:
+                    conf = confidence(wi, m.detect_w, self.state[k])
+                row.append(Estimate(k, wi, self.state[k], conf, changed))
             rows.append(row)
         return rows
 

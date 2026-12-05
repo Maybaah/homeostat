@@ -7,6 +7,7 @@ import pytest
 from homeostat.nilm.disaggregator import (
     HALF,
     WINDOW,
+    ApplianceModel,
     StreamingDisaggregator,
     disaggregate_offline,
     load_card,
@@ -66,7 +67,7 @@ def test_streaming_detects_kettle_on_and_off(models, segment):
     dis = StreamingDisaggregator({"kettle": models["kettle"]}, lag=5)
     events = []
     for i in range(0, len(mains), 37):
-        rows = dis.push(mains[i:i + 37])
+        rows = dis.push(mains[i : i + 37])
         for j, row in enumerate(rows):
             if row[0].changed:
                 events.append((i + j - dis.lag, row[0].on))
@@ -104,3 +105,42 @@ def test_synth_splices_real_activation_on_base_load():
         assert agg >= truth.get("kettle", 0.0)
     assert max(seen) == trace.max() >= 2000
     assert "kettle" not in synth.running
+
+
+class _FixedSession:
+    def __init__(self, watts: float, prob: float | None):
+        self.watts, self.prob = watts, prob
+
+    def run(self, _names, feeds):
+        n = len(feeds["mains_w"])
+        out = [np.full(n, self.watts, np.float32)]
+        if self.prob is not None:
+            out.append(np.full(n, self.prob, np.float32))
+        return out
+
+
+def test_kettle_suppresses_washer_onset_and_min_on_is_per_model():
+    kettle = ApplianceModel(
+        "kettle", "Kettle", 2000.0, 3100.0, _FixedSession(2500.0, 0.9), detect_w=2000.0, detect_p=0.5
+    )
+    washer = ApplianceModel(
+        "washing_machine",
+        "Washer",
+        20.0,
+        2500.0,
+        _FixedSession(800.0, 0.9),
+        detect_w=20.0,
+        detect_p=0.5,
+        suppressed_by=("kettle",),
+    )
+    micro = ApplianceModel(
+        "microwave", "Microwave", 200.0, 3000.0, _FixedSession(900.0, 0.9), detect_w=200.0, detect_p=0.5, min_on=5
+    )
+    dis = StreamingDisaggregator({"kettle": kettle, "washing_machine": washer, "microwave": micro}, lag=5)
+    rows = dis.push(np.full(6, 3000.0))
+    assert [r[0].on for r in rows] == [False, True, True, True, True, True]
+    assert not any(r[1].on for r in rows)
+    assert [r[2].on for r in rows] == [False, False, False, False, True, True]
+    kettle.session = _FixedSession(0.0, 0.05)
+    rows = dis.push(np.full(4, 300.0))
+    assert rows[-1][1].on and not rows[-1][0].on
