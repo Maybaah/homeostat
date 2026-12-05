@@ -79,8 +79,10 @@ class DeviceRegistry:
     def upsert(self, device_id: str, kind: str, now_iso: str, **fields: Any) -> tuple[HardwareDevice, bool]:
         dev = self.devices.get(device_id)
         new = dev is None
-        simulated = bool(fields.get("simulated")) if fields.get("simulated") is not None else (
-            bool(dev.simulated) if dev else False
+        simulated = (
+            bool(fields.get("simulated"))
+            if fields.get("simulated") is not None
+            else (bool(dev.simulated) if dev else False)
         )
         if dev is None:
             dev = HardwareDevice(

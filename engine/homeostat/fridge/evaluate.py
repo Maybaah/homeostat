@@ -79,7 +79,13 @@ def run(model: str, scales: tuple[float, ...] = (0.5, 0.33)) -> dict:
         truth = {canon(x) for x in labels[held]}
         a, b, c = score(pred, truth)
         loo = [loo[0] + a, loo[1] + b, loo[2] + c]
-        per_image[held] = {"threshold": k[0], "minVotes": k[1], "predicted": sorted(pred), "truth": sorted(truth), **prf(a, b, c)}
+        per_image[held] = {
+            "threshold": k[0],
+            "minVotes": k[1],
+            "predicted": sorted(pred),
+            "truth": sorted(truth),
+            **prf(a, b, c),
+        }
     return {
         "model": model,
         "scales": list(scales),

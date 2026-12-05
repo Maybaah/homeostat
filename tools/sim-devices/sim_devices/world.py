@@ -89,7 +89,7 @@ class Person:
         return self.walk[-1][0], 0.0
 
     def position(self, t: float) -> tuple[float, float, int]:
-        room, since = self.at(t)
+        room, _ = self.at(t)
         x, y, floor = ROOMS[room]
         phase = _stable(self.id) % 100
         return (
@@ -107,7 +107,9 @@ class World:
     def __init__(self, walks: dict[str, str] | None = None, seed: int = 7):
         self.rng = random.Random(seed)
         walks = walks or DEFAULT_WALKS
-        self.people = [Person(pid, parse_walk(spec), random.Random(seed + i)) for i, (pid, spec) in enumerate(walks.items())]
+        self.people = [
+            Person(pid, parse_walk(spec), random.Random(seed + i)) for i, (pid, spec) in enumerate(walks.items())
+        ]
 
     def occupants(self, room: str, t: float) -> list[Person]:
         return [p for p in self.people if p.at(t)[0] == room]

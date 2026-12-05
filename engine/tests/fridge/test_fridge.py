@@ -32,9 +32,11 @@ class FakeRecognizer:
         return []
 
     def detect(self, data):
-        dets = [Detection("eggs", 0.8, {"x": 0, "y": 0, "w": 0.5, "h": 0.5}, 3),
-                Detection("milk", 0.6, {"x": 0.5, "y": 0, "w": 0.5, "h": 0.5}, 2),
-                Detection("butter", 0.4, {"x": 0, "y": 0.5, "w": 0.5, "h": 0.5}, 1)]
+        dets = [
+            Detection("eggs", 0.8, {"x": 0, "y": 0, "w": 0.5, "h": 0.5}, 3),
+            Detection("milk", 0.6, {"x": 0.5, "y": 0, "w": 0.5, "h": 0.5}, 2),
+            Detection("butter", 0.4, {"x": 0, "y": 0.5, "w": 0.5, "h": 0.5}, 1),
+        ]
         return dets, {"crops": 4, "width": 320, "height": 240, "ms": 5.0}
 
 
@@ -50,6 +52,7 @@ def make(monkeypatch, tmp_path, recognizer=FakeRecognizer, gemini=None):
     monkeypatch.setenv("HOMEOSTAT_WORKER_URL", "http://127.0.0.1:9")
     monkeypatch.setattr(LocalRecognizer, "from_card", classmethod(lambda cls: recognizer()))
     if gemini is not None:
+
         async def available(self):
             return True, "ok"
 
@@ -126,24 +129,43 @@ def test_latest_camera_frame(monkeypatch, tmp_path):
 
 
 def test_gemini_path_preferred(monkeypatch, tmp_path):
-    g = {"items": [{"name": "Eggs", "confidence": 0.95}, {"name": "spinach", "confidence": 0.7,
-                                                         "box": {"x": 0.1, "y": 0.2, "w": 0.3, "h": 0.2}}],
-         "dishes": [{"title": "Spinach omelette", "uses": ["eggs", "spinach"], "missing": [], "steps": ["Whisk", "Cook"],
-                     "minutes": 12}]}
+    g = {
+        "items": [
+            {"name": "Eggs", "confidence": 0.95},
+            {"name": "spinach", "confidence": 0.7, "box": {"x": 0.1, "y": 0.2, "w": 0.3, "h": 0.2}},
+        ],
+        "dishes": [
+            {
+                "title": "Spinach omelette",
+                "uses": ["eggs", "spinach"],
+                "missing": [],
+                "steps": ["Whisk", "Cook"],
+                "minutes": 12,
+            }
+        ],
+    }
     _, c = make(monkeypatch, tmp_path, gemini=g)
     a = c.post("/engine/fridge/analyze", content=jpeg(), headers={"Content-Type": "image/jpeg"}).json()["analysis"]
     assert a["path"] == "gemini" and a["source"]["kind"] == "api"
     assert a["ingredients"][0]["name"] == "eggs" and a["ingredients"][1]["box"]["w"] == 0.3
-    assert a["dishes"][0] == {"name": "Spinach omelette", "uses": ["eggs", "spinach"], "missing": [], "minutes": 12,
-                              "steps": ["Whisk", "Cook"]}
-    forced = c.post("/engine/fridge/analyze", params={"path": "local"}, content=jpeg(),
-                    headers={"Content-Type": "image/jpeg"}).json()["analysis"]
+    assert a["dishes"][0] == {
+        "name": "Spinach omelette",
+        "uses": ["eggs", "spinach"],
+        "missing": [],
+        "minutes": 12,
+        "steps": ["Whisk", "Cook"],
+    }
+    forced = c.post(
+        "/engine/fridge/analyze", params={"path": "local"}, content=jpeg(), headers={"Content-Type": "image/jpeg"}
+    ).json()["analysis"]
     assert forced["path"] == "local-clip"
 
 
 def test_gemini_forced_but_unavailable(monkeypatch, tmp_path):
     _, c = make(monkeypatch, tmp_path)
-    r = c.post("/engine/fridge/analyze", params={"path": "gemini"}, content=jpeg(), headers={"Content-Type": "image/jpeg"})
+    r = c.post(
+        "/engine/fridge/analyze", params={"path": "gemini"}, content=jpeg(), headers={"Content-Type": "image/jpeg"}
+    )
     assert r.status_code == 503
 
 

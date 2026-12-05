@@ -29,8 +29,16 @@ def jpeg(color=(200, 30, 30), size=(64, 48)) -> bytes:
 
 def test_register_list_and_assign_room(env):
     e, c, _, tmp = env
-    r = c.post("/engine/hardware/register", json={"id": "ble-a1", "kind": "ble-scanner", "firmware": "ble-scanner/0.1.0",
-                                                 "capabilities": ["ble-rssi"], "ip": "192.168.1.20"})
+    r = c.post(
+        "/engine/hardware/register",
+        json={
+            "id": "ble-a1",
+            "kind": "ble-scanner",
+            "firmware": "ble-scanner/0.1.0",
+            "capabilities": ["ble-rssi"],
+            "ip": "192.168.1.20",
+        },
+    )
     assert r.status_code == 200
     dev = r.json()["device"]
     assert dev["firmware"] == "ble-scanner/0.1.0" and dev["ip"] == "192.168.1.20" and dev["room"] is None
@@ -53,7 +61,10 @@ def test_ingest_reemits_on_bus_with_room(env):
     e, c, readings, _ = env
     room = next(iter(e.state.rooms))
     c.post("/engine/hardware/register", json={"id": "ble-a1", "kind": "ble-scanner", "room": room})
-    r = c.post("/engine/hardware/ingest/ble", json={"device": "ble-a1", "readings": [{"beacon": "ava-phone", "rssi": -61.5, "n": 4}]})
+    r = c.post(
+        "/engine/hardware/ingest/ble",
+        json={"device": "ble-a1", "readings": [{"beacon": "ava-phone", "rssi": -61.5, "n": 4}]},
+    )
     assert r.status_code == 200
     ev = readings[-1]
     assert ev["deviceId"] == "ble-a1" and ev["kind"] == "ble" and ev["room"] == room
@@ -71,7 +82,10 @@ def test_unknown_device_appears_on_first_post_and_batches(env):
     dev = r.json()["device"]
     assert dev["kind"] == "motion" and dev["readings"] == 3
     assert [x["payload"]["motion"] for x in readings] == [True, False, True]
-    r = c.post("/engine/hardware/ingest/power", json=[{"device": "meter-1", "watts": 230.5}, {"device": "meter-1", "watts": 240}])
+    r = c.post(
+        "/engine/hardware/ingest/power",
+        json=[{"device": "meter-1", "watts": 230.5}, {"device": "meter-1", "watts": 240}],
+    )
     assert r.status_code == 200 and r.json()["device"]["readings"] == 2
     assert readings[-1]["kind"] == "power" and readings[-1]["reading"]["watts"] == 240
 
@@ -128,8 +142,11 @@ def test_camera_frame_latest_and_formats(env):
     _, c, _, _ = env
     assert c.get("/engine/hardware/camera/latest").json() == {"frame": None}
     img = jpeg()
-    r = c.post("/engine/hardware/camera/frame", content=img,
-               headers={"Content-Type": "image/jpeg", "X-Device-Id": "cam-1", "X-Trigger": "door"})
+    r = c.post(
+        "/engine/hardware/camera/frame",
+        content=img,
+        headers={"Content-Type": "image/jpeg", "X-Device-Id": "cam-1", "X-Trigger": "door"},
+    )
     assert r.status_code == 200
     frame = r.json()["frame"]
     assert frame["device"] == "cam-1" and frame["width"] == 64 and frame["trigger"] == "door"
@@ -160,9 +177,17 @@ def test_calibration_fingerprints(env):
         c.post("/engine/hardware/register", json={"id": f"ble-{i}", "kind": "ble-scanner", "room": room})
     c.post("/engine/hardware/calibration", json={"person": "ava", "room": rooms[0]})
     for rssi in (-50, -54):
-        c.post("/engine/hardware/ingest/ble", json={"device": "ble-0", "readings": [{"beacon": "ava-phone", "rssi": rssi},
-                                                                                    {"beacon": "ben-phone", "rssi": -40}]})
-        c.post("/engine/hardware/ingest/ble", json={"device": "ble-1", "readings": [{"beacon": "ava-phone", "rssi": rssi - 20}]})
+        c.post(
+            "/engine/hardware/ingest/ble",
+            json={
+                "device": "ble-0",
+                "readings": [{"beacon": "ava-phone", "rssi": rssi}, {"beacon": "ben-phone", "rssi": -40}],
+            },
+        )
+        c.post(
+            "/engine/hardware/ingest/ble",
+            json={"device": "ble-1", "readings": [{"beacon": "ava-phone", "rssi": rssi - 20}]},
+        )
     st = c.post("/engine/hardware/calibration/stop").json()
     assert st["active"] is False
     assert st["fingerprints"][rooms[0]] == {rooms[0]: -52.0, rooms[1]: -72.0}

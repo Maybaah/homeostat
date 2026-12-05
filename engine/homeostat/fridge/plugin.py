@@ -57,29 +57,49 @@ def setup(engine: Engine) -> None:
             metrics={k: float(v) for k, v in card["metrics"].items()},
             artifact=card.get("artifact"),
         )
-    engine.register(ModuleInfo(
-        id=CLIP_MODULE, area=AREA, label="Fridge item recognition (local CLIP)", kind="model",
-        status="ready" if rec.available else "degraded",
-        source=DataSource(kind="dataset", name="OpenAI CLIP zero-shot", note=f"{rec.model}, ONNX, no fine-tuning"),
-        description="Zero-shot CLIP over multi-scale crops of the fridge photo, scored against a "
-        "vocabulary of common fridge foods; used when Gemini is not available."
-        + ("" if rec.available else " Weights missing: run `uv run --project engine python -m "
-           "homeostat.fridge.fetch_model`."),
-        card=clip_card,
-    ))
-    engine.register(ModuleInfo(
-        id=RECIPES_MODULE, area=AREA, label="Dish ideas by ingredient overlap", kind="algorithm",
-        status="ready" if recipes else "degraded",
-        source=DataSource(kind="dataset", name=RECIPE_SOURCE["name"],
-                          note=f"{len(recipes)} recipes, {RECIPE_SOURCE['licence']}"),
-        description="Ranks bundled recipes by the share of their fridge ingredients that were seen, then by fewest "
-        "missing items. Pantry staples (salt, oil, flour, rice, pasta, spices) are assumed.",
-    ))
-    engine.register(ModuleInfo(
-        id=GEMINI_MODULE, area=AREA, label="Fridge vision (Gemini via Worker)", kind="model", status="degraded",
-        source=DataSource(kind="api", name="Gemini structured output", note="Worker POST /api/json"),
-        description="Sends the photo to the Worker's structured JSON route; used first when the Worker has a key.",
-    ))
+    engine.register(
+        ModuleInfo(
+            id=CLIP_MODULE,
+            area=AREA,
+            label="Fridge item recognition (local CLIP)",
+            kind="model",
+            status="ready" if rec.available else "degraded",
+            source=DataSource(kind="dataset", name="OpenAI CLIP zero-shot", note=f"{rec.model}, ONNX, no fine-tuning"),
+            description="Zero-shot CLIP over multi-scale crops of the fridge photo, scored against a "
+            "vocabulary of common fridge foods; used when Gemini is not available."
+            + (
+                ""
+                if rec.available
+                else " Weights missing: run `uv run --project engine python -m homeostat.fridge.fetch_model`."
+            ),
+            card=clip_card,
+        )
+    )
+    engine.register(
+        ModuleInfo(
+            id=RECIPES_MODULE,
+            area=AREA,
+            label="Dish ideas by ingredient overlap",
+            kind="algorithm",
+            status="ready" if recipes else "degraded",
+            source=DataSource(
+                kind="dataset", name=RECIPE_SOURCE["name"], note=f"{len(recipes)} recipes, {RECIPE_SOURCE['licence']}"
+            ),
+            description="Ranks bundled recipes by the share of their fridge ingredients that were seen, then by fewest "
+            "missing items. Pantry staples (salt, oil, flour, rice, pasta, spices) are assumed.",
+        )
+    )
+    engine.register(
+        ModuleInfo(
+            id=GEMINI_MODULE,
+            area=AREA,
+            label="Fridge vision (Gemini via Worker)",
+            kind="model",
+            status="degraded",
+            source=DataSource(kind="api", name="Gemini structured output", note="Worker POST /api/json"),
+            description="Sends the photo to the Worker's structured JSON route; used first when the Worker has a key.",
+        )
+    )
 
     async def refresh_gemini() -> None:
         ok, _ = await gem.available()
@@ -96,8 +116,9 @@ def setup(engine: Engine) -> None:
         reg = engine.service("hardware.registry")
         dev = reg.get(sf.meta.device) if reg else None
         if dev is not None and dev.simulated:
-            src = DataSource(kind="dataset", name="CC fridge photos via camera simulator",
-                             note="tools/sim-devices/assets/fridge")
+            src = DataSource(
+                kind="dataset", name="CC fridge photos via camera simulator", note="tools/sim-devices/assets/fridge"
+            )
         else:
             src = DataSource(kind="live-hardware", name=f"camera {sf.meta.device}")
         return sf.data, sf.meta.url, src, sf.meta.id
@@ -113,15 +134,27 @@ def setup(engine: Engine) -> None:
         out = []
         matches = suggest(names, limit=5, min_uses=2) if len(names) >= 2 else []
         for m in matches or suggest(names, limit=5):
-            out.append(DishIdea(
-                name=m.recipe["title"], uses=m.uses, missing=m.missing, minutes=m.recipe.get("minutes"),
-                url=m.recipe.get("url"), steps=m.recipe.get("steps"), coverage=round(m.coverage, 2),
-            ))
+            out.append(
+                DishIdea(
+                    name=m.recipe["title"],
+                    uses=m.uses,
+                    missing=m.missing,
+                    minutes=m.recipe.get("minutes"),
+                    url=m.recipe.get("url"),
+                    steps=m.recipe.get("steps"),
+                    coverage=round(m.coverage, 2),
+                )
+            )
         engine.modules.record(RECIPES_MODULE, (time.perf_counter() - t0) * 1000)
         return out
 
-    async def analyze_bytes(data: bytes, origin: DataSource, image_source: str, image_url: str | None,
-                            want: Literal["auto", "gemini", "local"]) -> FridgeAnalysis:
+    async def analyze_bytes(
+        data: bytes,
+        origin: DataSource,
+        image_source: str,
+        image_url: str | None,
+        want: Literal["auto", "gemini", "local"],
+    ) -> FridgeAnalysis:
         try:
             media_type = sniff(data)
         except ImageError as e:
@@ -133,28 +166,44 @@ def setup(engine: Engine) -> None:
         t0 = time.perf_counter()
         notes: list[str] = []
         result: FridgeAnalysis | None = None
-        sense_id = engine.trace("sense", AREA, f"fridge photo ({image_source}, {len(data) // 1024} kB)",
-                                room="kitchen", source=origin)
+        sense_id = engine.trace(
+            "sense", AREA, f"fridge photo ({image_source}, {len(data) // 1024} kB)", room="kitchen", source=origin
+        )
         if want in ("auto", "gemini"):
             ok, why = await gem.available()
             if ok:
                 try:
                     g = await gem.analyze(data, media_type)
                     items = [
-                        Ingredient(name=str(i["name"]).strip().lower(), confidence=float(i.get("confidence", 0.5)),
-                                   box=Box(**i["box"]) if isinstance(i.get("box"), dict) else None)
-                        for i in g.get("items", []) if str(i.get("name", "")).strip()
+                        Ingredient(
+                            name=str(i["name"]).strip().lower(),
+                            confidence=float(i.get("confidence", 0.5)),
+                            box=Box(**i["box"]) if isinstance(i.get("box"), dict) else None,
+                        )
+                        for i in g.get("items", [])
+                        if str(i.get("name", "")).strip()
                     ]
                     dishes = [
-                        DishIdea(name=d["title"], uses=list(d.get("uses", [])), missing=list(d.get("missing", [])),
-                                 minutes=d.get("minutes"), steps=list(d.get("steps", [])))
-                        for d in g.get("dishes", []) if d.get("title")
+                        DishIdea(
+                            name=d["title"],
+                            uses=list(d.get("uses", [])),
+                            missing=list(d.get("missing", [])),
+                            minutes=d.get("minutes"),
+                            steps=list(d.get("steps", [])),
+                        )
+                        for d in g.get("dishes", [])
+                        if d.get("title")
                     ]
                     ms = (time.perf_counter() - t0) * 1000
                     engine.modules.record(GEMINI_MODULE, ms)
                     engine.modules.set_status(GEMINI_MODULE, "ready")
                     result = FridgeAnalysis(
-                        id="", t="", path="gemini", ingredients=items, dishes=dishes, latency_ms=ms,
+                        id="",
+                        t="",
+                        path="gemini",
+                        ingredients=items,
+                        dishes=dishes,
+                        latency_ms=ms,
                         source=DataSource(kind="api", name="Gemini via Worker", note=gem.model or None),
                         model=gem.model,
                     )
@@ -175,17 +224,29 @@ def setup(engine: Engine) -> None:
                 names = {n for n in (canonical_item(i.name) for i in items) if n}
                 dishes = dishes_for(names)
                 result = FridgeAnalysis(
-                    id="", t="", path="local-clip", ingredients=items, dishes=dishes,
+                    id="",
+                    t="",
+                    path="local-clip",
+                    ingredients=items,
+                    dishes=dishes,
                     latency_ms=(time.perf_counter() - t0) * 1000,
-                    source=DataSource(kind="dataset", name=f"CLIP zero-shot ({rec.model}) + Public Domain Recipes",
-                                      note=f"{info['crops']} crops; threshold {rec.threshold}"),
+                    source=DataSource(
+                        kind="dataset",
+                        name=f"CLIP zero-shot ({rec.model}) + Public Domain Recipes",
+                        note=f"{info['crops']} crops; threshold {rec.threshold}",
+                    ),
                     model=rec.model,
                 )
             else:
-                notes.append("local CLIP weights missing: uv run --project engine python -m "
-                             "homeostat.fridge.fetch_model")
+                notes.append(
+                    "local CLIP weights missing: uv run --project engine python -m homeostat.fridge.fetch_model"
+                )
                 result = FridgeAnalysis(
-                    id="", t="", path="fallback", ingredients=[], dishes=[],
+                    id="",
+                    t="",
+                    path="fallback",
+                    ingredients=[],
+                    dishes=[],
                     latency_ms=(time.perf_counter() - t0) * 1000,
                     source=DataSource(kind="synthetic", name="no recogniser available", note="nothing was recognised"),
                 )
@@ -197,11 +258,18 @@ def setup(engine: Engine) -> None:
         result.note = "; ".join(notes) or None
         module = {"gemini": GEMINI_MODULE, "local-clip": CLIP_MODULE}.get(result.path, AREA)
         engine.trace(
-            "infer", module, f"fridge: {len(result.ingredients)} items, {len(result.dishes)} dish ideas ({result.path})",
+            "infer",
+            module,
+            f"fridge: {len(result.ingredients)} items, {len(result.dishes)} dish ideas ({result.path})",
             detail=", ".join(i.name for i in result.ingredients[:10]) or None,
-            room="kitchen", causes=[sense_id], latency_ms=result.latency_ms,
-            data={"path": result.path, "items": [i.name for i in result.ingredients],
-                  "dishes": [d.name for d in result.dishes]},
+            room="kitchen",
+            causes=[sense_id],
+            latency_ms=result.latency_ms,
+            data={
+                "path": result.path,
+                "items": [i.name for i in result.ingredients],
+                "dishes": [d.name for d in result.dishes],
+            },
             source=result.source,
         )
         engine.bus.emit("fridge.analysis", result)

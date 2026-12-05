@@ -99,8 +99,14 @@ class GeminiClient:
             "system": SYSTEM,
             "prompt": PROMPT,
             "schema": SCHEMA,
-            "files": [{"kind": "image", "name": "fridge.jpg", "mediaType": media_type,
-                       "data": base64.b64encode(data).decode()}],
+            "files": [
+                {
+                    "kind": "image",
+                    "name": "fridge.jpg",
+                    "mediaType": media_type,
+                    "data": base64.b64encode(data).decode(),
+                }
+            ],
         }
         async with httpx.AsyncClient(timeout=self.timeout) as c:
             r = await c.post(f"{self.base}/api/json", json=body)

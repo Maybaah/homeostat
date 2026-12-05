@@ -47,20 +47,40 @@ def setup(engine: Engine) -> None:
     engine.provide("hardware.camera", cam)
     engine.provide("hardware.calibration", calib)
 
-    engine.register(ModuleInfo(
-        id=MODULE, area=AREA, label="Device registry and ingest", kind="io", status="ready", source=LIVE,
-        description="Registers ESP32 devices, validates and timestamps their reading batches, counts rates and "
-        "re-emits every reading on the bus as hardware.reading.",
-    ))
-    engine.register(ModuleInfo(
-        id=CAMERA_MODULE, area=AREA, label="Camera frames", kind="io", status="ready",
-        source=DataSource(kind="live-hardware", name="ESP32-CAM", note="JPEG frames pushed by the camera"),
-        description="Stores the latest JPEG per camera, serves it and an MJPEG preview stream.",
-    ))
-    engine.register(ModuleInfo(
-        id=CALIB_MODULE, area=AREA, label="BLE room fingerprints", kind="algorithm", status="ready", source=LIVE,
-        description="During a calibration walk, averages each BLE scanner's RSSI of the walker's beacon per room.",
-    ))
+    engine.register(
+        ModuleInfo(
+            id=MODULE,
+            area=AREA,
+            label="Device registry and ingest",
+            kind="io",
+            status="ready",
+            source=LIVE,
+            description="Registers ESP32 devices, validates and timestamps their reading batches, counts rates and "
+            "re-emits every reading on the bus as hardware.reading.",
+        )
+    )
+    engine.register(
+        ModuleInfo(
+            id=CAMERA_MODULE,
+            area=AREA,
+            label="Camera frames",
+            kind="io",
+            status="ready",
+            source=DataSource(kind="live-hardware", name="ESP32-CAM", note="JPEG frames pushed by the camera"),
+            description="Stores the latest JPEG per camera, serves it and an MJPEG preview stream.",
+        )
+    )
+    engine.register(
+        ModuleInfo(
+            id=CALIB_MODULE,
+            area=AREA,
+            label="BLE room fingerprints",
+            kind="algorithm",
+            status="ready",
+            source=LIVE,
+            description="During a calibration walk, averages each BLE scanner's RSSI of the walker's beacon per room.",
+        )
+    )
 
     dirty = {"devices": False}
     emitted: dict[str, int] = {k: 0 for k in READING_KINDS}
@@ -88,7 +108,9 @@ def setup(engine: Engine) -> None:
 
     def first_contact(dev: HardwareDevice, how: str) -> None:
         engine.trace(
-            "sense", MODULE, f"new device {dev.id} ({dev.kind})",
+            "sense",
+            MODULE,
+            f"new device {dev.id} ({dev.kind})",
             detail=f"first contact via {how}; firmware {dev.firmware or 'unknown'}; assign it to a room to use it",
             data={"device": dev.id, "kind": dev.kind, "ip": dev.ip, "simulated": bool(dev.simulated)},
             source=dev.source,
@@ -132,8 +154,15 @@ def setup(engine: Engine) -> None:
         if existing and existing.kind != body.kind:
             raise HTTPException(409, f"device {did} is already registered as {existing.kind}")
         dev, new = reg.upsert(
-            did, body.kind, engine.clock.iso(), label=body.label, room=body.room, firmware=body.firmware,
-            ip=ip, capabilities=body.capabilities, simulated=body.simulated,
+            did,
+            body.kind,
+            engine.clock.iso(),
+            label=body.label,
+            room=body.room,
+            firmware=body.firmware,
+            ip=ip,
+            capabilities=body.capabilities,
+            simulated=body.simulated,
         )
         reg.touch(dev, engine.clock.iso(), None, count=0)
         if new:
@@ -154,11 +183,16 @@ def setup(engine: Engine) -> None:
             if body.room != dev.room:
                 dev.room = body.room
                 engine.trace(
-                    "sense", MODULE, f"{dev.label} assigned to {body.room or 'no room'}",
-                    room=body.room, data={"device": dev.id}, source=dev.source,
+                    "sense",
+                    MODULE,
+                    f"{dev.label} assigned to {body.room or 'no room'}",
+                    room=body.room,
+                    data={"device": dev.id},
+                    source=dev.source,
                 )
-                engine.bus.emit("hardware.device", {"device": dev.id, "kind": dev.kind, "event": "room",
-                                                    "room": dev.room})
+                engine.bus.emit(
+                    "hardware.device", {"device": dev.id, "kind": dev.kind, "event": "room", "room": dev.room}
+                )
         if "label" in fields and body.label:
             dev.label = body.label[:80]
         reg.save()
@@ -223,8 +257,9 @@ def setup(engine: Engine) -> None:
                 raise HTTPException(422, str(e)) from e
             new = False
             if dev is None:
-                dev, new = reg.upsert(device_id, device_kind, engine.clock.iso(),
-                                      ip=request.client.host if request.client else None)
+                dev, new = reg.upsert(
+                    device_id, device_kind, engine.clock.iso(), ip=request.client.host if request.client else None
+                )
             t = item.t or engine.clock.iso()
             if reg.touch(dev, engine.clock.iso(), summary) or new:
                 mark()
@@ -257,20 +292,39 @@ def setup(engine: Engine) -> None:
             raise HTTPException(422, str(e)) from e
         new = False
         if dev is None:
-            dev, new = reg.upsert(did, "esp32-cam", engine.clock.iso(),
-                                  ip=request.client.host if request.client else None)
-        summary = {"frame": sf.meta.id, "bytes": len(data), "width": sf.meta.width, "height": sf.meta.height,
-                   "trigger": sf.meta.trigger}
+            dev, new = reg.upsert(
+                did, "esp32-cam", engine.clock.iso(), ip=request.client.host if request.client else None
+            )
+        summary = {
+            "frame": sf.meta.id,
+            "bytes": len(data),
+            "width": sf.meta.width,
+            "height": sf.meta.height,
+            "trigger": sf.meta.trigger,
+        }
         if reg.touch(dev, engine.clock.iso(), summary) or new:
             mark()
         if new:
             first_contact(dev, "camera/frame")
             reg.save()
         if sf.meta.trigger in ("door", "button", "manual"):
-            engine.trace("sense", CAMERA_MODULE, f"{dev.label}: photo ({sf.meta.trigger})", room=dev.room,
-                         data={"frame": sf.meta.id, "bytes": len(data)}, source=dev.source)
-        engine.bus.emit("hardware.frame", {"deviceId": dev.id, "room": dev.room, "frame": sf.meta.model_dump(mode="json"),
-                                           "source": dev.source.model_dump(mode="json")})
+            engine.trace(
+                "sense",
+                CAMERA_MODULE,
+                f"{dev.label}: photo ({sf.meta.trigger})",
+                room=dev.room,
+                data={"frame": sf.meta.id, "bytes": len(data)},
+                source=dev.source,
+            )
+        engine.bus.emit(
+            "hardware.frame",
+            {
+                "deviceId": dev.id,
+                "room": dev.room,
+                "frame": sf.meta.model_dump(mode="json"),
+                "source": dev.source.model_dump(mode="json"),
+            },
+        )
         await cam.notify()
         engine.modules.record(CAMERA_MODULE, (time.perf_counter() - t0) * 1000)
         return CameraLatestResponse(frame=sf.meta)
@@ -312,8 +366,10 @@ def setup(engine: Engine) -> None:
                 sf = cam.latest(device)
                 if sf is not None and sf.meta.id != last_id:
                     last_id = sf.meta.id
-                    head = (f"--{boundary}\r\nContent-Type: {sf.meta.content_type}\r\n"
-                            f"Content-Length: {len(sf.data)}\r\n\r\n").encode()
+                    head = (
+                        f"--{boundary}\r\nContent-Type: {sf.meta.content_type}\r\n"
+                        f"Content-Length: {len(sf.data)}\r\n\r\n"
+                    ).encode()
                     yield head + sf.data + b"\r\n"
                 try:
                     async with cam.cond:
@@ -365,8 +421,14 @@ def setup(engine: Engine) -> None:
             if d.kind == "ble-scanner" and d.status == "online":
                 d.status = "calibrating"
         mark()
-        engine.trace("learn", CALIB_MODULE, f"calibration: {person or body.beacon} is in {body.room or '?'}",
-                     room=body.room, person=person, source=LIVE)
+        engine.trace(
+            "learn",
+            CALIB_MODULE,
+            f"calibration: {person or body.beacon} is in {body.room or '?'}",
+            room=body.room,
+            person=person,
+            source=LIVE,
+        )
         return calib.state()
 
     @r.post("/calibration/stop", response_model=CalibrationState)
@@ -378,6 +440,11 @@ def setup(engine: Engine) -> None:
         mark()
         st = calib.state()
         engine.bus.emit("hardware.calibration", st.model_dump(mode="json"))
-        engine.trace("learn", CALIB_MODULE, f"calibration saved: {len(st.fingerprints)} room fingerprints",
-                     data={"rooms": sorted(st.fingerprints)}, source=LIVE)
+        engine.trace(
+            "learn",
+            CALIB_MODULE,
+            f"calibration saved: {len(st.fingerprints)} room fingerprints",
+            data={"rooms": sorted(st.fingerprints)},
+            source=LIVE,
+        )
         return st

@@ -27,7 +27,7 @@ def kill_tree(p: subprocess.Popen) -> None:
     if p.poll() is not None:
         return
     if os.name == "nt":
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True, check=False)
     else:
         p.terminate()
     try:
@@ -92,9 +92,26 @@ def main() -> int:
     log = (tmp / "engine.log").open("w", encoding="utf-8")
     flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
     engine = subprocess.Popen(
-        ["uv", "run", "--project", str(ROOT / "engine"), "python", "-m", "homeostat", "--port", str(a.port),
-         "--mode", "hardware", "--log-level", "warning"],
-        cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=flags,
+        [
+            "uv",
+            "run",
+            "--project",
+            str(ROOT / "engine"),
+            "python",
+            "-m",
+            "homeostat",
+            "--port",
+            str(a.port),
+            "--mode",
+            "hardware",
+            "--log-level",
+            "warning",
+        ],
+        cwd=ROOT,
+        env=env,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        creationflags=flags,
     )
     sims: subprocess.Popen | None = None
     failures: list[str] = []
@@ -111,19 +128,38 @@ def main() -> int:
             return 1
         health = httpx.get(f"{base}/engine/health").json()
         plugins = {p["area"]: p["kind"] for p in health["plugins"]}
-        check(plugins.get("hardware") == "real" and plugins.get("fridge") == "real",
-              f"hardware and fridge plugins are real (got {plugins.get('hardware')}, {plugins.get('fridge')})")
+        check(
+            plugins.get("hardware") == "real" and plugins.get("fridge") == "real",
+            f"hardware and fridge plugins are real (got {plugins.get('hardware')}, {plugins.get('fridge')})",
+        )
         check(health["mode"] == "hardware", "engine runs in hardware mode")
         tap = WsTap(f"ws://127.0.0.1:{a.port}/engine/ws")
         tap.start()
         sims = subprocess.Popen(
-            ["uv", "run", "--project", str(SIM), "sim-devices", "--engine", base, "--duration", str(a.duration),
-             "--assign", "--camera-interval", "8"],
-            cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=flags,
+            [
+                "uv",
+                "run",
+                "--project",
+                str(SIM),
+                "sim-devices",
+                "--engine",
+                base,
+                "--duration",
+                str(a.duration),
+                "--assign",
+                "--camera-interval",
+                "8",
+            ],
+            cwd=ROOT,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            creationflags=flags,
         )
         out, _ = sims.communicate(timeout=a.duration + 120)
         check(sims.returncode == 0, f"simulators exited cleanly (code {sims.returncode})")
-        summary = json.loads(out[out.index("{"):]) if "{" in out else {}
+        summary = json.loads(out[out.index("{") :]) if "{" in out else {}
         devices = httpx.get(f"{base}/engine/hardware/devices").json()["devices"]
         by_id = {d["id"]: d for d in devices}
         missing = [k for k in summary if k not in by_id]
@@ -138,30 +174,40 @@ def main() -> int:
         errors = {k: v["errors"] for k, v in summary.items() if v["errors"]}
         check(not errors, f"no rejected posts from simulators ({errors})")
         stats = httpx.get(f"{base}/engine/hardware/stats").json()
-        check(all(stats["emitted"][k] > 0 for k in KINDS), f"hardware.reading emitted for every kind {stats['emitted']}")
+        check(
+            all(stats["emitted"][k] > 0 for k in KINDS), f"hardware.reading emitted for every kind {stats['emitted']}"
+        )
         check(stats["frames"] >= 2, f"camera frames received ({stats['frames']})")
         jpg = httpx.get(f"{base}/engine/hardware/camera/latest.jpg")
         check(jpg.status_code == 200 and jpg.content[:3] == b"\xff\xd8\xff", "latest camera frame served as JPEG")
         t0 = time.monotonic()
         r = httpx.post(f"{base}/engine/fridge/analyze", json={"useLatestFrame": True}, timeout=180)
         fridge = r.json().get("analysis", {}) if r.status_code == 200 else {}
-        check(r.status_code == 200 and bool(fridge.get("ingredients")) and bool(fridge.get("dishes")),
-              f"fridge analysis of the latest frame has items and dishes (path {fridge.get('path')}, "
-              f"{len(fridge.get('ingredients', []))} items, {len(fridge.get('dishes', []))} dishes, "
-              f"{time.monotonic() - t0:.1f} s)")
+        check(
+            r.status_code == 200 and bool(fridge.get("ingredients")) and bool(fridge.get("dishes")),
+            f"fridge analysis of the latest frame has items and dishes (path {fridge.get('path')}, "
+            f"{len(fridge.get('ingredients', []))} items, {len(fridge.get('dishes', []))} dishes, "
+            f"{time.monotonic() - t0:.1f} s)",
+        )
         if fridge:
             print("     items:", ", ".join(f"{i['name']} {i['confidence']:.2f}" for i in fridge["ingredients"]))
             print("     dishes:", "; ".join(f"{d['name']} (missing {len(d['missing'])})" for d in fridge["dishes"]))
             if fridge.get("note"):
                 print("     note:", fridge["note"])
         photo = SIM / "assets" / "fridge" / "fridge-06.jpg"
-        r = httpx.post(f"{base}/engine/fridge/analyze", content=photo.read_bytes(),
-                       headers={"Content-Type": "image/jpeg"}, timeout=180)
+        r = httpx.post(
+            f"{base}/engine/fridge/analyze",
+            content=photo.read_bytes(),
+            headers={"Content-Type": "image/jpeg"},
+            timeout=180,
+        )
         check(r.status_code == 200 and r.json()["analysis"]["imageSource"] == "upload", "uploaded photo analysed")
         tap.stop.set()
         tap.join(timeout=5)
-        check(tap.error is None and tap.counts.get("hardware", 0) > 0,
-              f"WebSocket carried hardware messages ({tap.counts.get('hardware', 0)}; error {tap.error})")
+        check(
+            tap.error is None and tap.counts.get("hardware", 0) > 0,
+            f"WebSocket carried hardware messages ({tap.counts.get('hardware', 0)}; error {tap.error})",
+        )
         notes.append(f"WS message counts: {tap.counts}")
         notes.append(f"power.frame sources seen: {sorted(tap.power_sources)} (NILM consumes hardware.reading)")
         notes.append(f"tick beliefs with a BLE posterior: {tap.ble_beliefs} (presence consumes hardware.reading)")

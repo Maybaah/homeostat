@@ -48,7 +48,10 @@ class Calibration:
                 self.samples += 1
 
     def state(self) -> CalibrationState:
-        fp = {room: {s: round(v[0] / v[1], 1) for s, v in scanners.items() if v[1]} for room, scanners in self.sums.items()}
+        fp = {
+            room: {s: round(v[0] / v[1], 1) for s, v in scanners.items() if v[1]}
+            for room, scanners in self.sums.items()
+        }
         counts = {room: int(sum(v[1] for v in scanners.values())) for room, scanners in self.sums.items()}
         return CalibrationState(
             active=self.active,

@@ -17,7 +17,7 @@ NULL_SUBCARRIERS = {0, *range(27, 38)}
 class SimDevice:
     kind = ""
     ingest = ""
-    capabilities: list[str] = []
+    capabilities: tuple[str, ...] = ()
     interval = 1.0
 
     def __init__(self, device_id: str, room: str, label: str | None = None, seed: int = 1):
@@ -34,7 +34,7 @@ class SimDevice:
             "kind": self.kind,
             "label": self.label,
             "firmware": FIRMWARE,
-            "capabilities": self.capabilities,
+            "capabilities": list(self.capabilities),
             "ip": "127.0.0.1",
             "simulated": True,
         }
@@ -71,7 +71,7 @@ class SimDevice:
 class BleScanner(SimDevice):
     kind = "ble-scanner"
     ingest = "ble"
-    capabilities = ["ble-rssi", "ibeacon", "eddystone-uid"]
+    capabilities = ("ble-rssi", "ibeacon", "eddystone-uid")
 
     def payload(self, world: World, t: float) -> dict:
         readings = []
@@ -94,7 +94,7 @@ class BleScanner(SimDevice):
 class CsiNode(SimDevice):
     kind = "csi-node"
     ingest = "csi"
-    capabilities = ["csi-amplitude", "lltf"]
+    capabilities = ("csi-amplitude", "lltf")
     subcarriers = 64
 
     def __init__(self, *args, rate_hz: int = 20, **kwargs):
@@ -103,7 +103,10 @@ class CsiNode(SimDevice):
         self.base = [
             0.0
             if k in NULL_SUBCARRIERS
-            else 18 + 7 * math.sin(2 * math.pi * k / 17 + 0.4) + 4 * math.cos(2 * math.pi * k / 7) + self.rng.uniform(-1, 1)
+            else 18
+            + 7 * math.sin(2 * math.pi * k / 17 + 0.4)
+            + 4 * math.cos(2 * math.pi * k / 7)
+            + self.rng.uniform(-1, 1)
             for k in range(self.subcarriers)
         ]
         self.drift = [0.0] * self.subcarriers
@@ -138,7 +141,7 @@ class CsiNode(SimDevice):
 class Thermal(SimDevice):
     kind = "thermal"
     ingest = "thermal"
-    capabilities = ["thermal-8x8"]
+    capabilities = ("thermal-8x8",)
     interval = 1.0
 
     def payload(self, world: World, t: float) -> dict:
@@ -159,7 +162,7 @@ class Thermal(SimDevice):
 class Motion(SimDevice):
     kind = "motion"
     ingest = "motion"
-    capabilities = ["pir"]
+    capabilities = ("pir",)
     interval = 1.0
 
     def payload(self, world: World, t: float) -> dict:
@@ -171,7 +174,7 @@ class Motion(SimDevice):
 class PowerMeter(SimDevice):
     kind = "power-meter"
     ingest = "power"
-    capabilities = ["mains-watts", "voltage", "energy"]
+    capabilities = ("mains-watts", "voltage", "energy")
     interval = 1.0
 
     def __init__(self, *args, **kwargs):
@@ -195,7 +198,7 @@ class PowerMeter(SimDevice):
 class Camera(SimDevice):
     kind = "esp32-cam"
     ingest = "camera"
-    capabilities = ["capture", "flash", "door-trigger"]
+    capabilities = ("capture", "flash", "door-trigger")
 
     def __init__(self, *args, interval: float = 10.0, **kwargs):
         super().__init__(*args, **kwargs)

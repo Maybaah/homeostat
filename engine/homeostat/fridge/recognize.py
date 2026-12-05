@@ -177,7 +177,12 @@ class LocalRecognizer:
         return p / p.sum(1, keepdims=True), boxes
 
     def detect_from_probs(
-        self, probs: np.ndarray, boxes: list[tuple[int, int, int]], width: int, height: int, threshold: float | None = None
+        self,
+        probs: np.ndarray,
+        boxes: list[tuple[int, int, int]],
+        width: int,
+        height: int,
+        threshold: float | None = None,
     ) -> list[Detection]:
         threshold = self.threshold if threshold is None else threshold
         food_idx = [i for i, n in enumerate(self.names) if not n.startswith("__bg__")]
@@ -200,4 +205,9 @@ class LocalRecognizer:
         im = load_image(data)
         probs, boxes = self.crop_probs(im)
         dets = self.detect_from_probs(probs, boxes, im.width, im.height)
-        return dets, {"crops": len(boxes), "width": im.width, "height": im.height, "ms": (time.perf_counter() - t0) * 1000}
+        return dets, {
+            "crops": len(boxes),
+            "width": im.width,
+            "height": im.height,
+            "ms": (time.perf_counter() - t0) * 1000,
+        }

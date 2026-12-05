@@ -86,8 +86,13 @@ def check(kind: str, r: Any) -> tuple[dict[str, Any], dict[str, Any]]:
             raise IngestError("thermal value out of range")
         px = np.asarray(r.pixels, dtype=np.float32)
         payload = r.model_dump(mode="json", exclude={"device"})
-        summary = {"w": r.w, "h": r.h, "min": round(float(px.min()), 1), "max": round(float(px.max()), 1),
-                   "mean": round(float(px.mean()), 1)}
+        summary = {
+            "w": r.w,
+            "h": r.h,
+            "min": round(float(px.min()), 1),
+            "max": round(float(px.max()), 1),
+            "mean": round(float(px.mean()), 1),
+        }
         return payload, summary
     if kind == "motion":
         payload = r.model_dump(mode="json", exclude={"device"})
