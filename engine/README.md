@@ -8,8 +8,8 @@ uv run --project engine pytest
 uv run --project engine ruff check engine
 ```
 
-Options (flag or env): `--seed` / `HOMEOSTAT_SEED` (418), `--day` / `HOMEOSTAT_DAY` (demo day, `2025-11-18`, a
-Tuesday), `--start` / `HOMEOSTAT_START` (`06:30`), `--speed` / `HOMEOSTAT_SPEED` (10), `--mode twin|hardware`.
+Options (flag or env): `--seed` / `HOMEOSTAT_SEED` (418), `--day` / `HOMEOSTAT_DAY` (demo day, `2026-12-04`, a
+Friday, the day of the cached Agile and carbon data, defined once in `homeostat/core/demo.py`), `--start` / `HOMEOSTAT_START` (`06:30`), `--speed` / `HOMEOSTAT_SPEED` (10), `--mode twin|hardware`.
 `HOMEOSTAT_STUBS=csi,nilm` forces the stub for those areas, `HOMEOSTAT_DISABLE=fridge` skips an area.
 
 Everything is mounted under `/engine` (REST and `/engine/ws`). Routes and messages: `docs/API.md`.

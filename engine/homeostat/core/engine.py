@@ -17,6 +17,7 @@ from ..models.messages import ModulesMessage, SnapshotMessage, TickMessage
 from ..models.trace import TraceStage
 from .bus import EventBus
 from .clock import Clock
+from .demo import DEMO_DAY
 from .hub import WsHub
 from .registry import ModuleRegistry
 from .state import StateStore
@@ -25,7 +26,7 @@ from .tracelog import TraceLog
 log = logging.getLogger("homeostat")
 
 VERSION = "0.1.0"
-DEFAULT_DAY = "2025-11-18"
+DEFAULT_DAY = DEMO_DAY
 
 PRIORITY_TWIN = -100
 PRIORITY_SENSE = 0

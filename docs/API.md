@@ -156,7 +156,7 @@ Emitted when the detector sees an appliance switch on or off (debounced). The mo
 
 ```json
 { "appliance": "kettle", "label": "Kettle", "room": "kitchen", "on": true, "estimate_w": 2843.1,
-  "confidence": 0.97, "t": "2025-11-18T07:02:36", "trace_id": "..." }
+  "confidence": 0.97, "t": "2026-12-04T07:02:36", "trace_id": "..." }
 ```
 
 `room` is the appliance's installed room (from the twin's appliance events, default kitchen). The trace (`stage: infer`,

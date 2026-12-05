@@ -1,0 +1,30 @@
+# Integration decisions
+
+## Whole-engine suite
+
+- Several areas ship a `tests/<area>/test_plugin.py`; with pytest's default `prepend` import mode the basenames
+  collide and collection stops. Both `pytest.ini` (repo root) and `engine/pyproject.toml` now set
+  `--import-mode=importlib`, so every area keeps its own file name.
+- Ruff: the remaining issues were long lines (E501) in audio, csi, nilm, fridge and one `zip()` without `strict=`.
+  The affected files were run through `ruff format` and long string literals split; no logic changed.
+- `shared/src/engine/presence.ts` and `csi.ts` both exported `CsiHint` (presence's copy was unused), which broke
+  `tsc` for shared, backend and frontend. Presence's type is renamed `PresenceCsiHint`; the csi one is canonical.
+
+## Demo date: one source of truth
+
+- The twin clock defaulted to 2025-11-18 while the energy cache (Agile, Carbon Intensity, weather) is for
+  2026-12-04. `engine/homeostat/core/demo.py` now holds `DEMO_DAY = "2026-12-04"`; the engine's default clock day
+  and `energy.market` both import it. 2026-12-04 is a Friday, still a weekday for the twin's seeded schedule.
+  `HOMEOSTAT_DAY` still overrides the clock.
+
+## Agile unit-rate sanity check (31.7-95.2 p/kWh on the demo day)
+
+- Cached raw response `engine/artifacts/energy/market/agile.json`: product `AGILE-24-10-01` ("Agile Octopus
+  October 2024 v1", the current Agile import product), tariff `E-1R-AGILE-24-10-01-C` (region C, London),
+  `standard-unit-rates`, 1392 half-hours from 2026-11-06 to 2026-12-05.
+- The parser reads `value_inc_vat` (pence per kWh including VAT, Octopus API convention). In this response
+  `value_exc_vat == value_inc_vat` for all 1392 rows; that is how the API returns it, not a parsing artefact.
+- Re-fetched 2026-12-04 00:00-03:00 live from the API on integration day: identical values (40.06, 43.31, 42.10,
+  39.94, 40.50, 39.28). Over the 28-day context the range is 23.7-95.2 p/kWh (mean 39.2); the demo day is a
+  high-priced winter day with a 16:00-19:00 peak near 90 p/kWh, under the product's 100 p cap.
+- Conclusion: no unit or parsing error; the numbers are genuine. Nothing changed.

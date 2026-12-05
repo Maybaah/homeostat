@@ -13,12 +13,12 @@ from typing import Any
 
 import numpy as np
 
+from ..core.demo import DEMO_DAY
+
 log = logging.getLogger("homeostat.energy.market")
 
 ARTIFACTS = Path(__file__).resolve().parents[2] / "artifacts" / "energy"
 MARKET_DIR = ARTIFACTS / "market"
-
-DEMO_DAY = "2026-12-04"
 CONTEXT_DAYS = 28
 REGION = "C"
 CARBON_REGION_ID = 13
