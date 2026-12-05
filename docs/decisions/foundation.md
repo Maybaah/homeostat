@@ -20,3 +20,10 @@
 - Default preset at startup is `uk-terrace` (`HOMEOSTAT_PRESET`), so the demo is alive on first load.
 - `npm run dev` runs concurrently without `-k`: the page must work with only engine + Vite, so a Worker that exits (no Gemini key) must not take the engine and Vite down.
 - Root `pytest.ini` sets `testpaths = engine/tests` and skips `data/`: `uv run --project engine pytest` runs from the repo root, where pytest would otherwise collect test files inside downloaded datasets (executing downloaded code). Closer `[tool.pytest.ini_options]` in `ml/*` projects still win for their own runs.
+
+## LPG day
+
+- Searched (12 min, 18 MB) for published LoadProfileGenerator output to drive the twin day: per-person actions and/or per-device profiles for a 3+ adult household at 1 minute. None usable, so outcome "nothing": no code changed, the twin day stays `synthetic` and `HOMEOSTAT_TWIN_DAY` was not added. Sources and reasons in `docs/blockers/foundation.md`.
+- Closest finds: the LPG site's 2016 example results (CHR14, 3 adults, 1-minute but household totals only, statistics only as charts in a PDF) and a GitHub thesis repo with a CHS01 per-device run (no licence, Git LFS, no actions). Neither gives who does what when.
+- The statistics fallback was not taken: deriving activity start times from household water and power draws would be guesswork, not LPG activity statistics.
+- Nothing was executed from any download; files were only listed or parsed (zip directory, CSV header, PDF text).
