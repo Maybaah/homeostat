@@ -1,0 +1,75 @@
+{
+ "model": "amazon/chronos-bolt-small",
+ "mode": "zero-shot (no fine-tuning)",
+ "device": "cpu",
+ "quantiles": [
+  0.1,
+  0.2,
+  0.3,
+  0.4,
+  0.5,
+  0.6,
+  0.7,
+  0.8,
+  0.9
+ ],
+ "horizon": "48 half-hour slots (next day)",
+ "contextDays": 28,
+ "baseline": "seasonal naive: same slot of the previous day (lag 48); MASE scaled by in-context lag-48 MAE",
+ "createdAt": "2026-12-05T00:48:08+00:00",
+ "loadSeconds": 0.83,
+ "series": {
+  "price": {
+   "data": "Octopus Agile E-1R-AGILE-24-10-01-C unit rates inc. VAT",
+   "split": "held-out days 2026-11-27..2026-12-03, rolling origin, context up to 28 days before each day",
+   "metrics": {
+    "chronosMase": 1.4169578210095715,
+    "naiveDayMase": 1.5106876366783877,
+    "naiveWeekMase": 1.3557890709950386,
+    "chronosPinball": 2.831410872948863,
+    "naiveDayPinball": 3.5170238095238093,
+    "chronosWql": 0.12820449748207105,
+    "naiveDayWql": 0.16343819358724368,
+    "chronosMae": 6.599472512063526,
+    "naiveDayMae": 7.034047619047619,
+    "coverage80": 0.5982142857142857,
+    "heldOutDays": 7
+   }
+  },
+  "carbon": {
+   "data": "Carbon Intensity API, London regional (forecast series)",
+   "split": "held-out days 2026-11-27..2026-12-03, rolling origin, context up to 28 days before each day",
+   "metrics": {
+    "chronosMase": 0.8133295987941255,
+    "naiveDayMase": 1.1956524100332881,
+    "naiveWeekMase": 1.2810669303949698,
+    "chronosPinball": 12.140256000448158,
+    "naiveDayPinball": 22.135416666666664,
+    "chronosWql": 0.13956089016974185,
+    "naiveDayWql": 0.24880281688107675,
+    "chronosMae": 29.951897757393976,
+    "naiveDayMae": 44.270833333333336,
+    "coverage80": 0.7202380952380952,
+    "heldOutDays": 7
+   }
+  },
+  "demand": {
+   "data": "IDEAL household 65 whole-house electricity (Edinburgh, 2 residents), half-hourly mean kW",
+   "split": "21 held-out days ending 2017-11-30, rolling origin, 28-day context",
+   "metrics": {
+    "chronosMase": 0.6140630056420762,
+    "naiveDayMase": 0.9058054135830227,
+    "naiveWeekMase": 0.9629326945578072,
+    "chronosPinball": 0.07395848052062873,
+    "naiveDayPinball": 0.1306802718875615,
+    "chronosWql": 0.3726113211342964,
+    "naiveDayWql": 0.6732060433613622,
+    "chronosMae": 0.17707297020068002,
+    "naiveDayMae": 0.261360543775123,
+    "coverage80": 0.8521825396825398,
+    "heldOutDays": 21
+   }
+  }
+ },
+ "inferenceMsPerCall": 68.3
+}
