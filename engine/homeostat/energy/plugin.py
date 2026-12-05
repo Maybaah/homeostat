@@ -12,6 +12,8 @@ from ..core import PRIORITY_ACT, Engine
 from ..models.core import DataSource, ModelCard, ModuleInfo
 from ..models.energy import (
     DayPlan,
+    EnergySettings,
+    EnergySettingsRequest,
     FlowGraph,
     ForecastSeries,
     MarketResponse,
@@ -20,6 +22,7 @@ from ..models.energy import (
     PlanResponse,
 )
 from ..models.messages import FlowsMessage, PlanMessage
+from .currency import SUPPORTED, Currency, convert_flows, load_rate, resolve_code
 from .flows import FlowInputs, build_flows
 from .forecast import base_load, card_metrics, load_card, load_forecasts
 from .household import SLOTS, WATER_USES, FlexTask, Household, slot_of
@@ -59,6 +62,7 @@ class EnergyState:
     household: Household | None = None
     hh_key: Any = None
     market_trace: str | None = None
+    currency: str = "PLN"
 
 
 def twin_household(engine: Engine) -> Household:
@@ -272,8 +276,14 @@ def setup(engine: Engine) -> None:
                 }
         return st.plans[key]
 
+    rate = load_rate(market.demo_day)
+    st.currency = resolve_code(None)
+
+    def cur() -> Currency:
+        return Currency.of(st.currency, rate)
+
     def plan_model(res: PlanResult, applied: bool) -> DayPlan:
-        d = to_dayplan(res, f"plan-{res.model.heat_source}-{res.eco:.2f}", plan_source.wire(), applied)
+        d = to_dayplan(res, f"plan-{res.model.heat_source}-{res.eco:.2f}", plan_source.wire(), applied, cur())
         d["source"]["note"] = (d["source"].get("note") or "") + f"; schedule: {res.household.schedule_source['name']}"
         return DayPlan.model_validate(d)
 
@@ -293,6 +303,8 @@ def setup(engine: Engine) -> None:
                 "variables": res.variables,
                 "constraints": res.constraints,
                 "savingsGbp": plan.savings.cost_gbp,
+                "savings": plan.savings.cost,
+                "currency": st.currency,
                 "savingsKg": plan.savings.carbon_kg,
                 "applied": applied,
             },
@@ -464,7 +476,7 @@ def setup(engine: Engine) -> None:
                 f"model; water: twin fixtures; prices: cached Agile/Carbon Intensity slot {k}",
             },
         )
-        return build_flows(fi)
+        return convert_flows(build_flows(fi), cur())
 
     def flows_job() -> None:
         with engine.modules.timed(M_FLOWS):
@@ -479,8 +491,14 @@ def setup(engine: Engine) -> None:
             "sense",
             M_MARKET,
             f"market {market.demo_day}: {d['price'].min():.1f}-{d['price'].max():.1f} p/kWh, "
-            f"{d['carbon'].min():.0f}-{d['carbon'].max():.0f} gCO2/kWh",
-            data={"product": market.product, "region": market.region, "fetchedAt": market.fetched_at},
+            f"{d['carbon'].min():.0f}-{d['carbon'].max():.0f} gCO2/kWh; shown in {st.currency} at "
+            f"1 GBP = {rate.rate} PLN ({rate.source['name']})",
+            data={
+                "product": market.product,
+                "region": market.region,
+                "fetchedAt": market.fetched_at,
+                "currency": cur().wire(),
+            },
         )
         publish(solve(0.5, "gas-boiler"))
 
@@ -525,17 +543,20 @@ def setup(engine: Engine) -> None:
             s = (forecasts or {}).get("series", {}).get(key)
             if s:
                 series.append(ForecastSeries.model_validate(s))
+        c_ = cur()
         return MarketResponse(
             date=market.demo_day,
             region=market.region,
             slots=[
-                MarketSlot(start=t, price_p=round(float(p), 2), carbon_g=round(float(c), 1))
+                MarketSlot(start=t, price_p=round(float(p), 2), carbon_g=round(float(c), 1), price=c_.unit(float(p)))
                 for t, p, c in zip(times, d["price"], d["carbon"], strict=True)
             ],
             price_source=price_src,
             carbon_source=ds(market.carbon_source.to_json()),
             product=market.product,
             gas_p=round(market.gas_p, 3),
+            gas_price=c_.unit(market.gas_p),
+            currency=c_.wire(),
             gas_carbon_g=GAS_CARBON_G_PER_KWH,
             gas_source=ds(market.gas_source.to_json()),
             outdoor_c=[round(float(v), 1) for v in d["outdoor"]],
@@ -564,6 +585,31 @@ def setup(engine: Engine) -> None:
             "schedule": hh.schedule_source,
             "tasks": [t.__dict__ for t in hh.tasks],
         }
+
+    def settings_model() -> EnergySettings:
+        return EnergySettings.model_validate({"currency": cur().wire(), "available": list(SUPPORTED)})
+
+    @r.get("/settings", response_model=None)
+    def get_settings() -> dict:
+        return settings_model().wire()
+
+    @r.post("/settings", response_model=None)
+    def post_settings(req: EnergySettingsRequest) -> dict:
+        if req.currency != st.currency:
+            st.currency = req.currency
+            c_ = cur()
+            engine.trace(
+                "plan",
+                M_OPT,
+                f"display currency set to {c_.code} (1 GBP = {c_.rate} {c_.code}, {c_.source['name']})",
+                data={"currency": c_.wire()},
+            )
+            if st.applied is not None:
+                st.applied_plan = plan_model(st.applied, True)
+            if st.last_plan is not None:
+                publish(st.last_plan, st.applied is st.last_plan)
+            flows_job()
+        return settings_model().wire()
 
     @r.post("/market/refresh", response_model=None)
     def post_refresh() -> dict:

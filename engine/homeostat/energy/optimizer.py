@@ -8,6 +8,7 @@ import numpy as np
 from scipy import sparse
 from scipy.optimize import Bounds, LinearConstraint, milp
 
+from .currency import GBP, Currency
 from .household import (
     BASELINE_REF,
     HOT_WATER_TIMER,
@@ -469,7 +470,7 @@ def _avg(series: np.ndarray, weights: np.ndarray) -> float:
     return float((series * weights).sum() / w) if w > 0 else float("nan")
 
 
-def load_reason(task, base_s: int, plan_s: int, inp: PlanInputs, eco: float) -> str:
+def load_reason(task, base_s: int, plan_s: int, inp: PlanInputs, eco: float, cur: Currency = GBP) -> str:
     def stats(s: int) -> tuple[float, float]:
         w = np.zeros(SLOTS)
         for j, e in enumerate(task.profile_kwh):
@@ -481,11 +482,11 @@ def load_reason(task, base_s: int, plan_s: int, inp: PlanInputs, eco: float) -> 
     pp, pc = stats(plan_s)
     when = _hhmm(inp.starts[plan_s])
     if plan_s == base_s:
-        return f"kept at {when}: {pp:.1f}p/kWh and {pc:.0f} g/kWh is already the best trade-off in its window"
+        return f"kept at {when}: {cur.fmt_unit(pp)} and {pc:.0f} g/kWh is already the best trade-off in its window"
     focus = "cheapest" if eco < 0.35 else ("lowest-carbon" if eco > 0.65 else "best cost/carbon")
     return (
-        f"moved to {when} ({focus} slot in its window): {pp:.1f}p/kWh and {pc:.0f} g/kWh "
-        f"instead of {bp:.1f}p and {bc:.0f} g at {_hhmm(inp.starts[base_s])}"
+        f"moved to {when} ({focus} slot in its window): {cur.fmt_unit(pp)} and {pc:.0f} g/kWh "
+        f"instead of {cur.fmt_unit(bp)} and {bc:.0f} g at {_hhmm(inp.starts[base_s])}"
     )
 
 
@@ -499,7 +500,7 @@ def heating_reason(room_id: str, idx: int, res: PlanResult, used: np.ndarray) ->
     return f"used {occ_h:.1f} h: comfort band while used, setback when empty; {versus}"
 
 
-def to_dayplan(res: PlanResult, plan_id: str, source: dict, applied: bool = False) -> dict:
+def to_dayplan(res: PlanResult, plan_id: str, source: dict, applied: bool = False, cur: Currency = GBP) -> dict:
     inp, base, pl, hh, model = res.inputs, res.baseline, res.planned, res.household, res.model
     starts_iso = [s.strftime("%Y-%m-%dT%H:%MZ") for s in inp.starts]
     base_heat = base.heat_kw.sum(axis=1) + base.dhw_kw
@@ -512,6 +513,7 @@ def to_dayplan(res: PlanResult, plan_id: str, source: dict, applied: bool = Fals
             {
                 "start": starts_iso[k],
                 "priceP": round(float(inp.price_p[k]), 2),
+                "price": cur.unit(float(inp.price_p[k])),
                 "carbonG": round(float(inp.carbon_g[k]), 1),
                 "baselineKw": round(float(base.grid_kw[k]), 3),
                 "plannedKw": round(float(pl.grid_kw[k]), 3),
@@ -546,9 +548,11 @@ def to_dayplan(res: PlanResult, plan_id: str, source: dict, applied: bool = Fals
                 "room": t.room,
                 "windowStart": starts_iso[t.window_start],
                 "deadline": (inp.starts[0] + timedelta(minutes=30 * t.deadline)).strftime("%Y-%m-%dT%H:%MZ"),
-                "reason": load_reason(t, bs, ps, inp, res.eco),
+                "reason": load_reason(t, bs, ps, inp, res.eco, cur),
                 "baselineCostP": round(bc, 2),
                 "plannedCostP": round(pc, 2),
+                "baselineCost": cur.money(bc / 100, 4),
+                "plannedCost": cur.money(pc / 100, 4),
                 "baselineCarbonG": round(bk, 1),
                 "plannedCarbonG": round(pk, 1),
             }
@@ -573,9 +577,8 @@ def to_dayplan(res: PlanResult, plan_id: str, source: dict, applied: bool = Fals
     bcost, pcost = base.cost_p / 100, pl.cost_p / 100
     bco2, pco2 = base.carbon_g / 1000, pl.carbon_g / 1000
     save, co2 = bcost - pcost, bco2 - pco2
-    sign = "-" if save >= 0 else "+"
     csign = "-" if co2 >= 0 else "+"
-    headline = f"today: {sign}£{abs(save):.2f}, {csign}{abs(co2):.1f} kg CO2 vs the usual routine"
+    headline = f"today: {cur.fmt(-cur.money(save), signed=True)}, {csign}{abs(co2):.1f} kg CO2 vs the usual routine"
     return {
         "id": plan_id,
         "date": inp.date,
@@ -594,6 +597,9 @@ def to_dayplan(res: PlanResult, plan_id: str, source: dict, applied: bool = Fals
             "plannedComfort": pl.comfort["score"],
             "baselineDegreeHoursOutside": base.comfort["degreeHoursOutside"],
             "plannedDegreeHoursOutside": pl.comfort["degreeHoursOutside"],
+            "cost": cur.money(save),
+            "baselineCost": cur.money(bcost),
+            "plannedCost": cur.money(pcost),
         },
         "solver": {
             "name": "HiGHS (scipy.optimize.milp)",
@@ -624,5 +630,8 @@ def to_dayplan(res: PlanResult, plan_id: str, source: dict, applied: bool = Fals
                 f"occupied room"
             ),
             "end-of-day stored heat in rooms and tank at least the baseline's, so the plan cannot borrow from tomorrow",
+            "the MILP optimises in the tariff's own currency (GBP); money is converted to the display currency after "
+            "solving, which cannot change the schedule because the objective is scale-invariant",
         ],
+        "currency": cur.wire(),
     }

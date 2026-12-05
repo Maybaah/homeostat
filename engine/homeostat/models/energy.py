@@ -7,6 +7,26 @@ Carrier = Literal["electricity", "gas", "heat", "water"]
 FlowNodeKind = Literal["source", "carrier", "appliance", "room", "person", "sink"]
 
 
+class CurrencyInfo(Model):
+    code: Literal["PLN", "GBP"]
+    symbol: str
+    minor: str
+    unit_price: str
+    rate: float
+    rate_date: str
+    base: Literal["GBP"]
+    source: DataSource
+
+
+class EnergySettings(Model):
+    currency: CurrencyInfo
+    available: list[str]
+
+
+class EnergySettingsRequest(Model):
+    currency: Literal["PLN", "GBP"]
+
+
 class FlowNode(Model):
     id: str
     label: str
@@ -31,6 +51,8 @@ class FlowRates(Model):
     co2_kg_per_h: float
     price_p: float
     carbon_g: float
+    cost_per_h: float | None = None
+    price: float | None = None
 
 
 class FlowAttribution(Model):
@@ -40,6 +62,7 @@ class FlowAttribution(Model):
     water_lpm: float
     cost_gbp_per_h: float
     co2_kg_per_h: float
+    cost_per_h: float | None = None
 
 
 class FlowGraph(Model):
@@ -49,6 +72,7 @@ class FlowGraph(Model):
     source: DataSource
     rates: FlowRates | None = None
     attribution: list[FlowAttribution] | None = None
+    currency: CurrencyInfo | None = None
 
 
 class MarketSlot(Model):
@@ -56,6 +80,7 @@ class MarketSlot(Model):
     price_p: float
     carbon_g: float
     forecast: bool | None = None
+    price: float | None = None
 
 
 class MarketResponse(Model):
@@ -74,6 +99,8 @@ class MarketResponse(Model):
     fetched_at: dict[str, str] | None = None
     forecasts: list["ForecastSeries"] | None = None
     forecast_card: dict[str, Any] | None = None
+    gas_price: float | None = None
+    currency: CurrencyInfo | None = None
 
 
 class PlanSlot(MarketSlot):
@@ -105,6 +132,8 @@ class ScheduledLoad(Model):
     reason: str | None = None
     baseline_cost_p: float | None = None
     planned_cost_p: float | None = None
+    baseline_cost: float | None = None
+    planned_cost: float | None = None
     baseline_carbon_g: float | None = None
     planned_carbon_g: float | None = None
 
@@ -140,6 +169,9 @@ class PlanSavings(Model):
     planned_comfort: float | None = None
     baseline_degree_hours_outside: float | None = None
     planned_degree_hours_outside: float | None = None
+    cost: float | None = None
+    baseline_cost: float | None = None
+    planned_cost: float | None = None
 
 
 class SolverStats(Model):
@@ -169,6 +201,7 @@ class DayPlan(Model):
     hot_water: HotWaterPlan | None = None
     inputs: dict[str, DataSource] | None = None
     assumptions: list[str] | None = None
+    currency: CurrencyInfo | None = None
 
 
 class PlanResponse(Model):
