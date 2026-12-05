@@ -14,3 +14,5 @@
 - Washing machine and dishwasher activations play to the end of the real cycle even if the twin switches them off earlier (a programme runs to completion); kettle and microwave stop at the twin's off event or at the end of the real activation, whichever comes first.
 - Twin appliances outside the five-appliance library are added as constant nominal-watt rectangles labelled synthetic and are not disaggregated.
 - Detection event topic `nilm.appliance` (payload in docs/API.md); presence/sim.py currently derives nilm hints from twin.appliance (truth), it can switch to nilm.appliance.
+- Microwave and washing machine were retrained once without on-state oversampling (on-frac 0); for each, the run with the lower validation MSE on houses 1/5 is kept (rule fixed before looking at house 2). Microwave: on-frac 0 kept (val MSE 0.0036 vs 0.0082). Washing machine: see card (onFraction field).
+- Runtime detector threshold per appliance (detectW) is chosen to maximise F1 on the validation part of houses 1/5 in the runtime mode; house 2 is only used to report the result. The standard onW stays the threshold for the reported F1 metrics.
