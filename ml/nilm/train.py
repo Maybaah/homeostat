@@ -54,7 +54,7 @@ def predict(model: nn.Module, mains: torch.Tensor, starts: np.ndarray, ar: torch
     return out
 
 
-def train_one(name: str, max_minutes: float, steps_per_epoch: int, bs: int, seed: int) -> dict:
+def train_one(name: str, max_minutes: float, steps_per_epoch: int, bs: int, seed: int, on_frac: float = 0.2) -> dict:
     cfg = APPLIANCES[name]
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(seed)
@@ -90,7 +90,7 @@ def train_one(name: str, max_minutes: float, steps_per_epoch: int, bs: int, seed
             xs, ys = [], []
             per = bs // len(train_sets)
             for d in train_sets:
-                n_on = int(per * 0.2) if len(d["on"]) else 0
+                n_on = int(per * on_frac) if len(d["on"]) else 0
                 idx = np.concatenate([rng.choice(d["tr"], per - n_on), rng.choice(d["on"], n_on) if n_on else np.zeros(0, np.int64)])
                 x, y = gather(d, torch.from_numpy(idx).to(dev), ar)
                 xs.append(x)
@@ -158,7 +158,7 @@ def train_one(name: str, max_minutes: float, steps_per_epoch: int, bs: int, seed
            "test": results, "trainMinutes": round(train_minutes, 2), "epochs": epoch, "bestValMse": round(best, 5),
            "history": history, "onnxParityMaxAbsW": round(parity, 5), "artifact": onnx_path.name,
            "artifactBytes": onnx_path.stat().st_size, "norm": {"aggMean": AGG_MEAN, "aggStd": AGG_STD, "mean": cfg["mean"], "std": cfg["std"]},
-           "onW": cfg["on_w"], "maxW": cfg["max_w"], "seed": seed, "device": torch.cuda.get_device_name(0) if dev.type == "cuda" else "cpu"}
+           "onW": cfg["on_w"], "maxW": cfg["max_w"], "seed": seed, "onFraction": on_frac, "device": torch.cuda.get_device_name(0) if dev.type == "cuda" else "cpu"}
     RUNS.mkdir(exist_ok=True)
     (RUNS / f"{name}.json").write_text(json.dumps(out, indent=2))
     del train_sets, val_sets
@@ -173,12 +173,13 @@ def main() -> None:
     ap.add_argument("--steps", type=int, default=300)
     ap.add_argument("--bs", type=int, default=512)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--on-frac", type=float, default=0.2)
     a = ap.parse_args()
     for name in a.appliances:
         bs = a.bs
         while True:
             try:
-                train_one(name, a.minutes, a.steps, bs, a.seed)
+                train_one(name, a.minutes, a.steps, bs, a.seed, a.on_frac)
                 break
             except torch.OutOfMemoryError:
                 torch.cuda.empty_cache()
