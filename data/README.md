@@ -1,0 +1,52 @@
+# Datasets
+
+Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends a section: source, licence, size, checksum.
+
+## UK-DALE (NILM, owner: nilm agent)
+
+- **Dataset:** UK-DALE, Kelly & Knottenbelt, "The UK-DALE dataset, domestic appliance-level electricity demand and whole-house demand from five UK homes", Sci. Data 2:150007 (2015). Licence **CC BY 4.0**.
+- **Official source (unreachable 2026-12-05):** UKERC EDC `data.ukedc.rl.ac.uk` / CEDA `dap.ceda.ac.uk` (HTTP 500 and empty listings, 3 attempts). REFIT (Strathclyde Pure portal, CC BY 4.0) was also unreachable: Cloudflare bot challenge on every file (3 attempts). See `docs/decisions/nilm.md`.
+- **Mirror used:** Hugging Face `nz00shuuuu/uk-dale-haystack` (CC BY 4.0), `signals/h{1,2,5}/m{N}.npy` + `.t.npy`: float32 watts and int64 unix-ns timestamps, a 1:1 export of the official `ukdale.h5` (source sha256 `5cb9c07ec0da0ac4cc9e1a6ee6a7ba76561f4fe4367e6de78addaa2a63432092`, 6.33 GB, pinned in the mirror's `source_manifest.json`). URL: https://huggingface.co/datasets/nz00shuuuu/uk-dale-haystack
+- **Second mirror (house 1 kettle only):** Hugging Face `SohamKarandikar-eaton/uk-dale-disaggregated-2017`, house 1 channel 10 (kettle) and channel 1, 2017-01-01 to 2017-04-26, 6 s. URL: https://huggingface.co/datasets/SohamKarandikar-eaton/uk-dale-disaggregated-2017
+- **Local path:** `data/raw/ukdale/` (git-ignored). Downloaded size **1.51 GB** (1,507,092,339 bytes) in under 2 minutes. `ml/nilm/prepare.py` aligns every meter to the house mains (6 s) into `data/raw/ukdale/prepared/h{1,2,5}.npz` and writes `data/raw/ukdale/checksums.json`.
+- **Content:** mains + kettle, fridge(-freezer), washing machine / washer-dryer, dishwasher, microwave. House 1: 2012-11-09 to 2017-04-26 (21.8 M samples; kettle only 2017-01 to 2017-04). House 2: 2013-02-17 to 2013-10-10 (2.78 M). House 5: 2014-06-29 to 2014-11-13 (1.76 M).
+- **Use:** train houses 1 and 5, test house 2 (held out). The committed activation library and base-load days in `engine/artifacts/nilm/` come from house 2.
+
+| file | bytes | sha256 |
+| --- | ---: | --- |
+| `hf_haystack/signals/h1/m1.npy` | 87,350,672 | `26203eb0ecedfbb8b6a17073fb2ed5bb2626433bf159f7edfcf9de7c51b39412` |
+| `hf_haystack/signals/h1/m1.t.npy` | 174,701,216 | `a87c7921f21aecf230de8b48eebc63b01b97ed7f8f3dbfc33e1725b3a634aa98` |
+| `hf_haystack/signals/h1/m12.npy` | 77,525,320 | `141cc0a873294b2bd9f23ae64190ee1fa732529b4b447c87ee72542dac403e91` |
+| `hf_haystack/signals/h1/m12.t.npy` | 155,050,512 | `1014a403e90fc50789bd905592faa53688133d177711727765c0d8c134a74f09` |
+| `hf_haystack/signals/h1/m13.npy` | 77,626,628 | `b61a1b2c01485bf9df489c476dc7be159782539e8ceb76ddbf61854b04105371` |
+| `hf_haystack/signals/h1/m13.t.npy` | 155,253,128 | `1ffea527b8f47377c27aae89c5190cd5b04486225cb85768d6feaf01f24cf188` |
+| `hf_haystack/signals/h1/m5.npy` | 78,223,868 | `56956d02404314e26a3f80255f0f5f8a202dd70dd8fbacb3d4d3732c76bb9126` |
+| `hf_haystack/signals/h1/m5.t.npy` | 156,447,608 | `300e50846bb6f250c20aba1bf8999c67b7f9ac3c884bb0d7de58aae6c804d526` |
+| `hf_haystack/signals/h1/m6.npy` | 79,277,696 | `527b000f7a6ede8de8bfcd1886ee291806cb08a9d826415bcfae6b2a550b708b` |
+| `hf_haystack/signals/h1/m6.t.npy` | 158,555,264 | `74f94350ae6d94b1dc9d518ad0abde62a624edf388859d7baa7569c7dc0ecabb` |
+| `hf_haystack/signals/h2/m1.npy` | 11,121,620 | `c54a9eec8e4828ff2ae90db0a871e00e6d1ca955fdba159a352971cd7e50015b` |
+| `hf_haystack/signals/h2/m1.t.npy` | 22,243,112 | `4706f19e3fc1db4a9d8da824e96f94c71aff93e51f80995c5ab119ba9115d284` |
+| `hf_haystack/signals/h2/m12.npy` | 6,745,008 | `2fe0bc31142051296bfc2277c98e60c143bf7c41face55cd134d735cddcce676` |
+| `hf_haystack/signals/h2/m12.t.npy` | 13,489,888 | `3f91f382309affb4778d86e870c1d405ac20b03fbcaac204ca2e5df656b95378` |
+| `hf_haystack/signals/h2/m13.npy` | 6,748,828 | `3e229b0f834b0772790274932716c11aa54c43c2aa0d0c5d6d2ff3eb08609fbe` |
+| `hf_haystack/signals/h2/m13.t.npy` | 13,497,528 | `efb2967b09a5044778020c60bacbc6a9fa8fca18eca5676b391de3109c0dcd8c` |
+| `hf_haystack/signals/h2/m14.npy` | 6,749,268 | `ed6055de9a82359d01c4bfc9c4311f9d1a09e96012d14bde5e9429ca3578ac21` |
+| `hf_haystack/signals/h2/m14.t.npy` | 13,498,408 | `c2c8bb8e79b23ddedf901a46bb787d7b2ddefe54f3a638c1a76316af89a2ac4d` |
+| `hf_haystack/signals/h2/m15.npy` | 6,742,204 | `ee50ccc710dbae7a8dc79b2bf12a70a32b90138624fe64851e8e149ac050703c` |
+| `hf_haystack/signals/h2/m15.t.npy` | 13,484,280 | `0cf5341771d7bc869f4dd379d3abe96ac65da47fd3b7ed3975c5123a136d0ab7` |
+| `hf_haystack/signals/h2/m8.npy` | 8,378,220 | `3ba55a0d01f305cc9152f320b5de94221cb3f4115567e03ff60b1057c3ea914a` |
+| `hf_haystack/signals/h2/m8.t.npy` | 16,756,312 | `d23b729479c1923471e6f311afcbcda873df4f7aedd9852bf996c8c3e34a16c8` |
+| `hf_haystack/signals/h5/m1.npy` | 7,052,532 | `2b3beb04a1f89d79cfe7b49c183e12f03b96f32d090c6384fbe9306335d416ba` |
+| `hf_haystack/signals/h5/m1.t.npy` | 14,104,936 | `08aba844183c8ab01fdd8115bde5e2fce26fc93f081051a1968195d8fa8809aa` |
+| `hf_haystack/signals/h5/m18.npy` | 3,943,548 | `26d7e12f68380a292343e2c05e0cb924ad34a67c2e70f11ef8e94f49c8ec0e0e` |
+| `hf_haystack/signals/h5/m18.t.npy` | 7,886,968 | `560a73cf3faf7e250b1821f3b75ee9d4f93a7804f998e6a665ba1043fa46965c` |
+| `hf_haystack/signals/h5/m19.npy` | 7,372,012 | `8119be256e097dfb66c759e8156f8717eb27e4df6207e7ac23eba930520395bf` |
+| `hf_haystack/signals/h5/m19.t.npy` | 14,743,896 | `17b6ec16e8e99cb03fd8abf3156d3cfd43b89659e6a97b6d9c5a030314aa9948` |
+| `hf_haystack/signals/h5/m22.npy` | 7,438,500 | `7c0c45fc6ff0cb5c6be99879243aa5d1987699ff4875980e565571ed864eb328` |
+| `hf_haystack/signals/h5/m22.t.npy` | 14,876,872 | `a9c6b008b8a89cfeb9f0f3179b0973ae299170255b4c5ecd3005702febb98e76` |
+| `hf_haystack/signals/h5/m23.npy` | 7,438,308 | `e4d60beb9624167593798fa02d4227a48b69ab880d01a4083588129bbede40e4` |
+| `hf_haystack/signals/h5/m23.t.npy` | 14,876,488 | `917544cfd007e4686e4150ab3722e1afe985d454c8d26ca650f4eb07f039f7a5` |
+| `hf_haystack/signals/h5/m24.npy` | 7,438,376 | `5aa81602414283f2185d31be73aae19b75ac64707eb373d0327ebcd9d3d37045` |
+| `hf_haystack/signals/h5/m24.t.npy` | 14,876,624 | `6d31d1ce99d1660ad9506f4404a5c62f4bf0a13fccbb6b6e383080b9d6b2f09e` |
+| `hf_soham_h1_2017/data/channel_1-00000-of-00001.parquet` | 21,544,004 | `d7b4d1e2fd9778339f63f913913b223f99665b97026d3a67134d96199d598bfb` |
+| `hf_soham_h1_2017/data/channel_10-00000-of-00001.parquet` | 17,283,131 | `47f0b8f56e128fc90e18bd5a1ec2635f0a4c9aeeecca481be5016785221445f5` |
