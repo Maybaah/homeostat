@@ -296,14 +296,14 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
 }
 
 const SKY: { h: number; sun: string; sunI: number; sky: string; ground: string; hemi: number; bgD: string; bgL: string }[] = [
-  { h: 0, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#b3bbcf" },
-  { h: 5.5, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#b3bbcf" },
-  { h: 7.5, sun: "#ffb48a", sunI: 1.6, sky: "#93a2c6", ground: "#3a3340", hemi: 0.75, bgD: "#171826", bgL: "#ecdfda" },
+  { h: 0, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#c9ccd6" },
+  { h: 5.5, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#c9ccd6" },
+  { h: 7.5, sun: "#ffb48a", sunI: 1.6, sky: "#93a2c6", ground: "#3a3340", hemi: 0.75, bgD: "#171826", bgL: "#efe6e2" },
   { h: 12, sun: "#fff4e2", sunI: 2.7, sky: "#d3deec", ground: "#5a5e63", hemi: 1.0, bgD: "#161a1f", bgL: "#f6f7f7" },
   { h: 16, sun: "#ffe6c2", sunI: 2.3, sky: "#c6d1e0", ground: "#5a5e63", hemi: 0.9, bgD: "#16191e", bgL: "#f3f3f0" },
-  { h: 18.5, sun: "#ff9462", sunI: 1.2, sky: "#8183b0", ground: "#40303a", hemi: 0.65, bgD: "#191320", bgL: "#e8d8d3" },
-  { h: 20.5, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#b3bbcf" },
-  { h: 24, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#b3bbcf" },
+  { h: 18.5, sun: "#ff9462", sunI: 1.2, sky: "#8183b0", ground: "#40303a", hemi: 0.65, bgD: "#191320", bgL: "#ece4e0" },
+  { h: 20.5, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#c9ccd6" },
+  { h: 24, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#c9ccd6" },
 ];
 
 function Sky({ hour, bare, dark, well, reduced }: { hour: number; bare: boolean; dark: boolean; well: THREE.Color; reduced: boolean }) {
@@ -325,9 +325,9 @@ function Sky({ hour, bare, dark, well, reduced }: { hour: number; bare: boolean;
     out.ground.set(a.ground).lerp(new THREE.Color(b.ground), t);
     out.hemi = lerp(a.hemi, b.hemi, t) * (dark ? 0.6 : 1.25);
     if (!dark) {
-      out.sky.lerp(new THREE.Color("#c6c9ce"), 0.65);
-      out.ground.lerp(new THREE.Color("#8f9195"), 0.65);
-      out.sun.lerp(new THREE.Color("#ffffff"), 0.4);
+      out.sky.lerp(new THREE.Color("#c6c9ce"), 0.85);
+      out.ground.lerp(new THREE.Color("#8f9195"), 0.85);
+      out.sun.lerp(new THREE.Color("#ffffff"), 0.7);
       out.hemi = Math.min(out.hemi, 1.4);
     }
     out.bg.set(dark ? a.bgD : a.bgL).lerp(new THREE.Color(dark ? b.bgD : b.bgL), t);

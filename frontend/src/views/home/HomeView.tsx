@@ -12,7 +12,7 @@ import { personColor } from "@/design/tokens";
 import { cn } from "@/lib/utils";
 import { EmptyState, PersonChip, SourceBadge } from "@/primitives";
 import { REPLAY_REASON, useEngineAction, useSupports } from "./engineAction";
-import { Home3DBoundary, initialHomeMode, rememberHomeMode, type HomeMode } from "./homeMode";
+import { Home3DBoundary, initialHomeMode, rememberHomeMode, webglAvailable, type HomeMode } from "./homeMode";
 import { HouseCanvas } from "./HouseCanvas";
 import { RoomAnatomy } from "./RoomAnatomy";
 import { WhyPanel } from "./WhyPanel";
@@ -234,7 +234,9 @@ export function HomeView() {
           <ToggleGroup type="single" value={mode} onValueChange={(v) => v && chooseMode(v as HomeMode)} aria-label="Show the house as" data-tour="home-morph">
             <ToggleGroupItem value="plan">Plan</ToggleGroupItem>
             <ToggleGroupItem value="graph">Graph</ToggleGroupItem>
-            <ToggleGroupItem value="3d">3D</ToggleGroupItem>
+            <ToggleGroupItem value="3d" disabled={!webglAvailable()} title={webglAvailable() ? undefined : "This browser has no WebGL, so the 3D house is unavailable"} data-tour="home-mode-3d">
+              3D
+            </ToggleGroupItem>
           </ToggleGroup>
           <Tooltip content={canEdit ? "Bare: rooms and doors only. Equipped: every sensor and output." : REPLAY_REASON}>
             <span>
@@ -280,7 +282,7 @@ export function HomeView() {
           <SourceBadge source={source} size="tag" className="max-2xl:hidden" />
           <SourceBadge source={source} size="dot" className="2xl:hidden" />
         </header>
-        <div className="min-h-0 flex-1">
+        <div className="min-h-0 flex-1" data-tour={shown === "3d" ? "home-3d" : undefined}>
           {shown === "3d" ? (
             <Home3DBoundary onError={fallBack}>
               <Suspense fallback={<p className="grid h-full place-items-center text-label text-ink-3">Building the 3D house</p>}>

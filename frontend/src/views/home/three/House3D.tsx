@@ -282,7 +282,7 @@ export default function House3D({ selectedRoom, selectedPerson, canMove, leaving
       aria-label="3D house. Drag to orbit, scroll to zoom, right-drag to pan. Arrow keys orbit, plus and minus zoom, E explodes the floors, Escape clears the selection."
       onKeyDown={onKey}
       className={cn("relative h-full w-full overflow-hidden rounded-b-none outline-none select-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-inset", dragging && "cursor-grabbing")}
-      data-tour="home-3d"
+      data-tour="home-house"
       data-ready={ready}
       data-exploded={exploded}
     >

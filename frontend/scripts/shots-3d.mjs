@@ -30,13 +30,13 @@ async function open(width, height, theme = "dark") {
   });
   page.on("pageerror", (e) => problems.push(`pageerror: ${e.message.slice(0, 300)}`));
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector('[data-tour="home-3d"][data-ready="true"]', { timeout: 60000 });
+  await page.waitForSelector('[data-tour="home-house"][data-ready="true"]', { timeout: 60000 });
   await sleep(5000);
   return page;
 }
 
 const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
-const scene = (page, name) => page.locator('[data-tour="home-3d"]').screenshot({ path: `${OUT}/${name}.png` });
+const scene = (page, name) => page.locator('[data-tour="home-house"]').screenshot({ path: `${OUT}/${name}.png` });
 
 async function stage(scenario, t) {
   await post("/home/reset", { preset: "uk-terrace" });

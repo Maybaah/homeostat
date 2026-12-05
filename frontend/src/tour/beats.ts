@@ -59,6 +59,17 @@ export const BEATS: TourBeat[] = [
     parts: [
       {
         view: "home",
+        say: "The same graph, standing up. Both floors as a live model: lit rooms glow, people walk through the doors as the home's belief moves, and a hollow figure marks where the twin says they really are.",
+        action: "Drag the house to turn it, then press Explode floors to stack it.",
+        spots: [{ anchor: "home-3d", label: "The same graph, standing up" }],
+        stage: async (s) => {
+          await s.post("/home/reset", { preset: "uk-terrace" });
+          await s.scenario("morning-rush");
+          await s.press('[data-tour="home-mode-3d"]').catch(() => {});
+        },
+      },
+      {
+        view: "home",
         say: "Fully equipped, the home keeps one belief per housemate. A filled marker is what the home believes, a hollow ring is the twin's ground truth, and the dashed arrow is the room someone is heading to, with its probability and ETA.",
         action: "Drag Ava into the kitchen and watch the belief catch up.",
         spots: [{ anchor: "home-house", label: "Belief filled, truth hollow" }],
