@@ -14,6 +14,7 @@ from train import house_data
 RUNS = Path(__file__).resolve().parent / "runs" / "state"
 HALF = WINDOW // 2
 LAG = 5
+TEST_STRIDE = 5
 MIN_ON_GRID = (1, 2, 3, 5, 8, 12, 20, 30)
 P_GRID = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
 
@@ -123,7 +124,7 @@ def train_one(name: str, max_minutes: float, steps: int, bs: int, seed: int) -> 
         on = tr[ymid >= cfg["on_w"]]
         hard = tr[(ymid < cfg["on_w"]) & (d["mains_np"][tr + HALF] - ymid >= 1500)]
         train_sets.append({**d, "tr": tr, "on": on, "hard": hard})
-        val_sets.append({**d, "va": va})
+        val_sets.append({**d, "va": va, "raw": torch.from_numpy(d["mains_np"]).float().to(dev)})
         print(f"[{name}] h{house} train {len(tr)} on {len(on)} hard {len(hard)} val {len(va)}", flush=True)
 
     net = Seq2PointState().to(dev)
@@ -173,7 +174,7 @@ def train_one(name: str, max_minutes: float, steps: int, bs: int, seed: int) -> 
         vl, vn = 0.0, 0
         dep = Deployed(net, cfg["mean"], cfg["std"], cfg["max_w"]).eval()
         for d, vp in zip(val_sets, vpick):
-            w, p = run_model(dep, d["mains"], vp, ar, dev, None)
+            w, p = run_model(dep, d["raw"], vp, ar, dev, None)
             yt = d["y_np"][vp + HALF]
             ton = yt >= cfg["on_w"]
             vl += float(np.sum(((w - yt) / cfg["std"]) ** 2)) + float(
@@ -197,7 +198,7 @@ def train_one(name: str, max_minutes: float, steps: int, bs: int, seed: int) -> 
     vp_all, vt_all = [], []
     for d in val_sets:
         va = d["va"][:100000]
-        _, p = run_model(dep, d["mains"], va, ar, dev, LAG)
+        _, p = run_model(dep, d["raw"], va, ar, dev, LAG)
         vp_all.append(p)
         vt_all.append(d["y_np"][va + HALF] >= cfg["on_w"])
     best_tune = (-1.0, 0.5, 2)
@@ -213,7 +214,7 @@ def train_one(name: str, max_minutes: float, steps: int, bs: int, seed: int) -> 
     for house, meter in cfg["test"].items():
         d = house_data(house, meter, cfg, dev)
         raw = torch.from_numpy(d["mains_np"]).float().to(dev)
-        s = d["starts"]
+        s = d["starts"][::TEST_STRIDE]
         truth = d["y_np"][s + HALF].astype(np.float64)
         ton = truth >= cfg["on_w"]
         for mode, lag in (("offline", None), (f"reflect-{LAG}", LAG)):
@@ -251,7 +252,7 @@ def train_one(name: str, max_minutes: float, steps: int, bs: int, seed: int) -> 
            "detectP": det_p, "minOnSamples": min_on, "valF1Detector": round(val_f1, 4),
            "trainMinutes": round(train_minutes, 2), "epochs": epoch, "bestVal": round(best, 5), "history": history,
            "onnxParityMaxAbsW": round(parity, 5), "artifactBytes": onnx_path.stat().st_size, "seed": seed,
-           "batch": bs, "augment": "busy base-load rectangles" if kettle else "kettle-like rectangles near midpoint",
+           "batch": bs, "testStride": TEST_STRIDE, "augment": "busy base-load rectangles" if kettle else "kettle-like rectangles near midpoint",
            "device": torch.cuda.get_device_name(0) if dev.type == "cuda" else "cpu"}
     (RUNS / f"{name}.json").write_text(json.dumps(out, indent=2))
     return out
