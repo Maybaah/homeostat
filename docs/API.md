@@ -125,12 +125,8 @@ the presence (`fuse`) and comfort (`decide`) traces that justified it; `RoomOutp
 | GET | `/energy/market` *(stub)* | | `MarketResponse` |
 | GET | `/audio/classes`, `/audio/card`, `/audio/twin-clips` | | see Audio below |
 | POST | `/audio/event` | `AudioEventRequest` (+ `device`, `classId`) | `AudioEventResponse`, see Audio below |
-| GET | `/hardware/devices` *(stub)* | | `HardwareDevicesResponse` |
-| POST | `/hardware/register` *(stub)* | `RegisterDeviceRequest` | `RegisterDeviceResponse` |
-| POST | `/hardware/ingest/{ble,csi,thermal,motion,power}` *(stub)* | `BleIngest` / `CsiIngest` / `ThermalIngest` / `MotionIngest` / `PowerIngest` | `IngestResponse` |
-| POST | `/hardware/camera/frame?device=` *(stub)* | raw JPEG body | `CameraLatestResponse` |
-| GET | `/hardware/camera/latest` *(stub)* | | `CameraLatestResponse` (`frame.url` serves the bytes) |
-| POST | `/fridge/analyze` *(stub)* | `FridgeAnalyzeRequest` | `FridgeAnalyzeResponse` |
+| * | `/hardware/...` | | see Hardware below |
+| POST | `/fridge/analyze`, GET `/fridge/status`, `/fridge/card` | | see Fridge below |
 
 ## Power and NILM (`homeostat/nilm`)
 
@@ -295,3 +291,50 @@ stored in `state.trace_refs["presence:<person>"]`), heading-to prediction (prob 
 `presence.fusion` (algorithm; card with the measured accuracies below), `presence.sensors` (simulator, twin mode).
 Evaluation: `uv run --project engine python -m homeostat.presence.eval --source twin` writes
 `engine/artifacts/presence/{card,tables,habits}.json`.
+
+## Comfort and preferences (`homeostat/comfort`)
+
+Replaces the comfort stub. Decisions are made per room for each dimension the room can act on (temperature needs a
+`heating` output, light a `light` output, volume a `speaker` or `tv`), from the people the presence beliefs put in the
+room, their clothing (`Person.clothing`) and their activity (belief activity, else the twin's activity). Units:
+temperature °C; light and volume in % of the output range (light 100% ~ 350 lx, volume 0-100% ~ 30-80 dB), so the home
+automation uses `target / 100` as the output level. People routes (incl. clothing) are the foundation's `/people`.
+
+### REST
+
+| method | path | body | returns |
+| --- | --- | --- | --- |
+| GET | `/comfort?room=` | | `ComfortResponse` with `ComfortDecisionDetail[]`: the decision plus `measured` (current room value in the same unit), `curves` (`grid` + per-person weighted dissatisfaction sampled on it, for the conflict chart) and `ledger` (fairness `balance`/`weight` per person for that dimension) |
+| POST | `/feedback` | `FeedbackRequest` (`person` optional if the text names exactly one housemate or the room has one occupant; `room` defaults to the person's believed room) | `FeedbackResponse` + `changed`, `idealBefore`, `idealAfter`, `measured`, `unit`, `bucket` (light/volume context bucket), `parserNote` (why the Worker was not used), `decisions` (the re-decided room). 400 if no comfort request is found in the text, 404 for an unknown person |
+| GET | `/comfort/preferences` | | `ComfortPreferencesResponse`: per person the 6-d thermal latent, summary, confidence, light/volume bucket offsets, last 20 updates; fairness ledger |
+| POST | `/comfort/reset` | | `{ok: true}`; restores every person's initial vectors and clears the ledger (demo repeatability) |
+
+Feedback parsing: if the Worker at `HOMEOSTAT_WORKER_URL` (default `http://localhost:8787`) answers
+`GET /api/health` with `key: true`, the text goes to `POST /api/json` with a JSON schema (Gemini structured output,
+`parser: "gemini"`); otherwise, or on any error, the deterministic English parser is used (`parser: "deterministic"`)
+and the Worker is skipped for 60 s. Direction `+1` means the person wants more (warmer, brighter, louder); magnitude
+0.5 (a bit), 1, 2 (freezing, way too...).
+
+Learning: only `/feedback` teaches preferences; automation writes and the room's own actuation never do.
+Temperature: up to 25 gradient steps on the person's latent so the model agrees that at the measured room temperature
+the person feels at least `magnitude` sensation units cold/hot (one-sided, so a complaint the model already agrees with
+changes nothing), with a trust region, a latent-norm cap and at most `magnitude` °C change of the ideal per message.
+Light/volume: one bounded update (at most x1.42 light or 4 dB per message) of the bucket `roomKind|timeBucket|
+activityGroup` (75%) and the person's global offset (25%), toward the measured value moved in the asked direction.
+Repeated identical feedback converges.
+
+### WebSocket and bus
+
+- `comfort` (WS) and `comfort.updated` (bus): `ComfortDecision[]` for decisions whose target, method or occupants
+  changed (thresholds 0.2 °C / 2%). Recomputed every second tick and on `presence.updated`, `person.clothing`,
+  `home.changed`. Each published decision has a `decide` trace caused by the occupants' presence traces (and by the
+  `learn` trace after feedback).
+- `feedback.applied` (bus): `{person, intent: FeedbackIntent, traceId}` after every feedback; trace chain
+  `learn` (module `comfort.thermal` or `comfort.levels`) <- `infer` (module `comfort.parser`).
+- `PreferenceVector.latent` of every person is the thermal model's 6-d latent; `summary.tempC` is the ideal in a
+  T-shirt (0.5 clo) at 1.1 met, `summary.light` / `summary.volume` are fractions for the living room in the daytime.
+
+### Modules
+
+`comfort.thermal` (model, dataset, card from `engine/artifacts/comfort/card.json`), `comfort.levels` (synthetic:
+documented defaults learned from interaction), `comfort.conflict` (algorithm), `comfort.parser` (io).
