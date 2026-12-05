@@ -33,12 +33,14 @@ function ListenPanel() {
   const starting = useAudioSession((s) => s.starting);
   const micProblem = useAudioSession((s) => s.micProblem);
   const playing = useAudioSession((s) => s.playing);
-  const mel = useAudioSession((s) => s.mel);
+  const mel = useAudioSession((s) => s.mel ?? s.melLast);
+  const drawn = useAudioSession((s) => s.melLast !== null);
   const loaded = useAudioSession((s) => s.loadedBytes);
   const total = useAudioSession((s) => s.totalBytes);
   const loading = status === "loading";
-  const idle = !listening && !playing && mel?.kind !== "example";
+  const firstSample = useAudioSession((s) => (Array.isArray(s.samples) ? (s.samples.find((c) => c.classId === "running_water") ?? s.samples[0])?.file : undefined));
   const problem = micProblem ? MIC_PROBLEM[micProblem] : null;
+  const idle = !listening && !playing && (!drawn || status === "error" || problem !== null);
 
   return (
     <Panel
@@ -46,11 +48,18 @@ function ListenPanel() {
       note={playing ? `playing ${playing}` : undefined}
       source={melSource(mel)}
       actions={
-        listening && (
+        listening ? (
           <Button size="sm" onClick={() => audioSession.disableMicrophone()} data-tour="hears-mic-stop">
             <MicOff aria-hidden />
             Stop listening
           </Button>
+        ) : (
+          !idle && (
+            <Button size="sm" variant="primary" disabled={starting} onClick={() => void audioSession.enableMicrophone()} data-tour="hears-mic">
+              <Mic aria-hidden />
+              Enable microphone
+            </Button>
+          )
         )
       }
       className="min-h-0 flex-1"
@@ -89,10 +98,18 @@ function ListenPanel() {
                 ) : (
                   <p className="text-title font-semibold text-ink">Let the home hear this room</p>
                 )}
-                <Button variant="primary" size="lg" disabled={starting} onClick={() => void audioSession.enableMicrophone()} data-tour="hears-mic">
-                  <Mic aria-hidden />
-                  {starting ? "Starting the microphone" : status === "error" || problem ? "Try again" : "Enable microphone"}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="primary" size="lg" disabled={starting} onClick={() => void audioSession.enableMicrophone()} data-tour="hears-mic">
+                    <Mic aria-hidden />
+                    {starting ? "Starting the microphone" : status === "error" || problem ? "Try again" : "Enable microphone"}
+                  </Button>
+                  {firstSample && status !== "error" && (
+                    <Button size="lg" onClick={() => void audioSession.playSample(firstSample)} data-tour="hears-play-first">
+                      <Play aria-hidden />
+                      Or play running water
+                    </Button>
+                  )}
+                </div>
                 <Privacy className="max-w-[62ch]" />
               </>
             )}

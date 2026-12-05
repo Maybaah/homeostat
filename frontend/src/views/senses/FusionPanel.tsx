@@ -146,10 +146,11 @@ function AccuracyTable() {
     const table = card?.table ?? [];
     if (table.length === 0) return [];
     const largest = Math.max(...table.map((r) => r.size));
-    const hybrid = table.filter((r) => r.size === largest).sort((a, b) => b.accuracy - a.accuracy)[0];
+    const hybrid = table.find((r) => /hybrid|default/i.test(r.methods)) ?? table.filter((r) => r.size === largest).sort((a, b) => b.accuracy - a.accuracy)[0];
     const singles = table.filter((r) => r.size === 1 && r !== hybrid).sort((a, b) => b.accuracy - a.accuracy);
     return [{ ...hybrid, hybrid: true }, ...singles.map((r) => ({ ...r, hybrid: false }))];
   }, [card]);
+  const largest = Math.max(0, ...(card?.table ?? []).map((r) => r.size));
 
   return (
     <div data-tour="senses-accuracy" className="flex flex-col gap-1.5 border-t border-line pt-2">
@@ -166,7 +167,7 @@ function AccuracyTable() {
           {rows.map((row) => (
             <div key={row.methods} className="contents">
               <span className={cn("truncate text-meta", row.hybrid ? "font-semibold text-ink" : "text-ink-2")}>
-                {row.hybrid ? `All ${row.size} fused` : `${SHORT_LABEL[row.methods as SensingMethod] ?? row.methods} alone`}
+                {row.hybrid ? (row.size === largest ? `All ${row.size} fused` : `Fused (${row.size} methods)`) : `${SHORT_LABEL[row.methods as SensingMethod] ?? row.methods} alone`}
               </span>
               <span className="h-2 rounded-[2px] bg-line-soft">
                 <span className={cn("block h-full rounded-[2px]", row.hybrid ? "bg-ink" : "bg-ink-3")} style={{ width: `${Math.round(row.accuracy * 100)}%` }} />

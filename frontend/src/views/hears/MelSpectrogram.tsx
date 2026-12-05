@@ -83,7 +83,7 @@ export function MelSpectrogram({ seconds = 8, axis = true, className }: { second
           <span aria-label="quiet">−</span>
           <span className="flex h-2.5 overflow-hidden rounded-[2px] border border-line">
             {rampStops("var(--sound)").map((background) => (
-              <span key={background} className="w-3" style={{ background }} />
+              <span key={background} className="w-2" style={{ background }} />
             ))}
           </span>
           <span aria-label="loud">+</span>

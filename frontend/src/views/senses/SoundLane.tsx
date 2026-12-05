@@ -27,7 +27,7 @@ export function SoundLane() {
   const events = useAudioEvents();
   const modules = useModules();
   const rooms = useRooms();
-  const mel = useAudioSession((s) => s.mel);
+  const mel = useAudioSession((s) => s.mel ?? s.melLast);
   const listening = useAudioSession((s) => s.listening);
   const starting = useAudioSession((s) => s.starting);
   const micProblem = useAudioSession((s) => s.micProblem);
@@ -59,7 +59,7 @@ export function SoundLane() {
           aria-pressed={listening}
           title={listening ? "Stop listening" : "Listen through this laptop's microphone. Audio never leaves this tab."}
           className={cn(
-            "inline-flex h-7 items-center gap-1.5 self-start rounded-control border px-2.5 text-meta transition-colors duration-100 disabled:opacity-45",
+            "inline-flex h-7 items-center gap-1.5 self-start rounded-control border px-2 text-meta whitespace-nowrap transition-colors duration-100 disabled:opacity-45",
             listening ? "border-ink font-semibold text-ink" : "border-line-strong text-ink-2 hover:bg-hover hover:text-ink",
           )}
         >
@@ -77,9 +77,7 @@ export function SoundLane() {
             <MelSpectrogram seconds={6} axis={false} />
             {!mel && (
               <p className="absolute inset-x-0 top-0 bottom-6 grid place-items-center px-3 text-center text-meta text-ink-2">
-                {micProblem || loadError
-                  ? "The microphone could not start. Open Hears to see why."
-                  : "The twin sends events, not audio. Turn the mic on, or wait for a twin sound to see an example clip."}
+                {micProblem || loadError ? "The microphone could not start. Open Hears to see why." : "No sound yet"}
               </p>
             )}
           </div>

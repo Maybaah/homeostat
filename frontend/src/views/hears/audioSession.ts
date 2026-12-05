@@ -42,6 +42,7 @@ export type SessionState = {
   micProblem: MicProblem | null;
   playing: string | null;
   mel: MelSource | null;
+  melLast: MelSource | null;
   frame: Omit<AudioFrame, "embedding"> | null;
   speechAt: number | null;
   heard: Heard[];
@@ -68,6 +69,7 @@ export const useAudioSession = create<SessionState>(() => ({
   micProblem: null,
   playing: null,
   mel: null,
+  melLast: null,
   frame: null,
   speechAt: null,
   heard: [],
@@ -205,7 +207,7 @@ export const audioSession = {
       if (!(await ensureLoaded())) return;
       stopExample();
       await getAudio().startMicrophone();
-      set({ listening: true, mel: { kind: "microphone" }, frame: null });
+      set({ listening: true, mel: { kind: "microphone" }, melLast: { kind: "microphone" }, frame: null });
     } catch (cause) {
       set({ micProblem: micProblemOf(cause) });
     } finally {
@@ -222,7 +224,7 @@ export const audioSession = {
     if (get().playing) return;
     if (!(await ensureLoaded())) return;
     stopExample();
-    set({ playing: file, mel: { kind: "sample", file } });
+    set({ playing: file, mel: { kind: "sample", file }, melLast: { kind: "sample", file } });
     try {
       await getAudio().playSample(SAMPLE_BASE + file);
     } catch (cause) {
@@ -234,6 +236,7 @@ export const audioSession = {
 
   /** Draws the spectrogram of a bundled clip without running the model. Used when the twin reports a sound: its own clip never reaches the page. */
   async showExample(classId: string): Promise<void> {
+    await audioSession.loadSamples();
     const state = get();
     if (state.listening || state.playing || exampleTimer || !Array.isArray(state.samples)) return;
     const clip = state.samples.find((s) => s.classId === classId);
@@ -245,7 +248,7 @@ export const audioSession = {
       return;
     }
     if (get().listening || get().playing || exampleTimer) return;
-    set({ mel: { kind: "example", file: clip.file } });
+    set({ mel: { kind: "example", file: clip.file }, melLast: { kind: "example", file: clip.file } });
     let index = 0;
     exampleTimer = setInterval(() => {
       for (let i = 0; i < 5 && index < frames.length; i += 1) melBus.emit(frames[index++]);

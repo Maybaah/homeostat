@@ -1,6 +1,6 @@
 import type { CsiBreathing, CsiWindow } from "@hackathon418/shared";
 import { Wifi } from "lucide-react";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { engine, useBeliefs, useConnection, useCsiWindow, useInputs, useModules, usePeople, useRooms } from "@/data";
 import { cn } from "@/lib/utils";
 import { PersonChip, SourceBadge, Sparkline } from "@/primitives";
@@ -85,11 +85,23 @@ export function WifiLane() {
   const csiRooms = useMemo(() => rooms.filter((room) => inputs.some((input) => input.kind === "csi" && input.room === room.id)), [rooms, inputs]);
   const active = csiRooms.find((room) => room.id === csiRoom) ?? null;
 
+  const believedRoom = person ? beliefs[person]?.room : undefined;
+  const followed = useRef<string | undefined>(undefined);
+
   useEffect(() => {
-    if (active || csiRooms.length === 0) return;
-    const believed = person ? beliefs[person]?.room : undefined;
-    setCsiRoom((csiRooms.find((room) => room.id === believed) ?? csiRooms[0]).id);
-  }, [active, csiRooms, person, beliefs, setCsiRoom]);
+    if (csiRooms.length === 0) return;
+    const key = `${person}:${believedRoom}`;
+    if (believedRoom && followed.current !== key) {
+      followed.current = key;
+      if (csiRooms.some((room) => room.id === believedRoom)) {
+        setCsiRoom(believedRoom);
+        return;
+      }
+    }
+    if (active) return;
+    const occupied = csiRooms.find((room) => Object.values(beliefs).some((belief) => belief.room === room.id));
+    setCsiRoom((occupied ?? csiRooms[0]).id);
+  }, [active, csiRooms, person, believedRoom, beliefs, setCsiRoom]);
 
   useEffect(() => {
     if (active && status === "open") engine.focusRoom(active.id);
