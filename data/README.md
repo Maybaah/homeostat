@@ -50,3 +50,21 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 | `hf_haystack/signals/h5/m24.t.npy` | 14,876,624 | `6d31d1ce99d1660ad9506f4404a5c62f4bf0a13fccbb6b6e383080b9d6b2f09e` |
 | `hf_soham_h1_2017/data/channel_1-00000-of-00001.parquet` | 21,544,004 | `d7b4d1e2fd9778339f63f913913b223f99665b97026d3a67134d96199d598bfb` |
 | `hf_soham_h1_2017/data/channel_10-00000-of-00001.parquet` | 17,283,131 | `47f0b8f56e128fc90e18bd5a1ec2635f0a4c9aeeecca481be5016785221445f5` |
+
+## ASHRAE Global Thermal Comfort Database II (comfort, owner: comfort agent)
+
+- Source: CBE, UC Berkeley, GitHub distribution https://github.com/CenterForTheBuiltEnvironment/ashrae-db-II
+  (`v2.1.0/db_measurements_v2.1.0.csv.gz`, `v2.1.0/db_metadata.csv`), downloaded 2026-12-05 with curl, first attempt.
+  The same database is published on Dryad, doi:10.6078/D1F671.
+- Citation: Földváry Ličina V. et al. (2018), "Development of the ASHRAE Global Thermal Comfort Database II",
+  Building and Environment 142.
+- Licence: the GitHub repository has no licence file; the Dryad release of the database is CC0 1.0 (Dryad's
+  default for all datasets).
+- Size: 109,033 rows x 53 columns; 89,696 rows have air temperature, clo, met, RH and thermal sensation (used for
+  training), 750 buildings, 38,172 rows with a subject id.
+- Location: `data/raw/ashrae/` (git-ignored). Training: `ml/comfort/train.py`.
+
+| file | bytes | sha256 |
+| --- | ---: | --- |
+| `db_measurements_v2.1.0.csv.gz` | 3,033,632 | `9722be588ec3e779de21679513711e2d980138359a1b44bb9775e9499bc68380` |
+| `db_metadata.csv` | 226,093 | `af6770a2b469f079cd172bd6632d1ae726a3a663515126816ff6d2d8f51bfc10` |
