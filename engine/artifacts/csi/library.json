@@ -1251,7 +1251,7 @@
    "expected": {
     "label": "empty",
     "bpm": 22.559,
-    "confidence": 0.4668,
+    "confidence": 0.4684,
     "presenceProbs": [
      0.97476,
      0.02524
@@ -1297,10 +1297,10 @@
    "expected": {
     "label": "sitting",
     "bpm": 15.381,
-    "confidence": 0.4201,
+    "confidence": 0.4227,
     "presenceProbs": [
-     0.9746,
-     0.0254
+     0.97461,
+     0.02539
     ]
    }
   }

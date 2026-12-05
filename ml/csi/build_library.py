@@ -114,8 +114,8 @@ def main() -> None:
         raw = np.genfromtxt(RAW / "intel-resp" / f"{prefix}{name}.csv", delimiter=",", skip_header=1)
         t = raw[:, 0] - raw[0, 0]
         amp = np.abs(raw[:, 2::2] + 1j * raw[:, 3::2]).T
-        a10 = br.resample_uniform(amp, t, 10.0)[:, :600]
-        a100 = br.resample_uniform(amp, t, 100.0)[:, 1000:1400]
+        a10 = br.resample_uniform(amp, t, 10.0)[:, :600].astype(np.float16).astype(np.float32)
+        a100 = br.resample_uniform(amp, t, 100.0)[:, 1000:1400].astype(np.float16).astype(np.float32)
         e = br.estimate(a10[:, :320])
         pp = run(sess, a100.astype(np.float32))
         save(
