@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .core import VERSION, Engine
-from .models.core import EngineHealthResponse, ModulesResponse
+from .models.core import ClockState, EngineHealthResponse, ModeRequest, ModulesResponse, synthetic
 from .models.home import HomeState
 from .models.messages import SnapshotMessage
 from .models.trace import TraceChainResponse, TraceResponse
@@ -37,6 +37,14 @@ def core_router(engine: Engine) -> APIRouter:
     @r.get("/state", response_model=HomeState)
     def state() -> HomeState:
         return engine.state.snapshot()
+
+    @r.post("/mode", response_model=ClockState)
+    def mode(body: ModeRequest) -> ClockState:
+        engine.clock.set_mode(body.mode)
+        engine.bus.emit("mode.changed", body.mode)
+        engine.trace("plan", "engine", f"mode: {body.mode}", source=synthetic("engine", "mode switch"))
+        engine.request_snapshot()
+        return engine.clock.state()
 
     @r.get("/modules", response_model=ModulesResponse)
     def modules() -> ModulesResponse:

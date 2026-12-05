@@ -76,3 +76,7 @@ class EngineHealthResponse(Model):
 
 class ModulesResponse(Model):
     modules: list[ModuleInfo]
+
+
+class ModeRequest(Model):
+    mode: EngineMode

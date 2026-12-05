@@ -109,3 +109,5 @@ export type EngineMessageType = EngineMessage["type"];
 export type EngineMessageOf<T extends EngineMessageType> = Extract<EngineMessage, { type: T }>;
 
 export type ClientMessage = { type: "focus"; room: string | null } | { type: "ping"; t?: number };
+
+export type ModeRequest = { mode: EngineMode };
