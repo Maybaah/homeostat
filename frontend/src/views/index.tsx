@@ -78,19 +78,4 @@ export function HardwareView() {
   );
 }
 
-export function ProcessesView() {
-  const modules = useModules();
-  const trace = useTrace();
-  const last = trace[trace.length - 1];
-  return (
-    <Placeholder
-      view="processes"
-      plan="Every module with its status, model card, data source and latency, and the causal trace from any action back to the raw signal."
-      feeds={[
-        { hook: "useModules()", value: `${modules.length} modules` },
-        { hook: "useTrace()", value: `${trace.length} events` },
-        { hook: "latest", value: last ? `${formatClock(last.t)} ${last.stage}` : "none" },
-      ]}
-    />
-  );
-}
+export { ProcessesView } from "./processes";
