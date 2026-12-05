@@ -38,7 +38,7 @@ Every signal carries a data-source badge; anything simulated is hatched and labe
 | --- | --- | --- |
 | Wi-Fi CSI activity | Models on NTU-Fi HAR and UT-HAR, presence on Wallhack1.8k, ONNX at runtime, real recordings spliced per twin event | NTU-Fi accuracy 0.970, UT-HAR 0.924, presence 1.000 |
 | Wi-Fi CSI pose | Regressor trained on MM-Fi (room E04, train subjects S31 to S33, test S34); served for MM-Fi clips, a labelled pose prior for all other recordings | Joint error 134.6 mm on the unseen subject, against 124.2 mm for always predicting the mean pose: marked degraded |
-| Wi-Fi CSI breathing | Band-pass + spectral peak; five NIST BreatheSmart manikin recordings with their reference rate in the sample library | 7.7 bpm mean error on real reference recordings (1.6 bpm on a modelled signal): marked degraded |
+| Wi-Fi CSI breathing | Band-pass + spectral peak; five NIST BreatheSmart manikin recordings with their reference rate in the sample library | about 8 bpm mean error on real reference recordings (1.6 bpm on a modelled signal): marked degraded |
 | NILM | seq2point on UK-DALE (train houses 1 and 5, test house 2), real activations spliced into the twin's mains | On/off F1: kettle 0.95, fridge 0.88, washing machine 0.74; dishwasher 0.23 and microwave 0.22 marked degraded |
 | Audio | YAMNet in the browser (ONNX Runtime Web) with a causal CRNN on its embeddings, trained on ESC-50 and FSD50K with room and laptop-microphone simulation; few-shot prototypes | Macro-F1 0.53 on clean clips, 0.33 with simulated stage noise; 5-shot AUROC 0.98 |
 | Comfort | Thermal model on ASHRAE Global Thermal Comfort Database II with a per-person latent vector; minimax compromise with a fairness ledger; chat feedback as gradient steps on the latent | Sensation MAE 0.837 on held-out buildings (gradient boosting baseline 0.824) |
@@ -67,7 +67,7 @@ All of them, with reasons, are in `DECISIONS.md` (coordinator first, then by are
 Details per area are in `BLOCKERS.md`. The gaps that are visible in a demo:
 
 - **Pose from Wi-Fi is not good.** With four MM-Fi subjects the regressor does not beat the mean pose on an unseen person. It is shown only for MM-Fi clips and marked degraded; everything else shows a labelled pose prior.
-- **Breathing is not reliable on real data** (7.7 bpm error against a reference). A second estimator using antenna phase difference did well on development recordings and failed on held-out ones, so it was not shipped.
+- **Breathing is not reliable on real data** (about 8 bpm error against a reference). A second estimator using antenna phase difference did well on development recordings and failed on held-out ones, so it was not shipped.
 - **Dishwasher and microwave disaggregation is weak** on an unseen house; kettle, fridge and washing machine are usable. During a kettle boil only the kettle is flagged now.
 - **Sound detection on a noisy stage is the riskiest live moment.** With simulated room echo and laptop-microphone filtering, running water fires on 55% of held-out clips and impact on 6%, with about 90 false alarms per hour. `Play a sample` is the safe path.
 - **Savings with a gas boiler are small** (£0.63 on a £9.67 day) because only two loads and the heating can move; the heat-pump toggle shows the larger effect.
