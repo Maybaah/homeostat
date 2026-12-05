@@ -123,8 +123,8 @@ the presence (`fuse`) and comfort (`decide`) traces that justified it; `RoomOutp
 | GET | `/energy/plan?eco=0..1` *(stub)* | | `PlanResponse` |
 | POST | `/energy/plan/apply` *(stub)* | `PlanApplyRequest` | `PlanResponse` |
 | GET | `/energy/market` *(stub)* | | `MarketResponse` |
-| GET | `/audio/classes` *(stub)* | | `AudioClassesResponse` |
-| POST | `/audio/event` *(stub)* | `AudioEventRequest` | `AudioEventResponse` |
+| GET | `/audio/classes`, `/audio/card`, `/audio/twin-clips` | | see Audio below |
+| POST | `/audio/event` | `AudioEventRequest` (+ `device`, `classId`) | `AudioEventResponse`, see Audio below |
 | GET | `/hardware/devices` *(stub)* | | `HardwareDevicesResponse` |
 | POST | `/hardware/register` *(stub)* | `RegisterDeviceRequest` | `RegisterDeviceResponse` |
 | POST | `/hardware/ingest/{ble,csi,thermal,motion,power}` *(stub)* | `BleIngest` / `CsiIngest` / `ThermalIngest` / `MotionIngest` / `PowerIngest` | `IngestResponse` |
@@ -184,3 +184,39 @@ The same disaggregator consumes the bus topic `hardware.reading` with `kind` `po
 
 `nilm.seq2point.<appliance>` (model, card with real house 2 metrics: `maeW`, `sae`, `f1`, `precision`, `recall`, and the
 runtime mode's `maeWOnline`, `f1Online`, `saeOnline`, `lagS`), `nilm.splicer` (simulator), `nilm.detector` (algorithm).
+
+## Audio (`homeostat/audio`)
+
+Inference runs in the browser (`frontend/src/lib/audio/`); the engine only maps reported labels to home events in a
+room. Raw audio never reaches the engine.
+
+### REST
+
+- `POST /engine/audio/event` body `AudioEventRequest` plus optional `device` (input/device id of the microphone) and
+  `classId`: `{ label, confidence, room?, topk?, fewShot?, device?, classId? }`. `label` may be a class id
+  (`running_water`), an alias (`leak`, `fall`, ...) or the human label; with `fewShot: true` it is the taught name.
+  Room: `room` if it is a known room, else the room of the input whose `id`/`device` equals `device`, else the only
+  microphone input, else the focused room, else the believed room of the first person. The same label + room within
+  3 s is deduplicated (the previous event is returned). Response `AudioEventResponse { event, traceId }`.
+- `GET /engine/audio/classes`: `AudioClassesResponse`; ids `running_water, dripping, kettle, door_slam, impact,
+  washing_machine, washing_done, fridge_hum, glass_break, smoke_alarm, speech, other, fridge_anomaly` with
+  `homeEvent` and `severity` (`alert`: leak, fall, glass, smoke; `warning`: drip, fridge_anomaly; else `info`).
+- `GET /engine/audio/card`: full model card (`engine/artifacts/audio/card.json`): per-class held-out precision, recall,
+  F1, clip-level confusion matrix, temporal/hysteresis evaluation, 5-shot evaluation, experimental fridge anomaly.
+- `GET /engine/audio/twin-clips`: which dataset clip each twin sound replays and what the model said on it.
+
+### Bus topic `audio.event` and WebSocket `audio.event`
+
+Payload `AudioEvent { id, t, room, label, confidence, origin: "browser" | "twin", homeEvent: { kind, severity, message },
+topk?, fewShot?, source }`. `label` is the class id (or the taught name), `homeEvent.message` reads e.g.
+`WATER LEAK · kitchen · 0.94` or `impact / possible fall · hall · 0.81`. Every event has an `infer` trace from module
+`audio.home-head`; twin events link `causes` to the twin's `sound` trace and carry `data.clip`, `data.truth`, `data.hit`.
+
+Twin sounds (`twin.sound`) replay the genuine output of the exported pipeline on a held-out dataset clip
+(`source.kind = "dataset"`, rotating through 8 random clips per class, misses included). When the model heard nothing
+above threshold on that clip, only a trace is written and no `audio.event` is emitted.
+
+### Modules
+
+`audio.home-head` (model, card with held-out `clipAccuracy`, `clipMacroF1`, `patchMacroF1`, `f1.<class>`, temporal and
+few-shot metrics) and `audio.twin-replay` (simulator).
