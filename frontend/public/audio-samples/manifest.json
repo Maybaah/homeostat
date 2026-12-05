@@ -1,0 +1,428 @@
+{
+ "note": "Demo clips: held-out FSD50K eval clips under CC0 / CC BY, trimmed to <= 6 s, resampled to 16 kHz mono. Chosen among clips the pipeline labels correctly, so they show the happy path; real metrics are in engine/artifacts/audio/card.json.",
+ "clips": [
+  {
+   "file": "running_water_1.wav",
+   "classId": "running_water",
+   "expected": [
+    "running_water"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "155511",
+   "title": "Kitchen Sink Running Water 1",
+   "uploader": "DrZoom",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/155511/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "running_water_2.wav",
+   "classId": "running_water",
+   "expected": [
+    "running_water"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "402128",
+   "title": "faucet-flow_2.wav",
+   "uploader": "Mickael_Leroi",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/402128/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "running_water_3.wav",
+   "classId": "running_water",
+   "expected": [
+    "running_water"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "134854",
+   "title": "Part 1-water.mp3",
+   "uploader": "Dlenti1",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/134854/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "dripping_1.wav",
+   "classId": "dripping",
+   "expected": [
+    "dripping"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "271667",
+   "title": "Leaky faucet;distant.wav",
+   "uploader": "HonorHunter",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/271667/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "dripping_2.wav",
+   "classId": "dripping",
+   "expected": [
+    "dripping"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "369989",
+   "title": "Water drops_northern87",
+   "uploader": "northern87",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/369989/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "dripping_3.wav",
+   "classId": "dripping",
+   "expected": [
+    "dripping",
+    "impact"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "343168",
+   "title": "ACWaterDropping.wav",
+   "uploader": "theatertech455",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/343168/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "kettle_1.wav",
+   "classId": "kettle",
+   "expected": [
+    "kettle"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "213737",
+   "title": "Pouring water from the kettle",
+   "uploader": "Moonlight Dancer",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/213737/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "kettle_2.wav",
+   "classId": "kettle",
+   "expected": [
+    "kettle"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "351275",
+   "title": "Bubbling Sauce",
+   "uploader": "Kinoton",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/351275/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "kettle_3.wav",
+   "classId": "kettle",
+   "expected": [
+    "kettle"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "261377",
+   "title": "boiling.wav",
+   "uploader": "kokopetiyot",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/261377/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "door_slam_1.wav",
+   "classId": "door_slam",
+   "expected": [
+    "door_slam",
+    "fridge_hum"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "175142",
+   "title": "elevator 001.wav",
+   "uploader": "yottasounds",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/175142/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "door_slam_2.wav",
+   "classId": "door_slam",
+   "expected": [
+    "door_slam"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "117614",
+   "title": "Door close.wav",
+   "uploader": "soundmary",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/117614/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "door_slam_3.wav",
+   "classId": "door_slam",
+   "expected": [
+    "door_slam",
+    "fridge_hum"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "59627",
+   "title": "japaneseslidingdoors.mp3",
+   "uploader": "morgantj",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/59627/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "impact_1.wav",
+   "classId": "impact",
+   "expected": [
+    "impact"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "383748",
+   "title": "cardoor open 1",
+   "uploader": "Jay_You",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/383748/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "impact_2.wav",
+   "classId": "impact",
+   "expected": [
+    "impact"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "344149",
+   "title": "Thump_001.wav",
+   "uploader": "Brokenphono",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/344149/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "impact_3.wav",
+   "classId": "impact",
+   "expected": [
+    "impact"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "219303",
+   "title": "running on metal.wav",
+   "uploader": "laurenmartin236",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/219303/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "glass_break_1.wav",
+   "classId": "glass_break",
+   "expected": [
+    "glass_break",
+    "smoke_alarm"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "342568",
+   "title": "TattoodGlass.wav",
+   "uploader": "Sllarson",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/342568/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "glass_break_2.wav",
+   "classId": "glass_break",
+   "expected": [
+    "glass_break"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "369070",
+   "title": "Breaking_Mirror.wav",
+   "uploader": "LazyLids",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/369070/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "glass_break_3.wav",
+   "classId": "glass_break",
+   "expected": [
+    "glass_break"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "341070",
+   "title": "breaking glass",
+   "uploader": "hifijohn",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/341070/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "smoke_alarm_1.wav",
+   "classId": "smoke_alarm",
+   "expected": [
+    "smoke_alarm"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "131560",
+   "title": "door_bell_buzzer_long_vtkproductions.wav",
+   "uploader": "vtkproductions.com",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/131560/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "smoke_alarm_2.wav",
+   "classId": "smoke_alarm",
+   "expected": [
+    "smoke_alarm"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "431320",
+   "title": "Bicycle Bell Ringing",
+   "uploader": "Kinoton",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/431320/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "smoke_alarm_3.wav",
+   "classId": "smoke_alarm",
+   "expected": [
+    "smoke_alarm"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "88528",
+   "title": "dzwonek.ogg",
+   "uploader": "olo81",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/88528/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "washing_machine_1.wav",
+   "classId": "washing_machine",
+   "expected": [
+    "washing_machine"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "397622",
+   "title": "washing machine",
+   "uploader": "ptrflr",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/397622/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "washing_machine_2.wav",
+   "classId": "washing_machine",
+   "expected": [
+    "washing_machine"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "122822",
+   "title": "washing_machine.mp3",
+   "uploader": "geodylabs",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/122822/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "washing_machine_3.wav",
+   "classId": "washing_machine",
+   "expected": [
+    "washing_machine",
+    "door_slam"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "423210",
+   "title": "Washing Machine [wash cycle]",
+   "uploader": "ANARKYA",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/423210/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "washing_done_1.wav",
+   "classId": "washing_done",
+   "expected": [
+    "washing_done",
+    "smoke_alarm"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "257435",
+   "title": "Microwave2.wav",
+   "uploader": "bormane",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/257435/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "washing_done_2.wav",
+   "classId": "washing_done",
+   "expected": [
+    "smoke_alarm",
+    "washing_done"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "238562",
+   "title": "arming burglar alarm 2.wav",
+   "uploader": "odilonmarcenaro",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/238562/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "speech_1.wav",
+   "classId": "speech",
+   "expected": [],
+   "expectedSpeechOnly": true,
+   "freesoundId": "132902",
+   "title": "Kids Conversing.MP3",
+   "uploader": "Alvinwhatup2",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/132902/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "speech_2.wav",
+   "classId": "speech",
+   "expected": [],
+   "expectedSpeechOnly": true,
+   "freesoundId": "382758",
+   "title": "this podcast is produced by female voice",
+   "uploader": "miradeshazer",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/382758/",
+   "dataset": "FSD50K eval (held out)"
+  }
+ ]
+}
