@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 
-const child = spawn("vite", ["--host", ...process.argv.slice(2)], {
+const child = spawn(["vite", "--host", ...process.argv.slice(2)].join(" "), {
   stdio: "inherit",
   shell: true,
   env: { ...process.env, HOMEOSTAT_LAN: "1" },
