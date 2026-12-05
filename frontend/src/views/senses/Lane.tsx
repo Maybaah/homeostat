@@ -1,5 +1,5 @@
 import type { DataSource, ModuleInfo } from "@hackathon418/shared";
-import { ChevronRight, type LucideIcon } from "lucide-react";
+import { ChevronRight, TriangleAlert, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { DOMAINS, type Domain } from "@/design/tokens";
@@ -71,7 +71,7 @@ export function Stage({ caption, source, children, className, tour }: { caption?
   );
 }
 
-const METRIC_ORDER = ["accuracy", "macroF1", "clipAccuracy", "clipMacroF1", "f1", "maeW", "f1Online", "syntheticMaeBpm"];
+const METRIC_ORDER = ["realMaeBpm", "accuracy", "macroF1", "clipAccuracy", "clipMacroF1", "f1", "maeW", "f1Online", "syntheticMaeBpm"];
 const METRIC_LABEL: Record<string, string> = {
   accuracy: "held-out accuracy",
   macroF1: "macro-F1",
@@ -80,11 +80,12 @@ const METRIC_LABEL: Record<string, string> = {
   f1: "on/off F1",
   f1Online: "on/off F1, live",
   maeW: "error, W (MAE)",
-  syntheticMaeBpm: "error, bpm (MAE)",
+  realMaeBpm: "bpm error on real recordings",
+  syntheticMaeBpm: "on a modelled signal",
 };
 
 function metricValue(key: string, value: number): string {
-  if (key === "maeW") return value.toFixed(1);
+  if (key === "maeW" || key === "realMaeBpm") return value.toFixed(1);
   return Math.abs(value) < 10 ? value.toFixed(2) : value.toFixed(0);
 }
 
@@ -98,6 +99,7 @@ export function ModelChip({ module, fallbackName, latencyMs, tour }: { module?: 
     );
   }
   const stub = module.status === "stub";
+  const degraded = module.status === "degraded";
   const metrics = module.card ? METRIC_ORDER.filter((key) => module.card!.metrics[key] !== undefined).slice(0, 2) : [];
   const latency = latencyMs ?? (module.stats.calls > 0 ? module.stats.avgLatencyMs : undefined);
   return (
@@ -106,23 +108,24 @@ export function ModelChip({ module, fallbackName, latencyMs, tour }: { module?: 
       data-tour={tour}
       title="Open the full model card"
       className={cn(
-        "flex h-full min-h-0 flex-col gap-1 overflow-hidden rounded-panel border border-line-strong bg-raised px-3 py-2 transition-colors duration-100 hover:bg-hover",
+        "flex h-full min-h-0 flex-col gap-0.5 overflow-hidden rounded-panel border border-line-strong bg-raised px-3 py-1.5 transition-colors duration-100 hover:bg-hover",
         stub && "hatch border-dashed",
       )}
     >
       <p className="line-clamp-2 shrink-0 text-label leading-tight font-semibold text-ink">{module.label}</p>
       {stub && <p className="text-meta leading-tight text-ink">Stub: no trained model behind this output.</p>}
-      <div className="flex min-h-0 flex-col gap-1 overflow-hidden">
+      <div className="flex min-h-0 flex-col gap-0.5 overflow-hidden">
       {metrics.map((key, i) => (
         <p key={key} className="flex shrink-0 flex-wrap items-baseline gap-x-2 leading-tight">
-          <span className={cn("readout text-ink", i === 0 ? "text-readout-sm" : "text-label")}>{metricValue(key, module.card!.metrics[key])}</span>
+          <span className={cn("readout text-ink", i === 0 ? "text-readout-sm" : "text-meta")}>{metricValue(key, module.card!.metrics[key])}</span>
           <span className="text-meta text-ink-2">{METRIC_LABEL[key] ?? key}</span>
         </p>
       ))}
       </div>
       {!stub && metrics.length === 0 && <p className="text-meta text-ink-2">{module.kind === "model" ? "No measured metrics published." : "Signal processing, nothing trained."}</p>}
-      <div className="mt-auto flex shrink-0 items-center justify-between gap-2 pt-0.5">
+      <div className="mt-auto flex shrink-0 items-center justify-between gap-2">
         <span className="readout truncate text-meta text-ink-3">{latency !== undefined ? formatLatency(latency) : ""}</span>
+        {degraded && <TriangleAlert className="size-4 shrink-0 text-warn" aria-label="Degraded" role="img" />}
         <SourceBadge source={module.source} size="dot" />
       </div>
     </Link>
