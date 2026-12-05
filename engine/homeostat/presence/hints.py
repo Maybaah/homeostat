@@ -16,6 +16,10 @@ PERSON_APPLIANCES = {
     "electric_shower": "bathroom",
     "computer": "study",
     "desk_lamp": "study",
+    "laptop": "study",
+    "console": "living",
+    "dishwasher": "kitchen",
+    "washing_machine": "kitchen",
 }
 
 PERSON_SOUNDS = {

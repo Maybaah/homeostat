@@ -246,7 +246,7 @@ class PresenceSim:
             nb_moving = any(max(intens.get(n, [0.0]) or [0.0]) >= 0.45 for n in self.graph.neighbors(room) if n != AWAY)
             acts = [truth[p].activity for p in occupants.get(room, [])]
             out.csi.append(self.csi.hint(room, intens.get(room, []), nb_moving, acts[0] if acts else None, t))
-        for ev in events if hints else []:
+        for ev in (events or []) if hints else []:
             room = ev.get("room")
             if room is None:
                 continue

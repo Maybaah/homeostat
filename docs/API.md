@@ -220,3 +220,78 @@ above threshold on that clip, only a trace is written and no `audio.event` is em
 
 `audio.home-head` (model, card with held-out `clipAccuracy`, `clipMacroF1`, `patchMacroF1`, `f1.<class>`, temporal and
 few-shot metrics) and `audio.twin-replay` (simulator).
+
+## Presence (`homeostat/presence`)
+
+Per-person HMM forward filter over rooms + `away` on the room graph; BLE gives identity, thermal / PIR / CSI / NILM /
+audio give anonymous evidence that is shared out by soft data association. In twin mode BLE RSSI, 8x8 thermal frames,
+PIR triggers and (for rooms without a recent real CSI output) CSI presence are **simulated from twin truth** and labelled
+`synthetic`; NILM and audio hints come from the real `nilm.appliance` / `audio.event` topics. The fusion code is the same
+in hardware mode. A room only produces evidence for a method when it has that input (`state.inputs`) and the method is
+enabled; with no presence input anywhere (`bare`), every belief is `room: "unknown"` with empty `probs`.
+
+### REST
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| GET | `/presence` | | `PresenceResponse` `{beliefs, methods, roomMethods, weights, observations, calibration, mode, source}` |
+| GET | `/presence/beliefs` | | `BeliefsResponse` |
+| GET | `/presence/methods` | | `MethodsResponse` |
+| PATCH | `/presence/methods` | `PatchMethodsRequest` `{methods: {ble: false}, room?: "kitchen"}` | `{methods, roomMethods}` |
+| POST | `/presence/calibrate` | `CalibrateRequest` `{action: "start" \| "stop" \| "status", room?}` | `CalibrationState` `{active, room, samples, fitted}` |
+| GET | `/presence/card` | | the full evaluation card (`engine/artifacts/presence/card.json`) |
+
+- `PATCH /presence/methods` without `room` toggles a method globally (`state.methods`, emits `presence.methods`); with
+  `room` it disables/enables that method's device in that room only (`roomMethods[method][room]`).
+- A globally disabled method is still computed alone, so `perMethod[m]` keeps its posterior with `enabled: false`; it
+  just has no weight in the hybrid (`probs`, `room`).
+- `observations`: last evidence per room: `thermal[room] = {count, blobs[{x, y, area, peakC, count}]}`,
+  `motionSinceS[room]` (seconds since the PIR last fired, `null` = never), `csi[room] = {presenceProb, activity,
+  synthetic}`, `hintsAgeS[nilm|audio][room]`, `bleRssi[device][receiver]` (median of 3, dBm).
+- Calibration (BLE fingerprints, meant for hardware mode, works in twin mode too): `start` with the room you are standing
+  in, walk around it, `start` the next room, ..., then `stop`; per-room mean/std/p(seen) per receiver replace the
+  path-loss model while the receiver set is unchanged.
+
+### Beliefs (`PresenceBelief`, also in every `tick`)
+
+`room` is the hybrid MAP with hysteresis (a new room must hold > 0.55 for 2 s); `probs` over all rooms + `away`;
+`perMethod[m] = {probs, weight, enabled}` for each method that has at least one device; `headingTo = {room, prob, etaS}`
+is the next adjacent room (learned per-person hourly habits x the filter's 10 s look-ahead; ETA from learned departure
+times of day, else dwell statistics); `activity` only from a real CSI model output (`csi.window` / `csi.hint`), never from
+the simulator; `truthRoom` is twin truth for comparison (absent in hardware mode).
+
+### Bus topics
+
+Consumed: `tick`; `twin.appliance` (thermal hot spots in the simulator; also a NILM-style hint when the NILM plugin is a
+stub); `nilm.appliance` (`on: true` of kettle, toaster, microwave, hob, oven, tv, console, laptop, shower, hairdryer,
+dishwasher, washing machine => someone is in that room, decaying with tau 45 s); `audio.event` (person-implying sounds:
+kettle, door, water, footsteps, dishes, speech, impact/fall, ...); `csi.window` (uses `inference.presence.prob` and
+`inference.activity` for its room); `csi.hint`; `hardware.reading` (hardware mode); `mode.changed`.
+
+`csi.hint` (for the CSI plugin to emit when it has a presence estimate for a room without publishing a full window):
+
+```json
+{ "room": "living", "presenceProb": 0.83, "activity": "sitting", "confidence": 0.7 }
+```
+
+Emitted: `presence.updated` (`list[PresenceBelief]`, every tick, via `state.set_beliefs`), `presence.methods`.
+
+Traces (`stage: fuse`, `module: presence.fusion`): room change committed (`data.perMethod` = each method's probability
+for the new room; `causes` = recent NILM/audio hint traces in that room and the person's previous presence trace,
+stored in `state.trace_refs["presence:<person>"]`), heading-to prediction (prob >= 0.6, ETA <= 60 s), method disagreement
+(two enabled methods each >= 0.8 sure of different rooms, at most every 120 s per person), method toggles.
+
+### Hardware mode
+
+`hardware.reading` with `kind`:
+- `ble` / `ble-scanner`: `reading.readings = [{beacon, rssi}]`; the scanner's assigned `room` is the receiver. A beacon
+  maps to a person when it equals `<person>-<phone|watch|beacon>` or `<person>`, or starts with the person id.
+- `thermal`: `reading = {w, h, pixels}` (row-major, degrees C), counted by the same blob detector.
+- `motion`: `reading.motion` boolean.
+- Raw `csi` amplitudes are not used directly; the CSI plugin's `csi.window` / `csi.hint` for that room is.
+
+### Modules
+
+`presence.fusion` (algorithm; card with the measured accuracies below), `presence.sensors` (simulator, twin mode).
+Evaluation: `uv run --project engine python -m homeostat.presence.eval --source twin` writes
+`engine/artifacts/presence/{card,tables,habits}.json`.
