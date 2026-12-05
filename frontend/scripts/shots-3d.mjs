@@ -1,0 +1,199 @@
+import { chromium } from "playwright";
+import { mkdirSync } from "node:fs";
+
+const OUT = process.env.SHOTS_DIR ?? "shots-3d";
+const BASE = process.env.BASE_URL ?? "http://localhost:5192";
+const ENGINE = `${BASE}/engine`;
+const only = process.argv.slice(2);
+mkdirSync(OUT, { recursive: true });
+
+const post = (path, body) => fetch(`${ENGINE}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
+const get = (path) => fetch(`${ENGINE}${path}`).then((r) => r.json());
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const want = (name) => only.length === 0 || only.includes(name);
+
+const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const problems = [];
+
+async function open(width, height, theme = "dark") {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  await page.addInitScript((t) => {
+    try {
+      localStorage.setItem("homeostat.theme", t);
+      localStorage.removeItem("homeostat.home.mode");
+    } catch {}
+  }, theme);
+  page.on("console", (m) => {
+    if (m.type() === "error" || (m.type() === "warning" && /webgl|three/i.test(m.text()))) problems.push(`${m.type()}: ${m.text().slice(0, 300)}`);
+  });
+  page.on("pageerror", (e) => problems.push(`pageerror: ${e.message.slice(0, 300)}`));
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('[data-tour="home-3d"][data-ready="true"]', { timeout: 60000 });
+  await sleep(5000);
+  return page;
+}
+
+const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
+const scene = (page, name) => page.locator('[data-tour="home-3d"]').screenshot({ path: `${OUT}/${name}.png` });
+
+async function stage(scenario, t) {
+  await post("/home/reset", { preset: "uk-terrace" });
+  if (scenario) await post("/twin/control", { action: "scenario", scenario });
+  if (t) await post("/twin/control", { action: "seek", t });
+  await post("/twin/control", { action: "play" });
+}
+
+if (want("default")) {
+  await stage("morning-rush");
+  await sleep(4000);
+  let page = await open(1440, 900);
+  await shot(page, "01-default-1440");
+  await scene(page, "01-default-scene");
+  await page.close();
+  page = await open(1920, 1080);
+  await shot(page, "02-default-1920");
+  await page.close();
+}
+
+if (want("night")) {
+  await stage("demo-day", "21:10");
+  await post("/twin/control", { action: "speed", speed: 20 });
+  await sleep(9000);
+  await post("/twin/control", { action: "speed", speed: 1 });
+  const page = await open(1440, 900);
+  await scene(page, "03-night-lit");
+  await page.getByRole("button", { name: "Explode floors" }).click();
+  await sleep(3500);
+  await scene(page, "04-night-stacked");
+  await page.close();
+}
+
+if (want("noon")) {
+  await stage("demo-day", "12:00");
+  await sleep(4000);
+  const page = await open(1440, 900);
+  await scene(page, "05-noon");
+  await page.getByRole("button", { name: "Top" }).click();
+  await sleep(3000);
+  await scene(page, "06-top");
+  await page.getByRole("button", { name: "Front" }).click();
+  await sleep(3000);
+  await scene(page, "07-front");
+  await page.close();
+}
+
+if (want("select")) {
+  await stage("morning-rush");
+  await sleep(3000);
+  const page = await open(1440, 900);
+  const chip = page.locator('[data-label="room:bedroom"]');
+  const box = await chip.boundingBox();
+  if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height + 60);
+  await sleep(1500);
+  await page.mouse.move(box ? box.x + 80 : 400, box ? box.y + 90 : 400);
+  await sleep(800);
+  await shot(page, "08-room-selected");
+  await page.close();
+}
+
+if (want("walk") || want("drag")) {
+  await stage("demo-day", "19:30");
+  await post("/twin/control", { action: "speed", speed: 10 });
+  await sleep(7000);
+  await post("/twin/control", { action: "speed", speed: 1 });
+  const page = await open(1440, 900);
+  const person = page.locator("[data-person-3d]").first();
+  const id = await person.getAttribute("data-person-3d");
+  const before = (await get("/presence")).beliefs.find((b) => b.person === id)?.room;
+  const from = await person.boundingBox();
+  const targetRoom = before === "bathroom" ? "bedroom" : "bathroom";
+  const label = await page.locator(`[data-label="room:${targetRoom}"]`).boundingBox();
+  console.log("drag", id, "from", before, "to", targetRoom, JSON.stringify(from), JSON.stringify(label));
+  if (from && label) {
+    const sx = from.x + from.width / 2;
+    const sy = from.y + from.height / 2;
+    const ex = label.x + label.width / 2 + 30;
+    const ey = label.y + label.height + 110;
+    await page.mouse.move(sx, sy);
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i += 1) {
+      await page.mouse.move(sx + ((ex - sx) * i) / 12, sy + ((ey - sy) * i) / 12);
+      await sleep(60);
+    }
+    await sleep(500);
+    await scene(page, "09-drag-over-target");
+    await page.mouse.up();
+    await sleep(1200);
+    const truth = (await get("/twin/state")).truth.find((p) => p.person === id)?.room;
+    console.log("twin truth after drop:", truth);
+    await scene(page, "10-after-drop-ghost");
+    let after = before;
+    for (let i = 0; i < 40 && after !== targetRoom; i += 1) {
+      await sleep(500);
+      after = (await get("/presence")).beliefs.find((b) => b.person === id)?.room;
+      if (after === targetRoom) {
+        await sleep(700);
+        await scene(page, "11-mid-walk");
+      }
+    }
+    console.log("belief after drag:", after, after === targetRoom ? "FOLLOWED" : "DID NOT FOLLOW");
+    await sleep(3500);
+    await scene(page, "12-belief-arrived");
+  }
+  await page.close();
+}
+
+if (want("leak")) {
+  await stage("leak");
+  await sleep(6000);
+  const page = await open(1440, 900);
+  await scene(page, "13-leak");
+  await page.close();
+}
+
+if (want("kettle")) {
+  await stage("kettle");
+  await sleep(8000);
+  const page = await open(1440, 900);
+  await scene(page, "14-kettle");
+  await page.close();
+}
+
+if (want("bare")) {
+  await post("/home/reset", { preset: "bare" });
+  await sleep(2500);
+  const page = await open(1440, 900);
+  await shot(page, "15-bare");
+  await page.close();
+  await post("/home/reset", { preset: "uk-terrace" });
+}
+
+if (want("light")) {
+  await stage("demo-day", "19:40");
+  await post("/twin/control", { action: "speed", speed: 10 });
+  await sleep(6000);
+  await post("/twin/control", { action: "speed", speed: 1 });
+  const page = await open(1440, 900, "light");
+  await shot(page, "16-light-theme");
+  await page.close();
+}
+
+if (want("modes")) {
+  const page = await open(1440, 900);
+  await page.getByRole("radio", { name: "Plan" }).click();
+  await sleep(350);
+  await scene(page, "17-leaving-mid").catch(() => {});
+  await sleep(2000);
+  await shot(page, "18-plan-still-works");
+  await page.getByRole("radio", { name: "Graph" }).click();
+  await sleep(1500);
+  await shot(page, "19-graph-still-works");
+  await page.getByRole("radio", { name: "3D" }).click();
+  await sleep(600);
+  await scene(page, "20-entering-mid");
+  await page.close();
+}
+
+console.log(problems.length ? `PROBLEMS\n${[...new Set(problems)].join("\n")}` : "console clean");
+await browser.close();

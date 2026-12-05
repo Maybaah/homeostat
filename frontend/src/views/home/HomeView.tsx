@@ -1,6 +1,6 @@
 import type { CreateRoomRequest, DataSource, Room, RoomKind } from "@hackathon418/shared";
 import { Plus } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { ViewFrame } from "@/app/ViewFrame";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -12,6 +12,7 @@ import { personColor } from "@/design/tokens";
 import { cn } from "@/lib/utils";
 import { EmptyState, PersonChip, SourceBadge } from "@/primitives";
 import { REPLAY_REASON, useEngineAction, useSupports } from "./engineAction";
+import { Home3DBoundary, initialHomeMode, rememberHomeMode, type HomeMode } from "./homeMode";
 import { HouseCanvas } from "./HouseCanvas";
 import { RoomAnatomy } from "./RoomAnatomy";
 import { WhyPanel } from "./WhyPanel";
@@ -25,6 +26,7 @@ const KINDS: { id: RoomKind; label: string }[] = [
   { id: "living", label: "Living room" },
   { id: "kitchen", label: "Kitchen" },
 ];
+const House3D = lazy(() => import("./three/House3D"));
 const FIELD = "h-10 w-full rounded-control border border-line-strong bg-transparent px-4 text-label text-ink placeholder:text-ink-3";
 
 function placeBeside(rooms: Room[], neighbour: Room): CreateRoomRequest["plan"] {
@@ -156,7 +158,8 @@ export function HomeView() {
   const canMove = useSupports("POST", "/twin/move");
   const canEdit = useSupports("POST", "/home/reset");
   const { run, error } = useEngineAction();
-  const [graph, setGraph] = useState(false);
+  const [mode, setMode] = useState<HomeMode>(initialHomeMode);
+  const [shown, setShown] = useState<HomeMode>(mode);
   const [roomId, setRoomId] = useState<string | null>(null);
   const [personId, setPersonId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -181,6 +184,22 @@ export function HomeView() {
     [people, roomName, run],
   );
 
+  const chooseMode = useCallback((next: HomeMode) => {
+    rememberHomeMode(next);
+    setMode(next);
+    setShown((current) => (current === "3d" && next !== "3d" ? current : next));
+  }, []);
+  const fallBack = useCallback((reason: string) => {
+    setMode("plan");
+    setShown("plan");
+    setNotice(reason);
+  }, []);
+  useEffect(() => {
+    if (shown !== "3d" || mode === "3d") return;
+    const timer = setTimeout(() => setShown(mode), 1400);
+    return () => clearTimeout(timer);
+  }, [mode, shown]);
+
   const selectPerson = useCallback((id: string) => setPersonId((current) => (current === id ? null : id)), []);
   const sensing = inputs.some((i) => i.method === "ble" || i.method === "thermal" || i.method === "motion" || i.method === "csi");
   const selected = people.find((p) => p.id === personId);
@@ -193,7 +212,9 @@ export function HomeView() {
         : mistaken
           ? `The home has ${mistaken.name} ${beliefs[mistaken.id].room === "away" ? "out of the house" : `in the ${roomName(beliefs[mistaken.id].room).toLowerCase()}`}, the twin says ${truth[mistaken.id].room === "away" ? "out of the house" : `the ${roomName(truth[mistaken.id].room).toLowerCase()}`}.`
           : canMove
-            ? "Drag a person into a room. Pick a person to see where the home thinks they are."
+            ? shown === "3d"
+              ? "Drag a person into a room. Drag the house to turn it, double-click a room to fly to it."
+              : "Drag a person into a room. Pick a person to see where the home thinks they are."
             : "A recording is playing. Start the engine to drag people between rooms."));
 
   if (rooms.length === 0 || !room) {
@@ -210,9 +231,10 @@ export function HomeView() {
       className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-3"
       actions={
         <>
-          <ToggleGroup type="single" value={graph ? "graph" : "plan"} onValueChange={(v) => v && setGraph(v === "graph")} aria-label="Show the house as" data-tour="home-morph">
+          <ToggleGroup type="single" value={mode} onValueChange={(v) => v && chooseMode(v as HomeMode)} aria-label="Show the house as" data-tour="home-morph">
             <ToggleGroupItem value="plan">Plan</ToggleGroupItem>
             <ToggleGroupItem value="graph">Graph</ToggleGroupItem>
+            <ToggleGroupItem value="3d">3D</ToggleGroupItem>
           </ToggleGroup>
           <Tooltip content={canEdit ? "Bare: rooms and doors only. Equipped: every sensor and output." : REPLAY_REASON}>
             <span>
@@ -251,7 +273,7 @@ export function HomeView() {
               heading
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="size-3 rounded-[2px] border border-line-strong" style={{ background: selected ? personColor(selected) : "var(--ink)", opacity: selected ? 0.7 : 0.35 }} />
+              <span className="size-3 rounded-[2px] border border-line-strong" style={{ background: selected ? personColor(selected) : shown === "3d" ? "#ffc98f" : "var(--ink)", opacity: selected ? 0.7 : shown === "3d" ? 1 : 0.35 }} />
               {selected ? `chance of ${selected.name}` : "light"}
             </span>
           </span>
@@ -259,7 +281,25 @@ export function HomeView() {
           <SourceBadge source={source} size="dot" className="2xl:hidden" />
         </header>
         <div className="min-h-0 flex-1">
-          <HouseCanvas graph={graph} selectedRoom={room.id} selectedPerson={personId} canMove={canMove} onSelectRoom={setRoomId} onSelectPerson={selectPerson} onMove={move} />
+          {shown === "3d" ? (
+            <Home3DBoundary onError={fallBack}>
+              <Suspense fallback={<p className="grid h-full place-items-center text-label text-ink-3">Building the 3D house</p>}>
+                <House3D
+                  selectedRoom={room.id}
+                  selectedPerson={personId}
+                  canMove={canMove}
+                  leaving={mode !== "3d"}
+                  onLeft={() => setShown(mode)}
+                  onSelectRoom={setRoomId}
+                  onSelectPerson={selectPerson}
+                  onMove={move}
+                  onUnavailable={fallBack}
+                />
+              </Suspense>
+            </Home3DBoundary>
+          ) : (
+            <HouseCanvas graph={shown === "graph"} selectedRoom={room.id} selectedPerson={personId} canMove={canMove} onSelectRoom={setRoomId} onSelectPerson={selectPerson} onMove={move} />
+          )}
         </div>
         <footer className="flex items-center gap-x-2 border-t border-line-soft px-3 py-2" data-tour="home-people">
           {people.map((person) => {
