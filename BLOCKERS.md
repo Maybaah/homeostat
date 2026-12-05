@@ -4,13 +4,14 @@ Things the overnight run could not or was not allowed to finish. Area-level bloc
 
 ## Waiting for a human
 
-- **Push / merge to `main`**: all work is committed on the local branch `overnight/homeostat`. To publish: `git checkout main && git merge --no-ff overnight/homeostat && git push`.
+- **Push / merge to `main`**: done on the morning of 2026-12-05 at the user's request (merge commit, no squash).
 - **Deploy** (`npm run deploy`): not run, publishing is out of scope for the unattended run.
 - **Gemini key**: there is still no local key (`backend/.dev.vars` does not exist), but both Gemini paths (chat intent parsing, fridge vision) were verified live against the team's deployed Worker at https://hackathon.maybaah.com (10 requests, bundled photos and invented phrases). Run the engine with `HOMEOSTAT_WORKER_URL=https://hackathon.maybaah.com` to use them; no Worker change or deploy was needed.
 - **Claude on the deployed Worker**: the engine's default LLM is now the headless Claude Code CLI, which only runs on a machine where `claude` is logged in and spends that account's subscription quota. The deployed Worker cannot run it; Claude there needs an Anthropic API key and a Claude route in `backend/` (the old one is in git history before "Switch AI backend from Claude to Gemini"). Elsewhere the engine falls through to Gemini, then local.
 - **Real hardware**: firmware could not be flashed or tested on the ESP32 boards unattended.
 - **Apple Watch app: design only, needs a Mac.** watchOS cannot be built on this Windows machine (no Xcode); `docs/APPLE_WATCH.md` describes the app and its exact payloads. Phones running `/node` are verified only with Chromium's fake microphone, not yet on a physical phone (certificate prompt, iOS Safari wake lock).
 - **Usage limit**: the account's 5-hour limit was reached at about 02:45 with 13 agents running; nothing ran until the reset at 05:40. About three hours of the night were lost, so less polish was possible than planned.
+- **3D house on a real GPU**: frame rate was only measured with software rendering in the automated browser (about 9 fps there); check it on the laptop.
 
 ## Open items by area
 

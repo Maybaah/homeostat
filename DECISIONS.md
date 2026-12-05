@@ -267,3 +267,11 @@ Taken during the unattended overnight run of 2026-12-05. One line each, with the
 - The real headset microphone was captured unattended for a few seconds to test the real-device path: audio is processed in the tab and never stored, and only labels were read.
 - No ESP32 was attached (only COM1), so flashing stayed a human step.
 - The replay bundle was re-exported after the models changed.
+
+### Third pass (user requests on the morning of 2026-12-05)
+
+- The 3D house is a third mode of the Home view, not a replacement, and is the default when WebGL is available: the user asked to keep the existing versions, and the 3D view is the strongest first impression.
+- The 3D scene is built from the engine's room rectangles and edges, not modelled by hand: rooms added at runtime appear, and it stays a view of the same graph.
+- Light and hue in 3D still mean data (light level, time of day, domain colours); the backdrop tone follows the twin hour.
+- Polish went into a product shell (welcome, command palette, shortcuts, notifications, settings) and into interactions that reveal data, not into decoration: it has to read as a shipped product and stay honest.
+- The branch was merged into `main` with a merge commit (no squash) and pushed: the user asked for it explicitly, and the global rule is to keep every small commit on the default branch. Deploy was left alone: it was not asked for.

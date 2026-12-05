@@ -1,6 +1,6 @@
 # Summary of the overnight run (2026-12-05)
 
-Everything is committed on the local branch `overnight/homeostat`. Nothing was pushed, merged, deployed or sent.
+Everything was built on the branch `overnight/homeostat`, then merged into `main` with a merge commit and pushed on the morning of 2026-12-05, as you asked. Nothing was deployed.
 
 ## How to see it
 
@@ -12,7 +12,7 @@ npm run dev
 
 Open http://localhost:5173 and press **Tour**. The presenter script is `docs/DEMO.md`. The spec is `docs/SPEC.md`, the view briefs `docs/VIEWS.md`, the design language `docs/DESIGN.md`, the API `docs/API.md`.
 
-Checks that pass on this machine: 623 engine tests (`uv run --project engine pytest`), `ruff`, `npm run check`, `npm run build`, the end-to-end demo check (`uv run --project engine python tools/demo_check.py`, 17/17), the hardware end-to-end check with simulators (`tools/sim-devices/e2e.py`, 16/16), and a headless walk through all 16 tour stops plus every view with a clean browser console.
+Checks that pass on this machine: 630 engine tests (`uv run --project engine pytest`), `ruff`, `npm run check`, `npm run build`, the end-to-end demo check (`uv run --project engine python tools/demo_check.py`, 17/17), the hardware end-to-end check with simulators (`tools/sim-devices/e2e.py`, 16/16), and a headless walk through all 16 tour stops plus every view with a clean browser console.
 
 ## Done
 
@@ -51,6 +51,16 @@ Every signal carries a data-source badge; anything simulated is hatched and labe
 
 Also: the twin of a UK terrace with three housemates and seven named scenarios, the skills ladder and automation with causal traces, a survey of the 12 reference repositories (`docs/research/reference-repos.md`), a rewritten README, an Apple Watch design note (`docs/APPLE_WATCH.md`).
 
+## Added on the morning of 2026-12-05 (your requests)
+
+- **Złoty instead of pounds.** All money is shown in zł by default (a zł / £ switch sits next to the heat-source toggle and in Settings). The tariff is still the real UK Octopus Agile one, converted at the National Bank of Poland mid rate for the demo day: 1 GBP = 5,3218 zł. At eco 0.5 the plan saves 3,33 zł with a gas boiler (51,48 to 48,15 zł) and 13,51 zł with a heat pump.
+- **3D house.** Home now opens in a third mode, `Plan | Graph | 3D`; Plan and Graph are unchanged. The 3D house is built from the engine's rooms and doors: lit rooms glow by light level, the sun and sky follow the twin clock, people walk through doors to the room the home believes they are in (a hollow figure shows the truth), radiators, Wi-Fi links, sound rings, taps and appliances appear in their colours. Orbit, zoom, pan, `Front` / `Top` / `Explode floors` / `Reset`, double-click to fly to a room, hover tooltips, click to select, drag a person onto a room.
+- **Product shell.** First-run welcome screen, command palette (Ctrl+K), keyboard shortcuts (`?` lists them), notifications with a bell and a `See why` link into the causal chain, settings, per-view titles, a 404 page and error boundaries, route and panel transitions.
+- **Interactions in every view.** Sankey flows trace end to end on hover and pin on click; one crosshair across the day planner and across the Senses lanes; method-by-method view of the fusion; path highlighting and keyboard navigation on the pipeline map; scrubbable sound timeline; animated setup stepper; a draggable what-if marker and before/after animation on the compromise chart.
+- **Claude as the language model** and **phones as extra microphones** (described above).
+
+Not verified here, to check on the laptop: the 3D frame rate on a real GPU (only software rendering was available to the automated browser: about 9 fps there), touch gestures, and everything in "Needs your attention" below.
+
 ## Decisions
 
 All of them, with reasons, are in `DECISIONS.md` (coordinator first, then by area). The ones you are most likely to care about:
@@ -78,7 +88,7 @@ Details per area are in `BLOCKERS.md`. The gaps that are visible in a demo:
 
 ## Needs your attention
 
-1. **Review and publish.** `git log main..overnight/homeostat`. To publish: `git checkout main; git merge --no-ff overnight/homeostat; git push`. Deploy was not run.
+1. **Deploy.** The work is merged and pushed; `npm run deploy` was not run, so https://hackathon.maybaah.com still serves the old build.
 2. **Real hardware.** No ESP32 was attached to this machine (only COM1), so nothing was flashed. Flash the three projects in `firmware/` (the README has the steps for the ESP32-CAM on the CH340 base board) and run the Hardware view's setup flow. Live ESP32 CSI will need recalibration: the models were trained on other hardware.
 3. **Real microphone on stage.** The real headset microphone on this machine was captured and classified end to end (48 kHz device, no errors), but only silence could be tested with nobody in the room; a real pour of water was verified only through Chromium's simulated capture. Rehearse it.
 4. **Phones as microphones** were verified with two simulated browser nodes, not a physical phone: run `npm run dev:lan`, scan the code in the Hardware view, accept the certificate warning.
