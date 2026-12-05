@@ -16,13 +16,13 @@ export function ToggleGroupItem({ className, children, ...props }: ComponentProp
   return (
     <ToggleGroupPrimitive.Item
       className={cn(
-        "group relative px-2.5 text-label font-medium text-ink-3 transition-colors duration-100 hover:text-ink data-[state=on]:text-ink",
+        "group relative px-2.5 text-label font-medium text-ink-3 pressable hover:text-ink data-[state=on]:text-ink",
         className,
       )}
       {...props}
     >
       {children}
-      <span className="absolute inset-x-2.5 bottom-1 h-0.5 bg-transparent group-data-[state=on]:bg-ink" />
+      <span className="absolute inset-x-2.5 bottom-1 h-0.5 origin-left scale-x-0 bg-ink transition-transform duration-240 ease-instrument group-data-[state=on]:scale-x-100" />
     </ToggleGroupPrimitive.Item>
   );
 }

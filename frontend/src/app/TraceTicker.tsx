@@ -44,7 +44,7 @@ export function TraceTicker() {
             onClick={() => navigate(`/processes?trace=${encodeURIComponent(event.id)}`)}
             title="Open this event on the Processes view"
             className={cn(
-              "flex h-full shrink-0 items-center gap-2.5 whitespace-nowrap border-r border-line-soft px-4 text-left transition-opacity duration-240 ease-instrument hover:bg-hover hover:opacity-100",
+              "flex h-full shrink-0 items-center gap-2.5 whitespace-nowrap border-r border-line-soft px-4 text-left transition-[opacity,background-color] duration-240 ease-instrument hover:bg-hover hover:opacity-100 active:bg-raised",
               i === 0 ? "ticker-enter bg-well opacity-100" : i < 3 ? "opacity-70" : "opacity-50",
             )}
           >

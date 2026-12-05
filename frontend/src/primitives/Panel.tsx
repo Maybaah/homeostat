@@ -32,7 +32,7 @@ export type PanelProps = SectionHeaderProps & {
 
 export function Panel({ title, note, source, actions, children, flush = false, className, bodyClassName }: PanelProps) {
   return (
-    <section className={cn("flex min-h-0 min-w-0 flex-col rounded-panel border border-line bg-well", className)}>
+    <section data-enter className={cn("flex min-h-0 min-w-0 flex-col rounded-panel border border-line bg-well", className)}>
       <SectionHeader title={title} note={note} source={source} actions={actions} className="px-4 pt-3 pb-2" />
       <div className={cn("min-h-0 flex-1", !flush && "px-4 pb-4", bodyClassName)}>{children}</div>
     </section>

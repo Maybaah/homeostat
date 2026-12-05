@@ -150,11 +150,157 @@
   animation: ticker-enter 240ms var(--ease-instrument);
 }
 
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@utility view-enter {
+  animation: view-enter 240ms var(--ease-instrument) backwards;
+}
+
+@keyframes fade-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility fade-enter {
+  animation: fade-enter 240ms var(--ease-instrument) backwards;
+}
+
+@keyframes stroke-enter {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@utility stroke-enter {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: stroke-enter 900ms var(--ease-instrument) backwards;
+}
+
+@keyframes grow-enter {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@utility grow-enter {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-enter 480ms var(--ease-instrument) backwards;
+}
+
+@keyframes flash-once {
+  from {
+    background-color: var(--hover);
+  }
+}
+
+@utility flash-once {
+  animation: flash-once 480ms var(--ease-instrument);
+}
+
+@utility pressable {
+  transition:
+    color 120ms var(--ease-instrument),
+    background-color 120ms var(--ease-instrument),
+    border-color 120ms var(--ease-instrument),
+    opacity 120ms var(--ease-instrument),
+    transform 120ms var(--ease-instrument);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@utility skeleton {
+  border-radius: var(--radius-tag);
+  background-color: var(--line-soft);
+  background-image: var(--hatch);
+  animation: fade-enter 240ms var(--ease-instrument) backwards;
+}
+
+@layer base {
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="radio"],
+  [role="option"],
+  [role="menuitem"] {
+    transition-property: color, background-color, border-color;
+    transition-duration: 120ms;
+    transition-timing-function: var(--ease-instrument);
+  }
+  a,
+  [role="button"],
+  [role="tab"],
+  [role="radio"],
+  [role="option"],
+  [role="menuitem"],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  select {
+    appearance: none;
+    height: 2.5rem;
+    padding: 0 2.25rem 0 0.875rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23979aa1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+  select:hover {
+    background-color: var(--hover);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
+  :root:not([data-motion="full"]) *,
+  :root:not([data-motion="full"]) ::before,
+  :root:not([data-motion="full"]) ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] ::before,
+:root[data-motion="reduced"] ::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+@utility kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.625rem;
+  height: 1.625rem;
+  padding: 0 0.4375rem;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--ink);
+  font-family: var(--font-figures);
+  font-size: 0.8125rem;
+  line-height: 1;
+  white-space: nowrap;
 }

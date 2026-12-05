@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { HardwareView, HearsView, HomeView, MetabolismView, PeopleView, ProcessesView, SensesView } from "@/views";
 import { AppShell } from "./AppShell";
+import { NotFound } from "./ErrorBoundary";
 
 export const router = createBrowserRouter([
   { path: "/node", lazy: async () => ({ Component: (await import("@/views/node/NodeView")).NodeView }) },
@@ -15,7 +16,7 @@ export const router = createBrowserRouter([
       { path: "/hardware", element: <HardwareView /> },
       { path: "/processes", element: <ProcessesView /> },
       { path: "/kit", lazy: async () => ({ Component: (await import("@/kit/KitPage")).KitPage }) },
-      { path: "*", element: <HomeView /> },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);

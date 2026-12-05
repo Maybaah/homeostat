@@ -1,16 +1,17 @@
-import { Box, CircleCheck, CircleDashed, Cpu, History, Moon, Pause, Play, Route, Sun, TriangleAlert, Unplug, type LucideIcon } from "lucide-react";
+import { Box, CircleCheck, CircleDashed, Cpu, History, Pause, Play, Route, TriangleAlert, Unplug, type LucideIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip } from "@/components/ui/tooltip";
 import { engine, useClock, useConnection, useMode, type ConnectionStatus, type DisplayMode } from "@/data";
-import { useTheme } from "@/design/theme";
 import { formatClock, formatClockShort, formatDay, parseTime, toEngineTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useTour } from "@/tour/store";
+import { SPEEDS } from "./commands";
+import { NotificationBell } from "./Notifications";
+import { HelpMenu, PaletteButton, SettingsPopover } from "./ShellMenus";
 
-const SPEEDS = [1, 10, 60, 600];
 const DAY_MS = 86_400_000;
 
 function Clock() {
@@ -30,7 +31,7 @@ function Transport() {
   const speed = clock?.speed ?? 1;
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <Tooltip content={playing ? "Pause the clock" : "Run the clock"}>
+      <Tooltip content={playing ? "Pause the clock (Space)" : "Run the clock (Space)"}>
         <Button
           variant="primary"
           size="icon"
@@ -151,22 +152,10 @@ function ConnectionBadge() {
   );
 }
 
-function ThemeToggle() {
-  const { theme, toggle } = useTheme();
-  const label = theme === "dark" ? "Switch to the light theme" : "Switch to the dark theme";
-  return (
-    <Tooltip content={label}>
-      <Button variant="quiet" size="icon" aria-label={label} onClick={toggle}>
-        {theme === "dark" ? <Sun /> : <Moon />}
-      </Button>
-    </Tooltip>
-  );
-}
-
 function TourButton() {
   const { active, start, stop } = useTour();
   return (
-    <Tooltip content={active ? "End the guided tour (Esc)" : "Eight steps through the product, with the scene set for each"}>
+    <Tooltip content={active ? "End the guided tour (Esc)" : "Eight steps through the product, with the scene set for each (T)"}>
       <Button variant={active ? "primary" : "outline"} onClick={active ? stop : start} aria-pressed={active} data-tour-toggle>
         <Route />
         {active ? "End tour" : "Tour"}
@@ -187,9 +176,13 @@ export function VitalsBar() {
         <ModeBadge />
         <ConnectionBadge />
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-0.5">
         <TourButton />
-        <ThemeToggle />
+        <span className="w-1.5" aria-hidden />
+        <PaletteButton />
+        <NotificationBell />
+        <HelpMenu />
+        <SettingsPopover />
       </div>
     </header>
   );
