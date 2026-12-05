@@ -190,7 +190,7 @@ export function HomeView() {
       (!sensing
         ? "No sensors anywhere: nobody is located and nothing reacts. Pick a room and add a sensing method."
         : canMove
-          ? "Drag a person into a room, or pick a person to see where the home thinks they are."
+          ? "Drag a person into a room. Pick a person to see where the home thinks they are."
           : "A recording is playing. Start the engine to drag people between rooms."));
 
   if (rooms.length === 0 || !room) {
@@ -233,15 +233,31 @@ export function HomeView() {
       <section className="flex min-h-0 min-w-0 flex-col rounded-panel border border-line bg-well">
         <header className="flex min-h-8 items-center gap-3 px-4 pt-3 pb-1">
           <h2 className="shrink-0 text-title font-semibold text-ink">Who is where</h2>
-          <p className={cn("min-w-0 flex-1 truncate text-label", error ? "text-crit" : notice ? "text-ink" : "text-ink-2")} role="status" data-tour="home-hint">
-            {hint}
-          </p>
-          <SourceBadge source={source} size="full" className="max-w-[38%]" />
+          <span className="flex-1" />
+          <span className="flex min-w-0 items-center gap-x-3 text-meta whitespace-nowrap text-ink-2">
+            <span className="flex items-center gap-1">
+              <LegendMark kind="belief" />
+              believed
+            </span>
+            <span className="flex items-center gap-1">
+              <LegendMark kind="truth" />
+              actual
+            </span>
+            <span className="flex items-center gap-1">
+              <LegendMark kind="heading" />
+              heading to
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-3 rounded-[2px] border border-line-strong" style={{ background: selected ? personColor(selected) : "var(--ink)", opacity: selected ? 0.7 : 0.35 }} />
+              {selected ? `chance of ${selected.name}` : "light"}
+            </span>
+          </span>
+          <SourceBadge source={source} size="tag" />
         </header>
         <div className="min-h-0 flex-1">
           <HouseCanvas graph={graph} selectedRoom={room.id} selectedPerson={personId} canMove={canMove} onSelectRoom={setRoomId} onSelectPerson={selectPerson} onMove={move} />
         </div>
-        <footer className="flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-line-soft px-3 py-2" data-tour="home-people">
+        <footer className="flex items-center gap-x-2 border-t border-line-soft px-3 py-2" data-tour="home-people">
           {people.map((person) => {
             const belief = beliefs[person.id];
             const actual = truth[person.id]?.room;
@@ -256,7 +272,7 @@ export function HomeView() {
                 aria-pressed={on}
                 onClick={() => selectPerson(person.id)}
                 data-person-button={person.id}
-                className={cn("flex min-w-0 items-center gap-2 rounded-control border py-1 pr-4 pl-1 text-left hover:bg-hover", on ? "border-ink bg-raised" : "border-line-strong")}
+                className={cn("flex min-w-0 shrink-0 items-center gap-2 rounded-control border py-1 pr-3 pl-1 text-left hover:bg-hover", on ? "border-ink bg-raised" : "border-line-strong")}
               >
                 <PersonChip
                   person={person}
@@ -271,29 +287,13 @@ export function HomeView() {
               </button>
             );
           })}
-          <span className="flex-1" />
-          <span className="flex items-center gap-x-3 text-meta text-ink-2">
-            <span className="flex items-center gap-1">
-              <LegendMark kind="belief" />
-              believed
-            </span>
-            <span className="flex items-center gap-1">
-              <LegendMark kind="truth" />
-              actually (twin)
-            </span>
-            <span className="flex items-center gap-1">
-              <LegendMark kind="heading" />
-              heading to
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-3 rounded-[2px] border border-line-strong" style={{ background: selected ? personColor(selected) : "var(--ink)", opacity: selected ? 0.7 : 0.35 }} />
-              {selected ? `chance ${selected.name} is there` : "light level"}
-            </span>
-          </span>
         </footer>
+        <p className={cn("truncate border-t border-line-soft px-4 py-1.5 text-label", error ? "text-crit" : notice ? "text-ink" : "text-ink-2")} role="status" data-tour="home-hint">
+          {hint}
+        </p>
       </section>
 
-      <div className="grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_minmax(0,13.5rem)] gap-3">
+      <div className="grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-3">
         <RoomAnatomy room={room} onRemoved={() => setRoomId(null)} />
         <WhyPanel room={room} />
       </div>

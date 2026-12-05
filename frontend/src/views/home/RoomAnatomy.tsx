@@ -76,7 +76,7 @@ const OUTPUTS: (Candidate & { kind: OutputKind })[] = [
   { kind: "fan", label: "Fan", tokens: ["out:fan"] },
 ];
 
-const ROW_REM = 2.9;
+const ROW_REM = 2.3;
 
 function inputTokens(input: RoomInput, methods: Record<SensingMethod, boolean> | null): string[] {
   const tokens = [`in:${input.kind}`];
@@ -98,6 +98,8 @@ function formatOutput(output: RoomOutput): string {
   if (output.level !== undefined && output.kind !== "alert") return `on at ${Math.round(output.level * 100)}%`;
   return "on";
 }
+
+const shortNeed = (need: string): string => need.replace(/\s*\(.*?\)/g, "").replace(/^a light, radiator, speaker or TV$/, "an output");
 
 function unlockedWith(skill: SkillDefinition, tokens: Set<string>): boolean {
   return skill.requires.every((req) => req.anyOf.some((token) => tokens.has(token)));
@@ -189,9 +191,9 @@ function Links({ rows, links, active }: { rows: number; links: { from: number; t
             fill="none"
             vectorEffect="non-scaling-stroke"
             stroke={link.hot ? "var(--ink)" : link.live ? "var(--ink-3)" : "var(--line-strong)"}
-            strokeWidth={link.hot ? 2 : 1.25}
+            strokeWidth={link.hot ? 2 : 1}
             strokeDasharray={link.live ? undefined : "3 3"}
-            opacity={active && !link.hot ? 0.25 : link.live ? 0.8 : 0.7}
+            opacity={link.hot ? 1 : active ? 0.18 : link.live ? 0.45 : 0.6}
           />
         );
       })}
@@ -265,7 +267,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
   const [hover, setHover] = useState<{ col: "in" | "skill" | "out"; id: string } | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const [delta, setDelta] = useState<number | null>(null);
-  const baseline = useRef<{ room: string; unlocked: Set<string>; iq: number } | null>(null);
+  const baseline = useRef<{ room: string; unlocked: Set<string>; iq: number; loaded: boolean } | null>(null);
 
   const skills: Skill[] = intelligence?.skills ?? [];
   const iq = intelligence?.iq ?? 0;
@@ -274,8 +276,8 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
   useEffect(() => {
     const now = new Set(unlockedKey ? unlockedKey.split(",") : []);
     const prev = baseline.current;
-    baseline.current = { room: room.id, unlocked: now, iq };
-    if (!prev || prev.room !== room.id) {
+    baseline.current = { room: room.id, unlocked: now, iq, loaded: intelligence !== undefined };
+    if (!prev || prev.room !== room.id || !prev.loaded) {
       setFresh(new Set());
       setDelta(null);
       return;
@@ -340,6 +342,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
     .map((edge) => ({ edge, other: rooms.find((r) => r.id === (edge.a === room.id ? edge.b : edge.a)) }));
   const unconnected = rooms.filter((r) => r.id !== room.id && !myEdges.some((m) => m.other?.id === r.id));
   const unlockedCount = skills.filter((s) => s.unlocked).length;
+  const sharedSource = inputs.length > 0 && inputs.every((i) => i.source.kind === inputs[0].source.kind && i.source.name === inputs[0].source.name) ? inputs[0].source : null;
 
   const addInput = (kind: string) => void run(() => engine.post("/home/inputs", { room: room.id, kind }));
   const addOutput = (kind: string) => void run(() => engine.post("/home/outputs", { room: room.id, kind }));
@@ -350,10 +353,10 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-title font-semibold text-ink">{room.name}</h2>
           <p className="truncate text-label text-ink-2">
-            {floorLabel(room.floor)}. {unlockedCount} of {skills.length} skills unlocked
+            {floorLabel(room.floor)}, {unlockedCount} of {skills.length} skills
           </p>
         </div>
-        <div className="w-[13rem] shrink-0" data-tour="home-calibration">
+        <div className="w-[11rem] shrink-0" data-tour="home-calibration">
           <div className="flex items-baseline justify-between text-meta text-ink-2">
             <span>Calibration</span>
             <span className="readout text-ink">{Math.round((intelligence?.calibration ?? 0) * 100)}%</span>
@@ -361,7 +364,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
           <div className="mt-1 h-2 rounded-control bg-line" role="meter" aria-label="Calibration" aria-valuemin={0} aria-valuemax={1} aria-valuenow={intelligence?.calibration ?? 0}>
             <div className="h-full rounded-control bg-ink transition-[width] duration-500 ease-instrument" style={{ width: `${Math.min(1, intelligence?.calibration ?? 0) * 100}%` }} />
           </div>
-          <p className="readout mt-1 text-meta text-ink-3">{intelligence?.observations ?? 0} observations so far</p>
+          <p className="readout mt-1 text-meta text-ink-3">{intelligence?.observations ?? 0} observations</p>
         </div>
         <IqDial iq={iq} delta={delta} />
       </header>
@@ -407,11 +410,14 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
           </PopoverContent>
         </Popover>
         <span className="flex-1" />
+        {sharedSource && (
+          <SourceBadge source={sharedSource} size="tag" />
+        )}
         <Popover>
           <PopoverTrigger asChild>
             <button type="button" disabled={!canEdit} className="inline-flex h-6 items-center gap-1 rounded-control px-2 text-meta text-ink-2 hover:bg-hover hover:text-ink disabled:opacity-40" data-tour="home-remove-room">
               <Trash2 className="size-3.5" />
-              Remove room
+              Remove
             </button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-72">
@@ -433,7 +439,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
         </Popover>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1.3fr)_1.5rem_minmax(0,0.95fr)] items-center gap-y-2 border-t border-line-soft px-3 pt-2.5 pb-1.5">
+      <div className="grid grid-cols-[minmax(0,1fr)_1.75rem_minmax(0,1.5fr)_1.75rem_minmax(0,0.9fr)] items-center gap-y-2 border-t border-line-soft px-3 pt-2.5 pb-1.5">
         <div className="flex items-center gap-1.5 pl-2">
           <AddMenu label="Sensing" tour="home-add-sensing" candidates={SENSING.filter((c) => !have(c.kind, inputs))} catalog={catalog} present={present} disabled={blocked} onAdd={addInput} />
           <AddMenu label="Input" tour="home-add-input" candidates={PLAIN_INPUTS.filter((c) => !have(c.kind, inputs))} catalog={catalog} present={present} disabled={blocked} onAdd={addInput} />
@@ -447,7 +453,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
       </div>
 
       <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto px-3 pb-3">
-        <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1.3fr)_1.5rem_minmax(0,0.95fr)]" style={{ minHeight: `${rowCount * ROW_REM}rem` }}>
+        <div className="grid grid-cols-[minmax(0,1fr)_1.75rem_minmax(0,1.5fr)_1.75rem_minmax(0,0.9fr)]" style={{ minHeight: `${rowCount * ROW_REM}rem` }}>
           <ul data-tour="home-inputs">
             {inputs.length === 0 && (
               <li className="px-2 py-2 text-label text-ink-2" style={{ minHeight: `${ROW_REM * 2}rem` }}>
@@ -464,7 +470,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
                     <span className={cn("block truncate text-label", off ? "text-ink-3 line-through" : "text-ink")}>{input.label}</span>
                     <span className="readout block truncate text-meta text-ink-2">{off ? "method switched off" : formatValue(input)}</span>
                   </span>
-                  <SourceBadge source={input.source} size="dot" />
+                  {!sharedSource && <SourceBadge source={input.source} size="dot" />}
                   <button
                     type="button"
                     disabled={!canEdit}
@@ -492,7 +498,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
                 <span className="min-w-0 flex-1 leading-tight" data-skill={skill.id} data-unlocked={skill.unlocked} title={skill.description}>
                   <span className={cn("block truncate text-label", skill.unlocked ? "font-medium text-ink" : "text-ink-2")}>{skill.label}</span>
                   <span className={cn("block truncate text-meta", skill.unlocked ? "text-ink-2" : "text-ink-3")} title={skill.missing.join(", ")}>
-                    {fresh.has(skill.id) ? "Just unlocked" : skill.unlocked ? (skill.active ? "Running now" : "Ready") : `Needs ${skill.missing.join(" and ")}`}
+                    {fresh.has(skill.id) ? "Just unlocked" : skill.unlocked ? (skill.active ? "Running now" : "Ready") : `Needs ${skill.missing.map(shortNeed).join(" + ")}`}
                   </span>
                 </span>
                 {skill.active && skill.unlocked && <span className="size-2 shrink-0 rounded-[1px] bg-ink" aria-hidden />}

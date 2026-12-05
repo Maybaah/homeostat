@@ -9,6 +9,7 @@ import {
   edgeQuad,
   hitRoom,
   lerp,
+  lerpPt,
   roomBox,
   roomPath,
   slot,
@@ -31,6 +32,7 @@ export const OUTPUT_ICON: Record<OutputKind, LucideIcon> = {
 };
 
 const MORPH_MS = 760;
+const formatEta = (s: number): string => (s >= 90 ? `${Math.round(s / 60)} min` : `${Math.max(1, Math.round(s))} s`);
 const ease = (k: number): number => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 const reducedMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -224,8 +226,8 @@ type RoomShapeProps = {
 
 const RoomShape = memo(function RoomShape({ room, box, rx, t, rem, light, tempC, iq, outputs, selected, target, tint, prob, onSelect }: RoomShapeProps) {
   const cx = box.x + box.w / 2;
-  const nameY = box.y + lerp(1.45 * rem, box.h * 0.26, t);
-  const subY = nameY + 1.2 * rem;
+  const nameY = box.y + lerp(1.45 * rem, box.h * 0.33, t);
+  const subY = lerp(nameY + 1.2 * rem, box.y + box.h + 1.15 * rem, t);
   const iconSize = 1.05 * rem;
   const iconGap = 0.3 * rem;
   const baseY = box.y + box.h - lerp(0.55 * rem + iconSize, box.h * 0.17 + iconSize / 2, t);
@@ -246,7 +248,7 @@ const RoomShape = memo(function RoomShape({ room, box, rx, t, rem, light, tempC,
       {tint ? (
         <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={rx} fill={tint} fillOpacity={Math.min(0.7, (prob ?? 0) * 0.7)} />
       ) : (
-        <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={rx} fill="var(--ink)" fillOpacity={light * 0.2} />
+        <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={rx} fill="var(--ink)" fillOpacity={light > 0 ? 0.07 + light * 0.3 : 0} />
       )}
       <rect
         x={box.x}
@@ -392,7 +394,7 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
     const box = roomBox(layout, id, t);
     if (!box) return undefined;
     if (id === "away" || id === "unknown") return { x: box.x + box.w * 0.52, y: box.y - markerR * 0.35, w: box.w * 0.46, h: box.h };
-    const minY = box.y + lerp(1.45 * rem, box.h * 0.26, t) + 1.2 * rem + markerR + 0.3 * rem;
+    const minY = box.y + lerp(1.45 * rem, box.h * 0.33, t) + lerp(1.2 * rem, 0, t) + markerR + 0.4 * rem;
     const cy = Math.max(box.y + box.h / 2 + markerR * 0.35, minY);
     return { x: box.x, y: cy - box.h / 2 - markerR * 0.35, w: box.w, h: box.h };
   };
@@ -406,25 +408,38 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
   for (const [room, list] of Object.entries(believedIn)) {
     const box = markerBox(room);
     if (!box) continue;
-    list.forEach((person, i) => (beliefPos[person.id] = slot(box, i, list.length, markerR)));
+    list.forEach((person, i) => (beliefPos[person.id] = slot(box, i, list.length + (actualIn[room]?.length ?? 0), markerR)));
   }
 
   const arrows = people.flatMap((person) => {
     const belief = beliefs[person.id];
     const heading = belief?.headingTo;
     const from = beliefPos[person.id];
-    if (!belief || !heading || heading.prob < 0.5 || !from || !layout.plan[belief.room] || !layout.plan[heading.room] || heading.room === belief.room) return [];
+    if (!belief || !heading || heading.prob < 0.5 || heading.etaS > 900 || !from || !layout.plan[belief.room] || !layout.plan[heading.room] || heading.room === belief.room) return [];
     const toBox = roomBox(layout, heading.room, t)!;
     const via = waypoints(layout, edges, [belief.room, heading.room], t);
     const endCenter = center(toBox);
     const last = via[via.length - 1] ?? from;
     const dist = Math.hypot(endCenter.x - last.x, endCenter.y - last.y) || 1;
-    const reach = Math.min(dist, lerp(1.6 * rem, 0.4 * rem, t));
-    const end = { x: last.x + ((endCenter.x - last.x) / dist) * reach, y: last.y + ((endCenter.y - last.y) / dist) * reach };
-    const points = [from, ...via, end];
-    const mid = via.length > 0 ? via[Math.floor((via.length - 1) / 2)] : { x: (from.x + end.x) / 2, y: (from.y + end.y) / 2 };
-    return [{ person, heading, points, mid }];
+    const dir = { x: (endCenter.x - last.x) / dist, y: (endCenter.y - last.y) / dist };
+    const reach = Math.min(dist, lerp(1.5 * rem, 0.4 * rem, t));
+    const end = { x: last.x + dir.x * reach, y: last.y + dir.y * reach };
+    const inside = { x: end.x + dir.x * 1.5 * rem, y: end.y + dir.y * 1.5 * rem };
+    const first = via[0] ?? from;
+    const along = { x: (first.x + last.x) / 2, y: (first.y + last.y) / 2 };
+    return [{ person, heading, points: [from, ...via, end], label: lerpPt(inside, along, t), vertical: Math.abs(dir.y) > Math.abs(dir.x), key: `${belief.room}>${heading.room}` }];
   });
+  const arrowLabels = Object.values(
+    arrows.reduce<Record<string, { key: string; label: Pt; vertical: boolean; people: Person[]; prob: number; etaS: number }>>((groups, arrow) => {
+      const group = (groups[arrow.key] ??= { key: arrow.key, label: arrow.label, vertical: arrow.vertical, people: [], prob: arrow.heading.prob, etaS: arrow.heading.etaS });
+      group.people.push(arrow.person);
+      if (arrow.person.id === selectedPerson || group.people.length === 1) {
+        group.prob = arrow.heading.prob;
+        group.etaS = arrow.heading.etaS;
+      }
+      return groups;
+    }, {}),
+  );
 
   return (
     <div ref={wrap} className="relative h-full w-full select-none" data-tour="home-house" data-morph={t.toFixed(2)}>
@@ -524,32 +539,48 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
           );
         })}
 
-        {arrows.map(({ person, heading, points, mid }) => (
-          <g key={`arrow-${person.id}`} data-heading={person.id} pointerEvents="none">
-            <path
-              d={`M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("L")}`}
-              fill="none"
-              stroke={personColor(person)}
-              strokeWidth={2.5}
-              strokeDasharray="6 5"
-              strokeLinejoin="round"
-              markerEnd={`url(#head-${person.id})`}
-            />
-            <g transform={`translate(${mid.x} ${mid.y - 1.25 * rem})`}>
-              <rect x={-3.3 * rem} y={-0.72 * rem} width={6.6 * rem} height={1.44 * rem} rx={3} fill="var(--raised)" stroke="var(--line-strong)" />
-              <circle cx={-2.65 * rem} r={0.3 * rem} fill={personColor(person)} />
-              <text x={0.3 * rem} textAnchor="middle" dominantBaseline="central" className="readout text-meta select-none" fill="var(--ink)">
-                {`${Math.round(heading.prob * 100)}% in ${Math.max(1, Math.round(heading.etaS))} s`}
+        {arrows.map(({ person, points }) => (
+          <path
+            key={`arrow-${person.id}`}
+            data-heading={person.id}
+            pointerEvents="none"
+            d={`M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("L")}`}
+            fill="none"
+            stroke={personColor(person)}
+            strokeWidth={2.5}
+            strokeDasharray="6 5"
+            strokeLinejoin="round"
+            markerEnd={`url(#head-${person.id})`}
+          />
+        ))}
+        {arrowLabels.map((group) => {
+          const dots = group.people.length * 0.8 * rem;
+          const text = `${Math.round(group.prob * 100)}% in ${formatEta(group.etaS)}`;
+          const width = dots + (text.length * 0.5 + 1.1) * rem;
+          return (
+            <g
+              key={group.key}
+              transform={`translate(${Math.min(size.w - width / 2 - 4, Math.max(width / 2 + 4, group.label.x - (group.vertical ? t * (width / 2 + 0.7 * rem) : 0)))} ${group.label.y - (group.vertical ? 0 : t * 1.5 * rem)})`}
+              pointerEvents="none"
+              data-heading-label={group.key}
+            >
+              <rect x={-width / 2} y={-0.75 * rem} width={width} height={1.5 * rem} rx={3} fill="var(--raised)" stroke="var(--line-strong)" />
+              {group.people.map((person, i) => (
+                <circle key={person.id} cx={-width / 2 + (0.75 + i * 0.8) * rem} r={0.3 * rem} fill={personColor(person)} />
+              ))}
+              <text x={-width / 2 + dots + 0.75 * rem} dominantBaseline="central" className="readout text-meta select-none" fill="var(--ink)">
+                {text}
               </text>
             </g>
-          </g>
-        ))}
+          );
+        })}
 
         {Object.entries(actualIn).flatMap(([room, list]) => {
           const box = markerBox(room);
           if (!box) return [];
           return list.map((person, i) => {
-            const p = slot(box, i, list.length, markerR, believedIn[room]?.length ? 1 : 0);
+            const offset = believedIn[room]?.length ?? 0;
+            const p = slot(box, i + offset, list.length + offset, markerR);
             return <Marker key={`truth-${person.id}`} person={person} room={room} x={p.x} y={p.y} r={markerR} ghost instant={morphing} route={route} />;
           });
         })}

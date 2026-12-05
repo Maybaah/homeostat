@@ -80,7 +80,7 @@ function graphPositions(rooms: Room[], edges: Edge[], anchors: Record<string, Pt
   const sim = forceSimulation(nodes)
     .force("link", forceLink<SimNode, { source: string; target: string }>(links).id((n) => n.id).distance(3.4).strength(0.5))
     .force("charge", forceManyBody().strength(-14))
-    .force("collide", forceCollide(2.1))
+    .force("collide", forceCollide(2.5))
     .force("x", forceX<SimNode>((n) => n.ax).strength(0.12))
     .force("y", forceY<SimNode>((n) => n.ay).strength(0.12))
     .stop();
@@ -128,7 +128,7 @@ export function computeLayout(rooms: Room[], edges: Edge[], size: Size): HouseLa
     cursor += b.w + FLOOR_GAP_M;
   }
 
-  const radius = Math.max(2.6 * rem, Math.min(4.4 * rem, Math.min(availW, availH) * 0.105));
+  const radius = Math.max(3.2 * rem, Math.min(5 * rem, Math.min(availW, availH) * 0.128));
   const raw = graphPositions(rooms, edges, anchors);
   const xs = Object.values(raw).map((p) => p.x);
   const ys = Object.values(raw).map((p) => p.y);
@@ -144,6 +144,33 @@ export function computeLayout(rooms: Room[], edges: Edge[], size: Size): HouseLa
       x: maxX - minX < 1e-6 ? (gx0 + gx1) / 2 : lerp(gx0, gx1, (p.x - minX) / (maxX - minX)),
       y: maxY - minY < 1e-6 ? (gy0 + gy1) / 2 : lerp(gy0, gy1, (p.y - minY) / (maxY - minY)),
     };
+  }
+
+  const minDist = radius * 2 + 2.4 * rem;
+  const ids = rooms.map((r) => r.id);
+  for (let pass = 0; pass < 80; pass += 1) {
+    let moved = false;
+    for (let i = 0; i < ids.length; i += 1) {
+      for (let j = i + 1; j < ids.length; j += 1) {
+        const a = node[ids[i]];
+        const b = node[ids[j]];
+        const dx = b.x - a.x || 0.01 * (j - i);
+        const dy = b.y - a.y || 0.01;
+        const d = Math.hypot(dx, dy);
+        if (d >= minDist) continue;
+        const push = (minDist - d) / 2;
+        a.x -= (dx / d) * push;
+        a.y -= (dy / d) * push;
+        b.x += (dx / d) * push;
+        b.y += (dy / d) * push;
+        moved = true;
+      }
+    }
+    for (const id of ids) {
+      node[id].x = Math.min(gx1, Math.max(gx0, node[id].x));
+      node[id].y = Math.min(gy1, Math.max(gy0, node[id].y));
+    }
+    if (!moved) break;
   }
 
   const edgePlan: Record<string, Quad> = {};
@@ -205,11 +232,9 @@ export function edgeQuad(layout: HouseLayout, edge: Edge, t: number): Quad | und
   return [lerpPt(from[0], graph[0], t), lerpPt(from[1], graph[1], t), lerpPt(from[2], graph[2], t), lerpPt(from[3], graph[3], t)];
 }
 
-export function slot(box: Box, index: number, count: number, markerR: number, row: 0 | 1 = 0): Pt {
+export function slot(box: Box, index: number, count: number, markerR: number): Pt {
   const gap = Math.min(markerR * 2.35, (box.w - markerR * 1.2) / Math.max(1, count));
-  const cx = box.x + box.w / 2 + (index - (count - 1) / 2) * gap;
-  const cy = box.y + box.h / 2 + markerR * 0.35 - row * markerR * 0.9;
-  return { x: cx + row * markerR * 0.9, y: cy };
+  return { x: box.x + box.w / 2 + (index - (count - 1) / 2) * gap, y: box.y + box.h / 2 + markerR * 0.35 };
 }
 
 export function hitRoom(layout: HouseLayout, ids: string[], t: number, p: Pt): string | null {
