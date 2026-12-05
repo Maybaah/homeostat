@@ -30,6 +30,11 @@ def main() -> None:
             entry["onlineMetrics"] = {mode: {k: o[f"h2_{mode}"][k] for k in ("maeW", "sae", "f1", "precision", "recall", "windows")}
                                       for mode in ("offline", "reflect-0", "reflect-5", "reflect-10", "hold") if f"h2_{mode}" in o}
             entry["onlineMetrics"]["stride"] = o["stride"]
+        pd_ = RUNS / f"{name}_detect.json"
+        if pd_.exists():
+            d = json.loads(pd_.read_text())
+            entry["detectW"] = d["detectW"]
+            entry["detector"] = d
         apps[name] = entry
     card = {
         "architecture": f"seq2point (Zhang et al. 2018): 5 conv layers 30x10, 30x8, 40x6, 50x5, 50x5, dense 128, window {WINDOW} samples at {SAMPLE_S} s",
@@ -43,6 +48,9 @@ def main() -> None:
                        "centred L samples (L x 6 s) before the newest reading, with the unseen future mirrored about the newest "
                        "reading (reflect-0 = zero latency); 'hold' = future filled with the latest reading.",
         "runtimeMode": "reflect-5",
+        "detectorNote": "detectW: on/off threshold for the runtime detector, chosen to maximise F1 on the validation part of the "
+                        "training houses (reflect-5 mode), never on house 2; detector.testF1AtDetectW is that threshold on house 2 "
+                        "(random sample of test windows), testF1AtOnW the standard threshold on the same sample.",
         "inputNorm": {"aggMean": AGG_MEAN, "aggStd": AGG_STD},
         "io": {"input": "mains_w float32 [batch, 599] raw watts", "output": "appliance_w float32 [batch] watts at the window midpoint"},
         "sampleS": SAMPLE_S, "window": WINDOW,

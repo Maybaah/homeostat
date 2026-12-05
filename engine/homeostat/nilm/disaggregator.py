@@ -20,6 +20,7 @@ class ApplianceModel:
     max_w: float
     session: ort.InferenceSession
     card: dict = field(default_factory=dict)
+    detect_w: float = 0.0
 
     def run(self, windows: np.ndarray) -> np.ndarray:
         return self.session.run(None, {"mains_w": windows.astype(np.float32, copy=False)})[0].astype(np.float64)
@@ -39,7 +40,8 @@ def load_models(artifacts: Path = ARTIFACTS, only: list[str] | None = None, thre
         if only and app_id not in only:
             continue
         sess = ort.InferenceSession(str(artifacts / info["artifact"]), opts, providers=["CPUExecutionProvider"])
-        models[app_id] = ApplianceModel(app_id, info["label"], float(info["onW"]), float(info["maxW"]), sess, info)
+        models[app_id] = ApplianceModel(app_id, info["label"], float(info["onW"]), float(info["maxW"]), sess, info,
+                                        float(info.get("detectW", info["onW"])))
     return models
 
 
@@ -124,7 +126,7 @@ class StreamingDisaggregator:
             row = []
             for j, (k, m) in enumerate(self.models.items()):
                 w = float(r[j])
-                raw_on = w >= m.on_w
+                raw_on = w >= m.detect_w
                 changed = False
                 if raw_on != self.state[k]:
                     self._streak[k] += 1
@@ -134,7 +136,7 @@ class StreamingDisaggregator:
                         changed = True
                 else:
                     self._streak[k] = 0
-                row.append(Estimate(k, w, self.state[k], confidence(w, m.on_w, self.state[k]), changed))
+                row.append(Estimate(k, w, self.state[k], confidence(w, m.detect_w, self.state[k]), changed))
             rows.append(row)
         return rows
 

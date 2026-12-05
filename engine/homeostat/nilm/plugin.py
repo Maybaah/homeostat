@@ -60,6 +60,9 @@ def setup(engine: Engine) -> None:
         if online:
             m.update({"maeWOnline": online["maeW"], "f1Online": online["f1"], "saeOnline": online["sae"]})
         m["lagS"] = lag * SAMPLE_S
+        det = info.get("detector")
+        if det:
+            m.update({"detectW": det["detectW"], "f1Detector": det["testF1AtDetectW"]})
         engine.register(ModuleInfo(
             id=MODEL_PREFIX + app_id, area=AREA, label=f"seq2point: {info['label']}", kind="model",
             description=f"{info['label']} power from the mains total alone (6 s samples, 599-sample window)",
