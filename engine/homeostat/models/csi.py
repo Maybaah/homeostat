@@ -17,6 +17,8 @@ class CsiPose(Model):
     keypoints: list[Keypoint]
     edges: list[tuple[int, int]]
     source: DataSource
+    frames: list[list[Keypoint]] | None = None
+    fps: float | None = None
 
 
 class CsiBreathing(Model):
@@ -45,6 +47,7 @@ class CsiInference(Model):
     breathing: CsiBreathing | None = None
     model: str
     latency_ms: float
+    sources: dict[str, DataSource] | None = None
 
 
 class CsiTruth(Model):
@@ -74,6 +77,10 @@ class CsiSample(Model):
     duration_s: float
     subcarriers: int
     source: DataSource
+    family: str | None = None
+    model: str | None = None
+    split: str | None = None
+    recording: str | None = None
 
 
 class CsiSamplesResponse(Model):

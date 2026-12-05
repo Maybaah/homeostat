@@ -8,6 +8,8 @@ export type CsiPose = {
   keypoints: Keypoint[];
   edges: [number, number][];
   source: DataSource;
+  frames?: Keypoint[][];
+  fps?: number;
 };
 
 export type CsiBreathing = {
@@ -25,6 +27,7 @@ export type CsiInference = {
   breathing?: CsiBreathing;
   model: string;
   latencyMs: number;
+  sources?: Record<string, DataSource>;
 };
 
 export type CsiWindow = {
@@ -48,6 +51,21 @@ export type CsiSample = {
   durationS: number;
   subcarriers: number;
   source: DataSource;
+  family?: string;
+  model?: string;
+  split?: string;
+  recording?: string;
+};
+
+export type CsiHint = {
+  room: string;
+  presenceProb: number;
+  activity: string;
+  confidence: number;
+  person?: string;
+  windowId: string;
+  model: string;
+  t: string;
 };
 
 export type CsiSamplesResponse = { samples: CsiSample[]; activities: string[] };
