@@ -1,5 +1,4 @@
 import { createBrowserRouter } from "react-router";
-import { KitPage } from "@/kit/KitPage";
 import { HardwareView, HearsView, HomeView, MetabolismView, PeopleView, ProcessesView, SensesView } from "@/views";
 import { AppShell } from "./AppShell";
 
@@ -14,7 +13,7 @@ export const router = createBrowserRouter([
       { path: "/hears", element: <HearsView /> },
       { path: "/hardware", element: <HardwareView /> },
       { path: "/processes", element: <ProcessesView /> },
-      { path: "/kit", element: <KitPage /> },
+      { path: "/kit", lazy: async () => ({ Component: (await import("@/kit/KitPage")).KitPage }) },
       { path: "*", element: <HomeView /> },
     ],
   },
