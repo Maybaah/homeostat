@@ -185,7 +185,7 @@ class CsiService:
             fam, act = activity.split(":", 1)
             if self.rt.ids(fam, act):
                 return fam, act
-        for fam in ("ntufi", "uthar", "wallhack", "intel"):
+        for fam in ("ntufi", "uthar", "wallhack", "intel", "mmfi"):
             if self.rt.ids(fam, activity):
                 return fam, activity
         raise KeyError(f"unknown activity {activity}; known: {self.rt.activities()}")

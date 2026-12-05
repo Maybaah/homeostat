@@ -25,11 +25,18 @@ def steady(activity: str | None, posture: str | None) -> Splice:
     if posture in ("sitting", "lying"):
         return Splice("intel", "sitting", None, f"{a} ({posture}): still-person recording (seated subject)")
     if a == "loading dishwasher":
-        return Splice("uthar", "pickup", ("wallhack", "walking_waving"), f"{a}: nearest class 'pick up'")
+        return Splice(
+            "mmfi", "picking up things", ("wallhack", "walking_waving"), f"{a}: MM-Fi 'picking up things' (pose model)"
+        )
     if a in HOUSEWORK:
         return Splice("ntufi", "clean", ("wallhack", "walking_waving"), f"{a}: nearest class 'clean'")
     if a in CARE:
-        return Splice("ntufi", "circle", ("wallhack", "walking_waving"), f"{a}: nearest class 'circle' (arm motion)")
+        return Splice(
+            "mmfi",
+            "raising hand (left)",
+            ("wallhack", "walking_waving"),
+            f"{a}: MM-Fi 'raising hand' (arm motion, pose model)",
+        )
     return Splice("intel", "sitting", None, f"{a} (standing still): still-person recording")
 
 

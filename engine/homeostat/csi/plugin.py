@@ -42,6 +42,19 @@ def register_modules(engine: Engine, svc: CsiService) -> None:
             card=rt.model_card("breathing"),
         )
     )
+    if rt.model_card("pose") is not None:
+        engine.register(
+            ModuleInfo(
+                id="csi.pose_mmfi",
+                area=AREA,
+                label="CSI pose (MM-Fi)",
+                kind="model",
+                description="17 keypoints regressed from each CSI frame of an MM-Fi-format link (3x114 subcarriers)",
+                status="ready" if rt.pose_beats_baseline() else "degraded",
+                source=rt.model_source("pose_mmfi"),
+                card=rt.model_card("pose"),
+            )
+        )
     engine.register(
         ModuleInfo(
             id="csi.pose_prior",
@@ -49,7 +62,8 @@ def register_modules(engine: Engine, svc: CsiService) -> None:
             label="CSI pose prior",
             kind="algorithm",
             description=(
-                "Per-activity pose prior animated from the predicted class (MM-Fi pose data could not be downloaded)"
+                "Per-activity pose prior animated from the predicted class, for links whose CSI format the "
+                "MM-Fi pose model does not accept"
             ),
             status="degraded",
             source=POSE_SOURCE,

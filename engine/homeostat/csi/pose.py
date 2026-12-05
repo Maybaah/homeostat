@@ -118,3 +118,16 @@ def prior_frames(label: str, frames: int = FRAMES) -> list[list[tuple[float, flo
         pts = _frame(label, i / frames)
         out.append([(round(float(x), 3), round(float(y), 3)) for x, y in pts])
     return out
+
+
+H36M_TO_COCO = [9, 10, 10, 10, 10, 11, 14, 12, 15, 13, 16, 4, 1, 5, 2, 6, 3]
+FACE_OFFSET = np.array([(0.0, 0.0), (-0.012, -0.012), (0.012, -0.012), (-0.03, 0.0), (0.03, 0.0)])
+
+
+def from_h36m(kp3: np.ndarray, scale_m: float = 1.7, pelvis_y: float = 0.55) -> np.ndarray:
+    """kp3: [frames, 17, 3] root-relative Human3.6M keypoints in metres (y down) -> [frames, 17, 2] in 0..1."""
+    xy = kp3[:, H36M_TO_COCO, :2] / scale_m
+    xy[:, :5] += FACE_OFFSET
+    xy[..., 0] += 0.5
+    xy[..., 1] += pelvis_y
+    return np.clip(np.round(xy, 4), 0.0, 1.0)

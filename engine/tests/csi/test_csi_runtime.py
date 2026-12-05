@@ -61,6 +61,28 @@ def test_window_shape_and_sources():
         assert w.source.kind == "dataset"
 
 
+@pytest.mark.parametrize("sid", sorted(s for s, e in RT.samples.items() if e.family == "mmfi"))
+def test_mmfi_samples_get_regressed_pose(sid):
+    w = RT.infer(sid, step=3)
+    CsiWindow.model_validate(w.model_dump())
+    pose = w.inference.pose
+    assert pose is not None and pose.kind == "regressed"
+    assert "MM-Fi" in pose.source.name and pose.source.kind == "dataset"
+    assert "not regressed" not in pose.label
+    assert pose.frames and len(pose.frames) == RT.arrays(sid)["frames"].shape[0]
+    assert all(0 <= k.x <= 1 and 0 <= k.y <= 1 for k in pose.keypoints)
+    assert w.inference.model == "csi.pose_mmfi"
+    assert w.source.name == "MM-Fi"
+
+
+def test_pose_card_reports_held_out_subject():
+    card = RT.cards.get("pose")
+    if card is None:
+        pytest.skip("pose model not built")
+    assert "subject-disjoint" in card["split"]
+    assert card["metrics"]["mpjpeMm"] > 0 and card["metrics"]["meanPoseBaselineMpjpeMm"] > 0
+
+
 def test_breathing_estimator_on_modelled_signal():
     fs, n = 10.0, 320
     t = np.arange(n) / fs
@@ -90,6 +112,8 @@ def test_mapping():
         steady(None, None),
         steady("walking", "standing"),
         steady("cooking", "standing"),
+        steady("loading dishwasher", "standing"),
+        steady("brushing teeth", "standing"),
         transition("standing", "lying"),
     ):
         assert RT.ids(sp.family, sp.activity)

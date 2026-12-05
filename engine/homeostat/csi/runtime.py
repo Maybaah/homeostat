@@ -22,7 +22,7 @@ from ..models.csi import (
     Keypoint,
 )
 from . import breathing as br
-from .pose import FPS, KP_NAMES, SKELETON, prior_frames
+from .pose import FPS, KP_NAMES, SKELETON, from_h36m, prior_frames
 
 ARTIFACTS = Path(__file__).resolve().parents[2] / "artifacts" / "csi"
 DISPLAY_SUBCARRIERS = 64
@@ -30,6 +30,7 @@ DISPLAY_SAMPLES = 120
 BREATH_WINDOW_S = 32.0
 UTHAR_NOMINAL_HZ = 50.0
 MODELS = ("activity_ntufi", "activity_uthar", "presence_wallhack")
+MMFI_FPS = 10.0
 
 POSE_SOURCE = DataSource(
     kind="synthetic",
@@ -93,7 +94,7 @@ class CsiRuntime:
     @cached_property
     def cards(self) -> dict[str, dict[str, Any]]:
         out = {}
-        for name in (*MODELS, "breathing"):
+        for name in (*MODELS, "breathing", "pose"):
             p = self.root / f"{name}.card.json"
             if p.exists():
                 out[name] = json.loads(p.read_text(encoding="utf-8"))
@@ -119,12 +120,32 @@ class CsiRuntime:
             note = f"recording {recording}; {note}"
         return DataSource(kind="dataset", name=m["dataset"], note=note)
 
+    def pose_beats_baseline(self) -> bool:
+        m = self.cards.get("pose", {}).get("metrics", {})
+        return bool(m) and m["mpjpeMm"] < m["meanPoseBaselineMpjpeMm"]
+
     def model_source(self, name: str) -> DataSource:
+        if name == "pose_mmfi":
+            m = self.cards.get("pose", {}).get("metrics", {})
+            verdict = "" if self.pose_beats_baseline() else ", so on an unseen person it is no better than a fixed pose"
+            return DataSource(
+                kind="dataset",
+                name="MM-Fi pose model (CSI -> 17 keypoints)",
+                note=(
+                    f"regressed from this CSI clip; held-out subject MPJPE {m.get('mpjpeMm')} mm vs "
+                    f"{m.get('meanPoseBaselineMpjpeMm')} mm for the mean training pose{verdict}"
+                ),
+            )
         family = {"activity_ntufi": "ntufi", "activity_uthar": "uthar", "presence_wallhack": "wallhack"}.get(name)
         if family is None:
-            return DataSource(
-                kind="dataset", name="Intel Wi-Fi CSI Respiratory Sensing Dataset", note="band-pass + spectral peak"
-            )
+            m = self.cards.get("breathing", {}).get("metrics", {})
+            note = "band-pass + spectral peak"
+            if "realMaeBpm" in m:
+                note = (
+                    f"{note}; MAE {m['realMaeBpm']} bpm, {m['realWithin2BpmPct']}% within 2 bpm on held-out NIST "
+                    "BreatheSmart manikin CSI with reference rate"
+                )
+            return DataSource(kind="dataset", name="Intel Wi-Fi CSI Respiratory Sensing Dataset", note=note)
         c = self.cards.get(name, {})
         return DataSource(
             kind="dataset",
@@ -154,6 +175,10 @@ class CsiRuntime:
     def run(self, name: str, x: np.ndarray) -> np.ndarray:
         sess = self.session(name)
         return softmax(sess.run(None, {sess.get_inputs()[0].name: x[None].astype(np.float32)})[0])[0]
+
+    def regress_pose(self, frames: np.ndarray) -> np.ndarray:
+        sess = self.session("pose_mmfi")
+        return sess.run(None, {sess.get_inputs()[0].name: frames.astype(np.float32)})[0]
 
     def ids(self, family: str, activity: str) -> list[str]:
         return [s.id for s in self.samples.values() if s.family == family and s.activity == activity]
@@ -197,13 +222,58 @@ class CsiRuntime:
     ) -> CsiWindow:
         s = self.samples[sample_id]
         a = self.arrays(sample_id)
-        amp = a["amp"]
+        if s.family == "mmfi":
+            f = a["frames"]
+            amp = f.reshape(f.shape[0], -1, f.shape[-1]).transpose(1, 0, 2).reshape(-1, f.shape[0] * f.shape[-1])
+        else:
+            amp = a["amp"]
         t0 = time.perf_counter()
         sources: dict[str, DataSource] = {"amplitude": self.source(s.family, s.recording)}
         breathing = None
         rate = s.sample_rate_hz or UTHAR_NOMINAL_HZ
         shown = amp
-        if s.family in ("ntufi", "uthar"):
+        pose = None
+        if s.family == "mmfi":
+            kp3 = self.regress_pose(a["frames"])
+            frames = from_h36m(kp3)
+            head_up = (kp3[:, 0, 1] - kp3[:, 10, 1]) > 0.45
+            votes = float(head_up.mean())
+            label = "standing" if votes >= 0.5 else "bending"
+            activity = CsiActivity(
+                label=label,
+                confidence=round(max(votes, 1 - votes), 4),
+                probs={"standing": round(votes, 4), "bending": round(1 - votes, 4)},
+            )
+            psrc_model = self.model_source("pose_mmfi")
+            sources["activity"] = DataSource(
+                kind="dataset",
+                name=psrc_model.name,
+                note="posture read off the regressed keypoints (head above pelvis)",
+            )
+            psid = presence_sample or self.ids("wallhack", "walking")[0]
+            p_occ, psrc = self.presence_for(psid, step)
+            sources["presence"] = DataSource(
+                kind="dataset",
+                name="Wallhack1.8k presence model",
+                note=(
+                    f"run on {psrc.name} {self.samples[psid].recording} (ESP32 link recording of the same state; "
+                    "different hardware from the pose link)"
+                ),
+            )
+            pose = CsiPose(
+                kind="regressed",
+                label=f"pose regressed from CSI by the MM-Fi model ({s.activity})",
+                keypoints=[
+                    Keypoint(name=n, x=x, y=y) for n, (x, y) in zip(KP_NAMES, frames[step % len(frames)], strict=True)
+                ],
+                edges=SKELETON,
+                source=psrc_model,
+                frames=[[Keypoint(name=n, x=x, y=y) for n, (x, y) in zip(KP_NAMES, fr, strict=True)] for fr in frames],
+                fps=MMFI_FPS,
+            )
+            sources["pose"] = psrc_model
+            model = "pose_mmfi"
+        elif s.family in ("ntufi", "uthar"):
             name = s.model
             probs = self.run(name, amp)
             classes = self.classes[name]
@@ -283,8 +353,7 @@ class CsiRuntime:
             model = "breathing"
             shown = amp[:, max(0, off + win - DISPLAY_SAMPLES) : off + win]
             rate = fs
-        pose = None
-        if activity.label != "empty":
+        if pose is None and activity.label != "empty":
             frames = prior_frames(activity.label)
             pose = CsiPose(
                 kind="prior",
