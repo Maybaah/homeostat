@@ -140,6 +140,16 @@
   scrollbar-color: var(--line-strong) transparent;
 }
 
+@keyframes ticker-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility ticker-enter {
+  animation: ticker-enter 240ms var(--ease-instrument);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
