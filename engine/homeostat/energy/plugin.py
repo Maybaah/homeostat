@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -23,7 +24,7 @@ from .flows import FlowInputs, build_flows
 from .forecast import base_load, card_metrics, load_card, load_forecasts
 from .household import SLOTS, WATER_USES, FlexTask, Household, slot_of
 from .market import GAS_CARBON_G_PER_KWH, load_market, refresh
-from .optimizer import PlanInputs, PlanResult, optimize, to_dayplan
+from .optimizer import PlanInputs, PlanResult, optimize, prepare, to_dayplan
 from .thermal import build_thermal_model, cop, load_ideal_taus
 
 AREA = "energy"
@@ -43,6 +44,8 @@ def ds(d: dict) -> DataSource:
 @dataclass
 class EnergyState:
     plans: dict[tuple, PlanResult] = field(default_factory=dict)
+    prepared: dict[str, tuple] = field(default_factory=dict)
+    lock: threading.RLock = field(default_factory=threading.RLock)
     applied: PlanResult | None = None
     applied_plan: DayPlan | None = None
     applied_trace: str | None = None
@@ -235,23 +238,28 @@ def setup(engine: Engine) -> None:
         key = (
             tuple(sorted(engine.state.rooms)),
             tuple(sorted(engine.state.edges)),
-            tuple(sorted((k, round(v.target, 1)) for k, v in engine.state.comfort.items() if k[1] == "temperature")),
             getattr(engine.service("twin"), "seed", None),
         )
         if st.household is None or key != st.hh_key:
             st.household = twin_household(engine)
             st.hh_key = key
             st.plans.clear()
+            st.prepared.clear()
         return st.household
 
     def solve(eco: float, heat: str) -> PlanResult:
         hh = household()
         eco = round(float(np.clip(eco, 0.0, 1.0)), 2)
         key = (eco, heat)
-        if key not in st.plans:
+        with st.lock:
+            if key in st.plans:
+                return st.plans[key]
             hh.heat_source = heat
-            model = build_thermal_model(hh.rooms, hh.edges, heat)
-            res = optimize(hh, inputs, eco, model)
+            if heat not in st.prepared:
+                model = build_thermal_model(hh.rooms, hh.edges, heat)
+                st.prepared[heat] = (model, prepare(model, hh, inputs))
+            model, pre = st.prepared[heat]
+            res = optimize(hh, inputs, eco, model, prepared=pre)
             engine.modules.record(M_OPT, res.time_ms)
             st.plans[key] = res
             info = engine.modules.get(M_OPT)
@@ -475,6 +483,17 @@ def setup(engine: Engine) -> None:
             data={"product": market.product, "region": market.region, "fetchedAt": market.fetched_at},
         )
         publish(solve(0.5, "gas-boiler"))
+
+        def precompute() -> None:
+            for heat in HEAT_SOURCES:
+                for i in range(11):
+                    try:
+                        solve(i / 10, heat)
+                    except Exception as e:
+                        engine.trace("plan", M_OPT, f"precompute eco {i / 10:.1f} {heat} failed: {e}")
+                        return
+
+        threading.Thread(target=precompute, name="energy-precompute", daemon=True).start()
 
     engine.on_startup(startup)
 

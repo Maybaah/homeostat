@@ -28,7 +28,13 @@ OUT = ROOT / "engine" / "artifacts" / "energy" / "ideal_rc.json"
 ROOMS_URL = "https://datashare.ed.ac.uk/server/api/core/bitstreams/b6e8483c-e5a8-4867-ba5a-1bcf0b4e96e2/content"
 META_URL = "https://datashare.ed.ac.uk/server/api/core/bitstreams/1d0a6b9d-cc42-40a7-9f7b-43f28dd44bc5/content"
 DATASET_URL = "https://datashare.ed.ac.uk/handle/10283/3647"
-LOCATIONS = {"Edinburgh": (55.95, -3.19), "WestLothian": (55.90, -3.52), "EastLothian": (55.95, -2.78), "Midlothian": (55.88, -3.10), "Fife": (56.20, -3.15)}
+LOCATIONS = {
+    "Edinburgh": (55.95, -3.19),
+    "WestLothian": (55.90, -3.52),
+    "EastLothian": (55.95, -2.78),
+    "Midlothian": (55.88, -3.10),
+    "Fife": (56.20, -3.15),
+}
 NAME_RE = re.compile(r"home(\d+)_([a-z]+)(\d+)_sensor(c?\d+)_([a-z]+)_?([a-z0-9_-]*)\.csv\.gz$")
 
 
@@ -142,7 +148,13 @@ def fit_tau(room_c: pd.Series, probe_c: pd.Series | None, out_c: pd.Series) -> d
     if k <= 0:
         return None
     resid = y - k * x
-    return {"tauH": 1.0 / k, "k": k, "n": int(len(sel)), "rmseKPerH": float(np.sqrt(np.mean(resid**2))), "usedProbe": probe_c is not None}
+    return {
+        "tauH": 1.0 / k,
+        "k": k,
+        "n": int(len(sel)),
+        "rmseKPerH": float(np.sqrt(np.mean(resid**2))),
+        "usedProbe": probe_c is not None,
+    }
 
 
 def main() -> None:
@@ -160,9 +172,13 @@ def main() -> None:
         m = NAME_RE.search(info.filename)
         if m:
             members.setdefault(int(m.group(1)), []).append((info, m.groups()))
-    print(f"listed {len(z.infolist())} members, read {f.bytes_read/1e6:.1f} MB")
+    print(f"listed {len(z.infolist())} members, read {f.bytes_read / 1e6:.1f} MB")
     houses = homes[homes["hometype"].astype(str).str.contains("house", case=False)]
-    candidates = [h for h in houses["homeid"].tolist() if h in members and any(g[4] == "tempprobe" and g[5] == "radiator-input" for _, g in members[h])]
+    candidates = [
+        h
+        for h in houses["homeid"].tolist()
+        if h in members and any(g[4] == "tempprobe" and g[5] == "radiator-input" for _, g in members[h])
+    ]
     results = []
     used_homes = []
     for hid in candidates:
@@ -205,14 +221,36 @@ def main() -> None:
             area = float(meta["floorarea"].iloc[0]) / 10.0 if len(meta) else None
             if fit:
                 got_any = True
-                results.append({"home": int(hid), "hometype": str(hrow["hometype"]), "buildEra": str(hrow["build_era"]), "room": g[1], "roomId": int(roomid), "floorAreaM2": area, **fit})
-                print(hid, g[1], f"tau={fit['tauH']:.1f}h n={fit['n']} probe={fit['usedProbe']}  MB={f.bytes_read/1e6:.0f}")
+                results.append(
+                    {
+                        "home": int(hid),
+                        "hometype": str(hrow["hometype"]),
+                        "buildEra": str(hrow["build_era"]),
+                        "room": g[1],
+                        "roomId": int(roomid),
+                        "floorAreaM2": area,
+                        **fit,
+                    }
+                )
+                print(
+                    hid,
+                    g[1],
+                    f"tau={fit['tauH']:.1f}h n={fit['n']} probe={fit['usedProbe']}  MB={f.bytes_read / 1e6:.0f}",
+                )
         if got_any:
             used_homes.append(int(hid))
     by_type = {}
     for r in results:
         by_type.setdefault(r["room"], []).append(r["tauH"])
-    summary = {k: {"medianTauH": float(np.median(v)), "p25": float(np.percentile(v, 25)), "p75": float(np.percentile(v, 75)), "n": len(v)} for k, v in by_type.items()}
+    summary = {
+        k: {
+            "medianTauH": float(np.median(v)),
+            "p25": float(np.percentile(v, 25)),
+            "p75": float(np.percentile(v, 75)),
+            "n": len(v),
+        }
+        for k, v in by_type.items()
+    }
     all_tau = [r["tauH"] for r in results]
     out = {
         "dataset": "IDEAL Household Energy Dataset (Pullinger et al. 2021, University of Edinburgh DataShare)",
@@ -229,7 +267,11 @@ def main() -> None:
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, indent=1))
-    print(json.dumps(out["byRoomType"], indent=1), out["overall"], f"{out['elapsedMin']:.1f} min, {f.bytes_read/1e6:.0f} MB")
+    print(
+        json.dumps(out["byRoomType"], indent=1),
+        out["overall"],
+        f"{out['elapsedMin']:.1f} min, {f.bytes_read / 1e6:.0f} MB",
+    )
 
 
 if __name__ == "__main__":

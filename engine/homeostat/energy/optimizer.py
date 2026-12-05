@@ -25,6 +25,8 @@ SLOTS = 48
 H = 0.5
 COMFORT_WEIGHT = 0.01
 MIP_GAP = 1e-4
+AD_EPS = 1e-6
+DISP = False
 
 
 @dataclass
@@ -238,6 +240,15 @@ class _Rows:
         self.hi: list[float] = []
         self.m = 0
 
+    def block(self, local_rows: np.ndarray, cols: np.ndarray, vals: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> None:
+        keep = vals != 0
+        self.r.extend((np.asarray(local_rows)[keep] + self.m).tolist())
+        self.c.extend(np.asarray(cols)[keep].astype(int).tolist())
+        self.v.extend(np.asarray(vals, dtype=float)[keep].tolist())
+        self.lo.extend(np.asarray(lo, dtype=float).tolist())
+        self.hi.extend(np.asarray(hi, dtype=float).tolist())
+        self.m += len(lo)
+
     def add(self, cols, vals, lo: float, hi: float) -> None:
         for c, v in zip(cols, vals, strict=True):
             if v != 0:
@@ -265,18 +276,27 @@ class PlanResult:
     inputs: PlanInputs
 
 
+def prepare(model: ThermalModel, hh: Household, inp: PlanInputs) -> tuple[np.ndarray, float, Schedule]:
+    t0, e0 = steady_initial(model, hh, inp)
+    return t0, e0, run_baseline(model, hh, inp, t0, e0)
+
+
 def optimize(
-    hh: Household, inp: PlanInputs, eco: float, model: ThermalModel | None = None, time_limit_s: float = 1.8
+    hh: Household,
+    inp: PlanInputs,
+    eco: float,
+    model: ThermalModel | None = None,
+    time_limit_s: float = 8.0,
+    prepared: tuple[np.ndarray, float, Schedule] | None = None,
 ) -> PlanResult:
     eco = float(np.clip(eco, 0.0, 1.0))
     model = model or build_thermal_model(hh.rooms, hh.edges, hh.heat_source)
     t_start = time.perf_counter()
-    t0, e0 = steady_initial(model, hh, inp)
-    base = run_baseline(model, hh, inp, t0, e0)
+    t0, e0, base = prepared or prepare(model, hh, inp)
     n = model.n
     ad, bq, bo = model.discrete()
     gains = hh.gains_w()
-    lo_b, hi_b, _ = comfort_bands_at_boundaries(hh)
+    lo_b, _, _ = comfort_bands_at_boundaries(hh)
     tp = tank_params()
     draw = hh.hot_water_draw_kwh()
     hp = model.heat_source == "heat-pump"
@@ -294,7 +314,6 @@ def optimize(
     ns = 2 * n
     temp = v.add(SLOTS * ns, -50, 80).reshape(SLOTS, ns)
     sl = v.add(SLOTS * n, 0, np.inf).reshape(SLOTS, n)
-    sh = v.add(SLOTS * n, 0, np.inf).reshape(SLOTS, n)
     dhw = v.add(SLOTS, 0, tp["kw"])
     tank = v.add(SLOTS, tp["min"], tp["full"])
     grid = v.add(SLOTS, 0, hh.fuse_kw)
@@ -309,7 +328,6 @@ def optimize(
         c[q.ravel()] = np.repeat(gas_w, n * SLOTS)
         c[dhw] = gas_w
     c[sl.ravel()] = COMFORT_WEIGHT * H
-    c[sh.ravel()] = COMFORT_WEIGHT * H
 
     rows = _Rows()
     for t in hh.tasks:
@@ -322,22 +340,30 @@ def optimize(
             vals = list(t.starts()) + [-(s + a.length) for s in a.starts()]
             rows.add(cols, vals, 0, np.inf)
 
+    ad_s = np.where(np.abs(ad) < AD_EPS, 0.0, ad)
+    bq_s = np.where(np.abs(bq) * 1000.0 < AD_EPS, 0.0, bq)
+    rr = np.arange(ns)
     for k in range(SLOTS):
-        for i in range(ns):
-            cols = [temp[k, i]]
-            vals = [1.0]
-            rhs = bo[i] * inp.outdoor_c[k] + float(bq[i] @ gains[k])
-            if k == 0:
-                rhs += float(ad[i] @ t0)
-            else:
-                cols += list(temp[k - 1])
-                vals += list(-ad[i])
-            cols += list(q[k])
-            vals += list(-bq[i] * 1000.0)
-            rows.add(cols, vals, rhs, rhs)
-        for i in range(n):
-            rows.add([temp[k, i], sl[k, i]], [1, 1], lo_b[k + 1, i], np.inf)
-            rows.add([temp[k, i], sh[k, i]], [1, -1], -np.inf, hi_b[k + 1, i])
+        rhs = bo * inp.outdoor_c[k] + bq @ gains[k] + (ad @ t0 if k == 0 else 0.0)
+        lr = [rr]
+        cc = [temp[k]]
+        vv = [np.ones(ns)]
+        if k > 0:
+            lr.append(np.repeat(rr, ns))
+            cc.append(np.tile(temp[k - 1], ns))
+            vv.append(-ad_s.ravel())
+        lr.append(np.repeat(rr, n))
+        cc.append(np.tile(q[k], ns))
+        vv.append(-bq_s.ravel() * 1000.0)
+        rows.block(np.concatenate(lr), np.concatenate(cc), np.concatenate(vv), rhs, rhs)
+        ri = np.arange(n)
+        rows.block(
+            np.concatenate([ri, ri]),
+            np.concatenate([temp[k, :n], sl[k]]),
+            np.ones(2 * n),
+            lo_b[k + 1],
+            np.full(n, np.inf),
+        )
     cap = model.capacities
     rows.add(temp[SLOTS - 1], cap / 1e6, float(cap @ base.states[-1]) / 1e6, np.inf)
 
@@ -392,7 +418,7 @@ def optimize(
         constraints=LinearConstraint(a, rows.lo, rows.hi),
         integrality=np.array(v.integ),
         bounds=Bounds(v.lb, v.ub),
-        options={"time_limit": time_limit_s, "mip_rel_gap": MIP_GAP, "presolve": True},
+        options={"time_limit": time_limit_s, "mip_rel_gap": MIP_GAP, "presolve": True, "disp": DISP},
     )
     ms = (time.perf_counter() - t_start) * 1000
     if res.x is None:

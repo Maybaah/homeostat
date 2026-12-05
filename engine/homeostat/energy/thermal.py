@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.linalg import expm
-from scipy.optimize import brentq, lsq_linear
+from scipy.optimize import brentq
 
 from .market import ARTIFACTS
 
@@ -178,11 +178,23 @@ class ThermalModel:
             free = ad @ states[k] + bq @ gains_w[k] + bo * t_out[k]
             on = ~np.isnan(setpoint[k])
             q = np.zeros(n)
-            need = on & (free[:n] < np.where(on, setpoint[k], -np.inf))
-            if need.any():
-                idx = np.where(need)[0]
-                sol = lsq_linear(bq[np.ix_(idx, idx)], setpoint[k][idx] - free[idx], bounds=(0, qmax[idx]))
-                q[idx] = sol.x
+            target = np.where(on, setpoint[k], -np.inf)
+            active = on & (free[:n] < target)
+            fixed = np.zeros(n, dtype=bool)
+            for _ in range(n + 1):
+                idx = np.where(active & ~fixed)[0]
+                if idx.size == 0:
+                    break
+                rhs = target[idx] - free[idx] - bq[np.ix_(idx, np.arange(n))] @ np.where(fixed, q, 0.0)
+                sol = np.linalg.solve(bq[np.ix_(idx, idx)], rhs)
+                over = sol > qmax[idx]
+                neg = sol < 0
+                q[idx] = np.clip(sol, 0.0, qmax[idx])
+                if not over.any() and not neg.any():
+                    break
+                fixed[idx[over]] = True
+                active[idx[neg]] = False
+                q[idx[neg]] = 0.0
             heat[k] = q
             states[k + 1] = free + bq @ q
         return states, heat
