@@ -406,3 +406,25 @@ photo's own origin, `browser` upload or `live-hardware` camera, is on the `sense
 `http://localhost:8787`; used when `GET /api/health` reports a key) and falls back to the local path. Identical images
 are answered from a 16-entry cache. Modules: `fridge.clip` (model card with measured precision/recall),
 `fridge.recipes` (algorithm), `fridge.gemini` (model, `ready` only while the Worker has a key). Bus `fridge.analysis`.
+
+## Energy, forecasting, optimizer, flows (`homeostat/energy`)
+
+Types: `shared/src/engine/energy.ts`. All plans use the cached demo day (Octopus Agile `E-1R-AGILE-24-10-01-C`, London
+Carbon Intensity, 2026-12-04, slot starts in UTC = GMT); the twin clock's time of day selects the slot.
+
+| Route | What |
+| --- | --- |
+| `GET /engine/energy/plan?eco=0..1&heat=gas-boiler\|heat-pump` | `PlanResponse { plan: DayPlan }`. MILP (HiGHS) over 48 half-hours. Plans for eco 0, 0.1 .. 1 and both heat sources are precomputed at startup; other values solve on demand (~0.2-0.7 s). Publishes a `plan` WS message and a `plan` trace when the plan changes. |
+| `POST /engine/energy/plan/apply` body `{eco, heatSource?}` | Marks the plan applied: suppresses the twin's baseline washing machine / dishwasher runs and starts them at the planned slot (traces `act`), heating schedule exposed through `engine.service("energy").heating_setpoint(room)`. Returns the applied `DayPlan`. |
+| `GET /engine/energy/market` | `MarketResponse`: 48 slots (price p/kWh inc. VAT, regional gCO2/kWh), gas rate, outdoor temperature, national carbon, `forecasts` (Chronos-Bolt p10/p50/p90 vs actual for price, carbon, household demand) and `forecastCard`. |
+| `GET /engine/energy/flows` | Current `FlowGraph` (same as the 1 Hz `flows` WS message): electricity grid -> appliances -> rooms -> people, gas -> boiler (or heat pump + ambient) -> radiators -> rooms -> fabric losses, mains -> end uses -> drain with the hot share via the cylinder; `rates` (kW, L/min, GBP/h, kg CO2/h) and per-person `attribution` from presence beliefs. Every carrier balances (sources = sinks). |
+| `GET /engine/energy/model?heat=` | Thermal model parameters and references, water litres by end use, twin-derived flexible tasks. |
+| `POST /engine/energy/market/refresh` | Re-fetches the market cache (needs internet); restart to load it. CLI: `uv run --project engine python -m homeostat.energy.market refresh [--day YYYY-MM-DD]`. |
+
+`DayPlan` extras beyond the base contract: per-slot `baseLoadKw`, demand band `plannedP10Kw/plannedP90Kw`, gas and heat
+kW, `outdoorC`; per load `reason`, window, deadline and cost/carbon; per room `baselineKw/plannedKw`, `occupied`,
+`minC/maxC`, `reason`; `savings.baselineComfort/plannedComfort`; `solver.binaries/mipGap`; `hotWater`; `inputs`
+(data source per input) and `assumptions`.
+
+Modules: `energy.market` (io), `energy.forecast` (model card with held-out MASE/WQL), `energy.thermal` (simulator,
+IDEAL-fitted time constants), `energy.optimizer` (algorithm), `energy.flows` (algorithm).
