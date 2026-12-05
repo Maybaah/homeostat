@@ -36,6 +36,11 @@ const LAYERS: { id: keyof Layers; label: string }[] = [
 ];
 const MOVING = /walk|mov|run|fall|stand|wave|activ|exercise|cook/i;
 const formatEta = (s: number): string => (s >= 90 ? `${Math.round(s / 60)} min` : `${Math.max(1, Math.round(s))} s`);
+// @react-three/fiber 9 still builds a THREE.Clock, which three r183+ reports as deprecated on every start.
+THREE.setConsoleFunction((level, message, ...rest) => {
+  if (typeof message === "string" && message.startsWith("THREE.Clock:")) return;
+  console[level](message, ...rest);
+});
 const reducedMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function IqRing({ iq }: { iq: number }) {
