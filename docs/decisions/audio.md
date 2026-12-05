@@ -22,3 +22,12 @@
 - Demo clips are CC0 / CC BY FSD50K eval clips the pipeline labels correctly (happy path for a stage button); this selection is stated in their manifest and LICENSES file.
 - Rolling 5-minute detection timeline exposed by the library (`getTimeline()`), from the reference-repo survey suggestion.
 - Verified in Chromium (Browser pane): onnxruntime-web 1.31.1 loads the self-hosted wasm from /models/audio/ort/ (both .mjs and .wasm requested), YAMNet session 1.0 s, about 28 ms per 0.96 s window single-threaded.
+
+## Second pass (2026-12-05)
+
+- Data: 809 more FSD50K clips (`ml/audio/fetch_fsd50k_extra.py`): weak classes for training and for the held-out set, plus 190 non-target eval clips (music, speech, applause, crowd, cheering) used only for false alarms per hour. DESED and SINS still skipped (see `data/README.md`).
+- Stage simulation (`ml/audio/room.py`): synthetic RIR (RT60 0.2-0.9 s), laptop band-limit (100-300 Hz to 5-7.5 kHz), domestic noise at 0-20 dB SNR, gain -20-0 dB. Noise pools are split-disjoint (train/val/held-out). Every clip got one room version (`embed_room.py`).
+- CRNN = frozen YAMNet trunk -> per-window projection (64) -> causal conv over 3 windows (no look-ahead) -> GRU (64) -> frame logits; clip label pooled from frames. Streaming ONNX keeps [z(t-2), z(t-1), h] as a 192-float state; `thresholds.json` gains `temporalState`, `useTemporal`, `model` (old readers ignore them).
+- Held-out set changed: v2 = the 1279 first-pass clips + 129 new FSD50K eval clips (1408). The shipped v1 head and GRU were re-scored on both sets. Clean clip macro-F1 (v2): v1 head 0.481, v1 GRU 0.439, new head 0.496, new CRNN 0.526; stage/room version: 0.269, 0.242, 0.292, 0.329.
+- Ships: the CRNN (best held-out macro-F1, clean and noisy). Trade-off stated in the card: it toggles more (7.2/min vs 5.1 new head, 3.7 v1 on spliced clean streams) and gives 61 (clean) / 93 (stage) false alarms per hour on non-target audio vs 64 / 55 for the new head.
+- Thresholds: chosen on val (clean + room versions), then each alert class raised until val non-target clips (speech, music, laughter, clapping) give <= 2 alarms/h or the threshold hits 0.95. Training ran with 12/15 epochs and 3 torch threads because the CPU was shared.
