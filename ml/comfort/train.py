@@ -31,6 +31,7 @@ LATENT_DIM = 6
 HIDDEN = 32
 GAMMA_SCALE = 0.5
 MIN_SUBJECT_ROWS = 5
+BATCH = 1024
 
 
 def load() -> pd.DataFrame:
@@ -117,8 +118,8 @@ def train(net, pm, c, y, p, g, epochs, emb_l2, emb_drop):
     n = len(C)
     for _ in range(epochs):
         perm = torch.randperm(n)
-        for i in range(0, n, 512):
-            idx = perm[i : i + 512]
+        for i in range(0, n, BATCH):
+            idx = perm[i : i + BATCH]
             z = net.emb(G[idx])
             keep = (torch.rand(len(idx), 1) > emb_drop).float()
             s, logits = net.forward_z(PM[idx], C[idx], z * keep)
@@ -135,14 +136,15 @@ def train(net, pm, c, y, p, g, epochs, emb_l2, emb_drop):
     return net
 
 
-def adapt_latent(net, pm, c, y, p, prior, steps=60, lr=0.1):
-    z = torch.zeros(1, LATENT_DIM, requires_grad=True)
-    PM, C, Y, P = (torch.tensor(a) for a in (pm, c, y, p))
+def adapt_latents(net, pm, c, y, p, gid, n_groups, prior, steps=60, lr=0.1):
+    """MAP latent per group, all groups at once (the loss separates by group and Adam is elementwise)."""
+    z = torch.zeros(n_groups, LATENT_DIM, requires_grad=True)
+    PM, C, Y, P, G = (torch.tensor(a) for a in (pm, c, y, p, gid))
     opt = torch.optim.Adam([z], lr=lr)
+    m = P >= 0
     for _ in range(steps):
-        s, logits = net.forward_z(PM, C, z.expand(len(C), -1))
+        s, logits = net.forward_z(PM, C, z[G])
         loss = ((s - Y) ** 2).sum()
-        m = P >= 0
         if m.any():
             loss = loss + 0.5 * nn.functional.cross_entropy(logits[m], P[m], reduction="sum")
         loss = loss + prior * (z**2).sum()
@@ -171,25 +173,30 @@ def metrics(s_pred, y, p_pred, p):
 
 def personalise(net, te, pm, c, y, p, gbm_pred, k, order, prior, seed):
     rng = np.random.default_rng(seed)
-    e0, e1, h0, h1, a0, a1, n = [], [], [], [], [], [], 0
+    fits, evs = [], []
     for _, grp in te.groupby("group"):
         if len(grp) < 2 * k:
             continue
         idx = (grp.sort_values("ts", kind="stable").index.to_numpy() if order == "time"
                else rng.permutation(grp.index.to_numpy()))
-        fit, ev = idx[:k], idx[k:]
-        z = adapt_latent(net, pm[fit], c[fit], y[fit], p[fit], prior)
+        fits.append(idx[:k])
+        evs.append(idx[k:])
+    n = len(fits)
+    fit = np.concatenate(fits)
+    fit_g = np.repeat(np.arange(n), [len(f) for f in fits])
+    Z = adapt_latents(net, pm[fit], c[fit], y[fit], p[fit], fit_g, n, prior)
+    e0, e1, h0, h1, a0, a1 = [], [], [], [], [], []
+    for g, (f, ev) in enumerate(zip(fits, evs, strict=True)):
         s0, l0 = predict(net, pm[ev], c[ev])
-        s1, l1 = predict(net, pm[ev], c[ev], z)
+        s1, l1 = predict(net, pm[ev], c[ev], Z[g : g + 1])
         e0.append(np.abs(s0 - y[ev]))
         e1.append(np.abs(s1 - y[ev]))
         pmask = p[ev] >= 0
         a0.append((l0 == p[ev])[pmask])
         a1.append((l1 == p[ev])[pmask])
-        off = float(np.mean(y[fit] - gbm_pred[fit]))
+        off = float(np.mean(y[f] - gbm_pred[f]))
         h0.append(np.abs(gbm_pred[ev] - y[ev]))
         h1.append(np.abs(gbm_pred[ev] + off - y[ev]))
-        n += 1
     cat = np.concatenate
     return {
         "latentZeroMAE": round(float(cat(e0).mean()), 4),
@@ -263,7 +270,7 @@ def export(net, ctx_cols, mean, std, emb):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--epochs", type=int, default=25)
+    ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--emb-l2", type=float, default=0.01)
     ap.add_argument("--emb-drop", type=float, default=0.3)
@@ -271,7 +278,7 @@ def main():
     ap.add_argument("--fast", action="store_true", help="skip baselines and the unconstrained MLP")
     ap.add_argument("--dry", action="store_true", help="do not write artifacts")
     args = ap.parse_args()
-    torch.set_num_threads(8)
+    torch.set_num_threads(2)
     torch.manual_seed(args.seed)
     t0 = time.time()
     d = load()
@@ -394,6 +401,7 @@ def main():
                                        "residual of the same k votes as an offset",
             "context": args.context,
             "epochs": args.epochs,
+            "batch": BATCH,
             "trainSeconds": round(time.time() - t0, 1),
         },
     }
