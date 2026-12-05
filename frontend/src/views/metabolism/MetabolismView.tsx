@@ -115,17 +115,13 @@ function FlowPanel() {
             const person = people.find((p) => p.id === share.person)!;
             const kw = share.electricityKw + share.heatKw;
             return (
-              <PersonChip
+              <span
                 key={share.person}
-                person={person}
-                size="sm"
-                className="flex-1"
-                detail={
-                  <span className="readout">
-                    {kw.toFixed(2)} kW · £{share.costGbpPerH.toFixed(2)}/h
-                  </span>
-                }
-              />
+                className="min-w-0 flex-1"
+                title={`${person.name}: ${share.electricityKw.toFixed(2)} kW electricity, ${share.heatKw.toFixed(2)} kW heat, ${share.waterLpm.toFixed(1)} L/min water, £${share.costGbpPerH.toFixed(2)} and ${share.co2KgPerH.toFixed(2)} kg CO₂ per hour`}
+              >
+                <PersonChip person={person} size="sm" detail={<span className="readout">{kw.toFixed(2)} kW</span>} />
+              </span>
             );
           })}
         </div>
