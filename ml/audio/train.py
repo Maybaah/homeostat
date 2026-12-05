@@ -448,6 +448,7 @@ def main():
         "confusionMatrix": {"labels": CLASSES, "rowsTrueColsPred": cm.tolist(), "level": "clip"},
         "clipRule": "clip prediction = argmax over classes of the max window probability (mean for 'other') over non-silent windows",
         "temporal": temporal_metrics,
+        "temporalNote": "GRU vs head-only and detector toggles with/without hysteresis are reported above as measured; see the numbers before claiming the GRU helps accuracy.",
         "fewShot": fewshot,
         "fridgeAnomaly": fridge,
         "augmentation": "train clips x3: clean + 2 copies with random time shift (<0.48 s), background mix from ESC-50 train ambience at 3-20 dB SNR or low-level synthetic noise, gain -18..+6 dB",

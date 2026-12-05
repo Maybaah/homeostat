@@ -18,7 +18,8 @@ SAMPLES = REPO / "frontend" / "public" / "audio-samples"
 
 
 def test_frontend_shapes_and_padding():
-    assert len(F.waveform_to_patches(np.zeros(16000, np.float32))) == 1
+    assert len(F.waveform_to_patches(np.zeros(15600, np.float32))) == 1
+    assert len(F.waveform_to_patches(np.zeros(16000, np.float32))) == 2
     assert len(F.waveform_to_patches(np.zeros(16000 * 5, np.float32))) == 10
     lm = F.log_mel(np.zeros(16000, np.float32))
     assert lm.shape == (98, 64) and np.allclose(lm, np.log(0.001))
