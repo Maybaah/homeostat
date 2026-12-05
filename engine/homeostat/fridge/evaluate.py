@@ -112,8 +112,10 @@ def main() -> None:
         main_r = results[0]
         labels = json.loads(LABELS.read_text())["images"]
         card = {
-            "architecture": f"Zero-shot CLIP ({main_r['model']}, ONNX int8 vision tower) over {main_r['crops']} "
-            f"multi-scale square crops; softmax over {len(FOODS)} foods + 11 background prompts; per-food max over crops",
+            "architecture": f"Zero-shot CLIP ({main_r['model']}, ONNX int8 vision tower) over {main_r['crops']} "(
+                f"multi-scale square crops; softmax over {len(FOODS)} foods + 11 background prompts; per-food max "
+                "over crops"
+            ),
             "trainedOn": "No training: OpenAI CLIP weights used zero-shot (ONNX export Xenova, MIT)",
             "split": f"{len(labels)} hand-labelled CC-licensed fridge photos (tools/sim-devices/assets/fridge); "
             "threshold and min-votes chosen by leave-one-image-out, metrics are micro-averaged over held-out images",

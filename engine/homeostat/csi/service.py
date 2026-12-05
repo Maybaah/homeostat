@@ -40,7 +40,9 @@ class CsiService:
         return self.links[room]
 
     def csi_rooms(self) -> list[str]:
-        return sorted({i.room for i in self.e.state.inputs.values() if i.kind == "csi" and i.room in self.e.state.rooms})
+        return sorted(
+            {i.room for i in self.e.state.inputs.values() if i.kind == "csi" and i.room in self.e.state.rooms}
+        )
 
     def occupant(self, room: str):
         people = sorted((t for t in self.e.state.truth.values() if t.room == room), key=lambda t: t.person)
@@ -200,7 +202,9 @@ class CsiService:
             raise KeyError(f"unknown sample {sample_id}")
         fam = self.rt.samples[sample_id].family
         psid = self.rt.ids("wallhack", "walking")[0] if fam in ("ntufi", "uthar") else None
-        w = self.rt.infer(sample_id, room=room, presence_sample=psid, t=self.e.clock.iso(), window_id=f"csi-req-{self.counter}")
+        w = self.rt.infer(
+            sample_id, room=room, presence_sample=psid, t=self.e.clock.iso(), window_id=f"csi-req-{self.counter}"
+        )
         self.e.modules.record(w.inference.model, w.inference.latency_ms)
         return w
 
@@ -209,5 +213,8 @@ class CsiService:
         return DataSource(
             kind="dataset",
             name="CSI sample library",
-            note="real held-out recordings from NTU-Fi HAR, UT-HAR, Wallhack1.8k and the Intel respiratory dataset, chosen by the twin's activity",
+            note=(
+                "real held-out recordings from NTU-Fi HAR, UT-HAR, Wallhack1.8k and the Intel respiratory "
+                "dataset, chosen by the twin's activity"
+            ),
         )

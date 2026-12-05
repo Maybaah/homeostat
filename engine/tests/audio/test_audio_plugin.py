@@ -34,8 +34,15 @@ def test_resolve_accepts_ids_aliases_and_labels():
 def test_browser_event_maps_to_home_event_room_and_trace():
     e, events = make_engine()
     client = TestClient(create_app(e, load_plugins=False))
-    r = client.post("/engine/audio/event", json={"label": "running_water", "confidence": 0.94, "room": "kitchen",
-                                                 "topk": [{"label": "Water tap, faucet", "confidence": 0.8}]})
+    r = client.post(
+        "/engine/audio/event",
+        json={
+            "label": "running_water",
+            "confidence": 0.94,
+            "room": "kitchen",
+            "topk": [{"label": "Water tap, faucet", "confidence": 0.8}],
+        },
+    )
     assert r.status_code == 200, r.text
     body = r.json()
     ev = body["event"]
@@ -52,11 +59,19 @@ def test_browser_event_maps_to_home_event_room_and_trace():
 def test_fall_and_few_shot_and_unknown_room():
     e, events = make_engine()
     client = TestClient(create_app(e, load_plugins=False))
-    fall = client.post("/engine/audio/event", json={"label": "impact / possible fall", "confidence": 0.81, "room": "hall"}).json()
+    fall = client.post(
+        "/engine/audio/event", json={"label": "impact / possible fall", "confidence": 0.81, "room": "hall"}
+    ).json()
     assert fall["event"]["homeEvent"]["kind"] == "fall"
     assert fall["event"]["homeEvent"]["message"].startswith("impact / possible fall · hall")
-    taught = client.post("/engine/audio/event", json={"label": "cat flap", "confidence": 0.77, "fewShot": True}).json()["event"]
-    assert taught["fewShot"] is True and taught["homeEvent"]["kind"] == "other" and "(taught)" in taught["homeEvent"]["message"]
+    taught = client.post("/engine/audio/event", json={"label": "cat flap", "confidence": 0.77, "fewShot": True}).json()[
+        "event"
+    ]
+    assert (
+        taught["fewShot"] is True
+        and taught["homeEvent"]["kind"] == "other"
+        and "(taught)" in taught["homeEvent"]["message"]
+    )
     assert taught["room"] in e.state.rooms or taught["room"] == "unknown"
     assert len(events) == 2
 
@@ -83,4 +98,6 @@ def test_twin_sound_replays_genuine_clip_outputs():
         assert [x.label for x in produced] == [d["classId"] for d in expected["detections"][:2]]
         for x in produced:
             assert x.origin == "twin" and x.source.kind == "dataset" and x.room == "kitchen"
-            assert x.confidence == round(next(d["confidence"] for d in expected["detections"] if d["classId"] == x.label), 3)
+            assert x.confidence == round(
+                next(d["confidence"] for d in expected["detections"] if d["classId"] == x.label), 3
+            )

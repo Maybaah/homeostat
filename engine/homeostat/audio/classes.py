@@ -8,21 +8,53 @@ from ..models.audio import AudioClass, HomeEvent
 ARTIFACTS = Path(__file__).resolve().parents[2] / "artifacts" / "audio"
 
 SEVERITY = {
-    "leak": "alert", "fall": "alert", "glass": "alert", "smoke": "alert", "drip": "warning", "fridge_anomaly": "warning",
-    "washing_done": "info", "washing": "info", "kettle": "info", "door": "info", "fridge": "info", "speech": "info",
+    "leak": "alert",
+    "fall": "alert",
+    "glass": "alert",
+    "smoke": "alert",
+    "drip": "warning",
+    "fridge_anomaly": "warning",
+    "washing_done": "info",
+    "washing": "info",
+    "kettle": "info",
+    "door": "info",
+    "fridge": "info",
+    "speech": "info",
     "other": "info",
 }
 HEADLINE = {
-    "leak": "WATER LEAK", "fall": "impact / possible fall", "glass": "GLASS BREAK", "smoke": "ALARM (smoke alarm?)",
-    "drip": "dripping tap", "kettle": "kettle boiling", "door": "door slam", "washing": "washing machine running",
-    "washing_done": "appliance beep (washing done?)", "fridge": "fridge hum", "fridge_anomaly": "fridge hum unusual (experimental)",
-    "speech": "speech (ignored)", "other": "sound",
+    "leak": "WATER LEAK",
+    "fall": "impact / possible fall",
+    "glass": "GLASS BREAK",
+    "smoke": "ALARM (smoke alarm?)",
+    "drip": "dripping tap",
+    "kettle": "kettle boiling",
+    "door": "door slam",
+    "washing": "washing machine running",
+    "washing_done": "appliance beep (washing done?)",
+    "fridge": "fridge hum",
+    "fridge_anomaly": "fridge hum unusual (experimental)",
+    "speech": "speech (ignored)",
+    "other": "sound",
 }
 ALIASES = {
-    "water": "running_water", "leak": "running_water", "tap": "running_water", "kitchen_tap": "running_water",
-    "water_running": "running_water", "drip": "dripping", "kettle_boil": "kettle", "kettle_boiling": "kettle",
-    "door": "door_slam", "fall": "impact", "washing": "washing_machine", "glass": "glass_break", "smoke": "smoke_alarm",
-    "alarm": "smoke_alarm", "beep": "washing_done", "appliance_beep": "washing_done", "fridge": "fridge_hum",
+    "water": "running_water",
+    "leak": "running_water",
+    "tap": "running_water",
+    "kitchen_tap": "running_water",
+    "water_running": "running_water",
+    "drip": "dripping",
+    "kettle_boil": "kettle",
+    "kettle_boiling": "kettle",
+    "door": "door_slam",
+    "fall": "impact",
+    "washing": "washing_machine",
+    "glass": "glass_break",
+    "smoke": "smoke_alarm",
+    "alarm": "smoke_alarm",
+    "beep": "washing_done",
+    "appliance_beep": "washing_done",
+    "fridge": "fridge_hum",
 }
 
 
@@ -44,10 +76,18 @@ def twin_clips() -> dict[str, Any]:
 
 def class_table() -> list[AudioClass]:
     th = thresholds()
-    out = [AudioClass(id=c, label=th["labels"][c], home_event=th["homeEvent"][c], severity=SEVERITY[th["homeEvent"][c]])
-           for c in th["classes"]]
-    out.append(AudioClass(id="fridge_anomaly", label="fridge hum deviates from baseline (experimental)",
-                          home_event="fridge_anomaly", severity="warning"))
+    out = [
+        AudioClass(id=c, label=th["labels"][c], home_event=th["homeEvent"][c], severity=SEVERITY[th["homeEvent"][c]])
+        for c in th["classes"]
+    ]
+    out.append(
+        AudioClass(
+            id="fridge_anomaly",
+            label="fridge hum deviates from baseline (experimental)",
+            home_event="fridge_anomaly",
+            severity="warning",
+        )
+    )
     return out
 
 
@@ -70,7 +110,11 @@ def resolve(label: str) -> str | None:
 
 def home_event(class_id: str | None, label: str, room: str, confidence: float, few_shot: bool = False) -> HomeEvent:
     if few_shot or class_id is None:
-        return HomeEvent(kind="other", severity="info", message=f"{label}{' (taught)' if few_shot else ''} · {room} · {confidence:.2f}")
+        return HomeEvent(
+            kind="other",
+            severity="info",
+            message=f"{label}{' (taught)' if few_shot else ''} · {room} · {confidence:.2f}",
+        )
     kind = next(c.home_event for c in class_table() if c.id == class_id) or "other"
     return HomeEvent(kind=kind, severity=SEVERITY[kind], message=f"{HEADLINE[kind]} · {room} · {confidence:.2f}")
 

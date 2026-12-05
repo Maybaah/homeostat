@@ -48,7 +48,9 @@ def register_modules(engine: Engine, svc: CsiService) -> None:
             area=AREA,
             label="CSI pose prior",
             kind="algorithm",
-            description="Per-activity pose prior animated from the predicted class (MM-Fi pose data could not be downloaded)",
+            description=(
+                "Per-activity pose prior animated from the predicted class (MM-Fi pose data could not be downloaded)"
+            ),
             status="degraded",
             source=POSE_SOURCE,
         )
@@ -96,4 +98,3 @@ def setup(engine: Engine) -> None:
             raise HTTPException(status_code=404, detail=str(exc.args[0])) from exc
         engine.hub.publish(CsiWindowMessage(window=w))
         return CsiInferResponse(window=w)
-

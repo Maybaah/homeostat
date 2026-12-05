@@ -41,5 +41,6 @@ def transition(prev_posture: str | None, posture: str | None) -> Splice | None:
     act = TRANSITIONS.get(posture)
     if act is None:
         return None
-    return Splice("uthar", act, ("wallhack", "walking"), f"{prev_posture} -> {posture}: '{act.replace('_', ' ')}' recording")
-
+    return Splice(
+        "uthar", act, ("wallhack", "walking"), f"{prev_posture} -> {posture}: '{act.replace('_', ' ')}' recording"
+    )

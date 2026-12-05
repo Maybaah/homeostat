@@ -65,7 +65,11 @@ def test_breathing_estimator_on_modelled_signal():
     fs, n = 10.0, 320
     t = np.arange(n) / fs
     rng = np.random.default_rng(0)
-    amp = 10 + 0.05 * np.sin(2 * np.pi * (15 / 60) * t)[None, :] * rng.normal(1, 0.2, (20, 1)) + rng.normal(0, 0.01, (20, n))
+    amp = (
+        10
+        + 0.05 * np.sin(2 * np.pi * (15 / 60) * t)[None, :] * rng.normal(1, 0.2, (20, 1))
+        + rng.normal(0, 0.01, (20, n))
+    )
     est = br.estimate(amp, fs=fs)
     assert abs(est.bpm - 15) < 0.5
     assert est.confidence > 0.5
@@ -82,7 +86,12 @@ def test_mapping():
     assert transition("standing", "sitting").activity == "sit_down"
     assert transition("sitting", "standing").activity == "stand_up"
     assert transition("sitting", "sitting") is None
-    for sp in (steady(None, None), steady("walking", "standing"), steady("cooking", "standing"), transition("standing", "lying")):
+    for sp in (
+        steady(None, None),
+        steady("walking", "standing"),
+        steady("cooking", "standing"),
+        transition("standing", "lying"),
+    ):
         assert RT.ids(sp.family, sp.activity)
         if sp.presence:
             assert RT.ids(*sp.presence)

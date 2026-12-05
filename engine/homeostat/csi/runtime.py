@@ -32,7 +32,9 @@ UTHAR_NOMINAL_HZ = 50.0
 MODELS = ("activity_ntufi", "activity_uthar", "presence_wallhack")
 
 POSE_SOURCE = DataSource(
-    kind="synthetic", name="CSI pose prior", note="pose prior, not regressed from CSI: keyframes animated from the predicted class"
+    kind="synthetic",
+    name="CSI pose prior",
+    note="pose prior, not regressed from CSI: keyframes animated from the predicted class",
 )
 
 
@@ -120,12 +122,17 @@ class CsiRuntime:
     def model_source(self, name: str) -> DataSource:
         family = {"activity_ntufi": "ntufi", "activity_uthar": "uthar", "presence_wallhack": "wallhack"}.get(name)
         if family is None:
-            return DataSource(kind="dataset", name="Intel Wi-Fi CSI Respiratory Sensing Dataset", note="band-pass + spectral peak")
+            return DataSource(
+                kind="dataset", name="Intel Wi-Fi CSI Respiratory Sensing Dataset", note="band-pass + spectral peak"
+            )
         c = self.cards.get(name, {})
         return DataSource(
             kind="dataset",
             name=f"{self.sources_meta[family]['dataset']} model",
-            note=f"held-out accuracy {c.get('metrics', {}).get('accuracy')}, macro-F1 {c.get('metrics', {}).get('macroF1')}",
+            note=(
+                f"held-out accuracy {c.get('metrics', {}).get('accuracy')}, macro-F1 "
+                f"{c.get('metrics', {}).get('macroF1')}"
+            ),
         )
 
     def session(self, name: str) -> ort.InferenceSession:
@@ -202,7 +209,9 @@ class CsiRuntime:
             classes = self.classes[name]
             k = int(probs.argmax())
             activity = CsiActivity(
-                label=classes[k], confidence=round(float(probs[k]), 4), probs={c: round(float(v), 4) for c, v in zip(classes, probs, strict=True)}
+                label=classes[k],
+                confidence=round(float(probs[k]), 4),
+                probs={c: round(float(v), 4) for c, v in zip(classes, probs, strict=True)},
             )
             sources["activity"] = self.model_source(name)
             psid = presence_sample or self.ids("wallhack", "walking")[0]
@@ -210,17 +219,26 @@ class CsiRuntime:
             sources["presence"] = DataSource(
                 kind="dataset",
                 name="Wallhack1.8k presence model",
-                note=f"run on {psrc.name} {self.samples[psid].recording} (ESP32 link recording of the same state; different hardware from the activity link)",
+                note=(
+                    f"run on {psrc.name} {self.samples[psid].recording} (ESP32 link recording of the same state; "
+                    "different hardware from the activity link)"
+                ),
             )
             model = name
             if s.family == "uthar":
-                sources["amplitude"].note = f"{sources['amplitude'].note}; time base not documented, shown at a nominal {UTHAR_NOMINAL_HZ:g} Hz"
+                sources[
+                    "amplitude"
+                ].note = (
+                    f"{sources['amplitude'].note}; time base not documented, shown at a nominal {UTHAR_NOMINAL_HZ:g} Hz"
+                )
         elif s.family == "wallhack":
             probs = self.run("presence_wallhack", amp)
             p_occ = float(probs[1])
             label = "empty" if p_occ < 0.5 else "moving"
             activity = CsiActivity(
-                label=label, confidence=round(max(p_occ, 1 - p_occ), 4), probs={"empty": round(1 - p_occ, 4), "moving": round(p_occ, 4)}
+                label=label,
+                confidence=round(max(p_occ, 1 - p_occ), 4),
+                probs={"empty": round(1 - p_occ, 4), "moving": round(p_occ, 4)},
             )
             sources["presence"] = self.model_source("presence_wallhack")
             sources["activity"] = sources["presence"]
@@ -230,13 +248,15 @@ class CsiRuntime:
             win = int(BREATH_WINDOW_S * fs)
             span = max(1, amp.shape[1] - win)
             off = int((step * fs) % span)
-            seg = amp[:, off:off + win]
+            seg = amp[:, off : off + win]
             est = br.estimate(seg, fs=fs)
             p_motion = float(self.run("presence_wallhack", a["amp100"])[1])
             p_occ = max(p_motion, est.confidence)
             label = "still" if p_occ >= 0.5 else "empty"
             activity = CsiActivity(
-                label=label, confidence=round(max(p_occ, 1 - p_occ), 4), probs={"still": round(p_occ, 4), "empty": round(1 - p_occ, 4)}
+                label=label,
+                confidence=round(max(p_occ, 1 - p_occ), 4),
+                probs={"still": round(p_occ, 4), "empty": round(1 - p_occ, 4)},
             )
             bsrc = self.model_source("breathing")
             breathing = CsiBreathing(
@@ -244,17 +264,24 @@ class CsiRuntime:
                 confidence=round(est.confidence, 4),
                 trace=[round(float(v), 4) for v in est.trace],
                 sample_rate_hz=fs,
-                source=DataSource(kind="dataset", name=self.sources_meta["intel"]["dataset"], note=f"recording {s.recording}; {bsrc.note}"),
+                source=DataSource(
+                    kind="dataset",
+                    name=self.sources_meta["intel"]["dataset"],
+                    note=f"recording {s.recording}; {bsrc.note}",
+                ),
             )
             sources["breathing"] = breathing.source
             sources["presence"] = DataSource(
                 kind="dataset",
                 name="Wallhack1.8k presence model + breathing confidence",
-                note="max(motion presence model, breathing confidence); the motion model was trained on ESP32 data and does not transfer to this Intel link",
+                note=(
+                    "max(motion presence model, breathing confidence); the motion model was trained on ESP32 "
+                    "data and does not transfer to this Intel link"
+                ),
             )
             sources["activity"] = sources["presence"]
             model = "breathing"
-            shown = amp[:, max(0, off + win - DISPLAY_SAMPLES):off + win]
+            shown = amp[:, max(0, off + win - DISPLAY_SAMPLES) : off + win]
             rate = fs
         pose = None
         if activity.label != "empty":
@@ -262,7 +289,9 @@ class CsiRuntime:
             pose = CsiPose(
                 kind="prior",
                 label=f"{activity.label} pose prior, not regressed from CSI",
-                keypoints=[Keypoint(name=n, x=x, y=y) for n, (x, y) in zip(KP_NAMES, frames[step % len(frames)], strict=True)],
+                keypoints=[
+                    Keypoint(name=n, x=x, y=y) for n, (x, y) in zip(KP_NAMES, frames[step % len(frames)], strict=True)
+                ],
                 edges=SKELETON,
                 source=POSE_SOURCE,
                 frames=[[Keypoint(name=n, x=x, y=y) for n, (x, y) in zip(KP_NAMES, f, strict=True)] for f in frames],

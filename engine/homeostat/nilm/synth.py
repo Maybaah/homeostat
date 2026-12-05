@@ -28,7 +28,7 @@ class ActivationLibrary:
         self.activations: dict[str, list[np.ndarray]] = {}
         for name in self.meta["appliances"]:
             w, off = data[f"{name}_w"].astype(np.float64), data[f"{name}_offsets"]
-            self.activations[name] = [w[a:b] for a, b in zip(off[:-1], off[1:])]
+            self.activations[name] = [w[a:b] for a, b in zip(off[:-1], off[1:], strict=True)]
         self.base_days = data["base_days"].astype(np.float64)
         self.fridge_off_s = data.get("fridge_off_s", np.array([1800]))
 

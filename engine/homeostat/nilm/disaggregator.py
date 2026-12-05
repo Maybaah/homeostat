@@ -30,7 +30,9 @@ def load_card(artifacts: Path = ARTIFACTS) -> dict:
     return json.loads((artifacts / "card.json").read_text())
 
 
-def load_models(artifacts: Path = ARTIFACTS, only: list[str] | None = None, threads: int = 2) -> dict[str, ApplianceModel]:
+def load_models(
+    artifacts: Path = ARTIFACTS, only: list[str] | None = None, threads: int = 2
+) -> dict[str, ApplianceModel]:
     card = load_card(artifacts)
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = threads
@@ -40,8 +42,15 @@ def load_models(artifacts: Path = ARTIFACTS, only: list[str] | None = None, thre
         if only and app_id not in only:
             continue
         sess = ort.InferenceSession(str(artifacts / info["artifact"]), opts, providers=["CPUExecutionProvider"])
-        models[app_id] = ApplianceModel(app_id, info["label"], float(info["onW"]), float(info["maxW"]), sess, info,
-                                        float(info.get("detectW", info["onW"])))
+        models[app_id] = ApplianceModel(
+            app_id,
+            info["label"],
+            float(info["onW"]),
+            float(info["maxW"]),
+            sess,
+            info,
+            float(info.get("detectW", info["onW"])),
+        )
     return models
 
 
@@ -82,8 +91,15 @@ class StreamingDisaggregator:
     `settled` gives the training-time estimate (real future context) for the sample HALF steps back.
     """
 
-    def __init__(self, models: dict[str, ApplianceModel], *, lag: int = 5, capacity: int = 4 * WINDOW,
-                 min_on_samples: int = 2, min_off_samples: int = 2):
+    def __init__(
+        self,
+        models: dict[str, ApplianceModel],
+        *,
+        lag: int = 5,
+        capacity: int = 4 * WINDOW,
+        min_on_samples: int = 2,
+        min_off_samples: int = 2,
+    ):
         self.models = models
         self.lag = lag
         self.capacity = max(capacity, WINDOW + lag + 1)
@@ -108,13 +124,13 @@ class StreamingDisaggregator:
         out: list[list[Estimate]] = []
         chunk = self.capacity - WINDOW - self.lag
         for i in range(0, len(new), chunk):
-            out.extend(self._push(new[i:i + chunk]))
+            out.extend(self._push(new[i : i + chunk]))
         return out
 
     def _push(self, new: np.ndarray) -> list[list[Estimate]]:
         if self.count == 0:
             self.buf = np.full(HALF + self.lag, new[0], dtype=np.float32)
-        self.buf = np.concatenate([self.buf, new])[-self.capacity:]
+        self.buf = np.concatenate([self.buf, new])[-self.capacity :]
         self.count += len(new)
         t0 = time.perf_counter()
         windows = online_windows(self.buf, len(new), self.lag)
@@ -147,9 +163,13 @@ class StreamingDisaggregator:
         return {k: float(m.run(w)[0]) for k, m in self.models.items()}
 
 
-def disaggregate_offline(models: dict[str, ApplianceModel], mains: np.ndarray, batch: int = 2048) -> dict[str, np.ndarray]:
+def disaggregate_offline(
+    models: dict[str, ApplianceModel], mains: np.ndarray, batch: int = 2048
+) -> dict[str, np.ndarray]:
     windows = offline_windows(np.asarray(mains, dtype=np.float32))
     out = {}
     for k, m in models.items():
-        out[k] = np.concatenate([m.run(np.ascontiguousarray(windows[i:i + batch])) for i in range(0, len(windows), batch)])
+        out[k] = np.concatenate(
+            [m.run(np.ascontiguousarray(windows[i : i + batch])) for i in range(0, len(windows), batch)]
+        )
     return out

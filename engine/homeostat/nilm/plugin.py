@@ -16,8 +16,13 @@ AREA = "nilm"
 MODEL_PREFIX = "nilm.seq2point."
 SPLICER = "nilm.splicer"
 DETECTOR = "nilm.detector"
-DEFAULT_ROOMS = {"kettle": "kitchen", "fridge": "kitchen", "microwave": "kitchen", "dishwasher": "kitchen",
-                 "washing_machine": "kitchen"}
+DEFAULT_ROOMS = {
+    "kettle": "kitchen",
+    "fridge": "kitchen",
+    "microwave": "kitchen",
+    "dishwasher": "kitchen",
+    "washing_machine": "kitchen",
+}
 MAX_SAMPLES_PER_TICK = 600
 WARMUP_SAMPLES = 120
 HISTORY = 3600
@@ -48,11 +53,19 @@ def setup(engine: Engine) -> None:
     dis = StreamingDisaggregator(models, lag=lag)
     mode_key = f"reflect-{lag}"
 
-    twin_src = DataSource(kind="dataset", name="UK-DALE house 2 base load + activations",
-                          note="twin mains: a real base-load day with real appliance activations spliced in at twin events")
-    hw_src = DataSource(kind="live-hardware", name="power meter", note="mains readings from hardware.reading, 6 s means")
-    model_src = DataSource(kind="dataset", name="seq2point trained on UK-DALE houses 1 and 5",
-                           note=f"tested on unseen house 2; runtime window centred {lag * SAMPLE_S:.0f} s before the newest reading")
+    twin_src = DataSource(
+        kind="dataset",
+        name="UK-DALE house 2 base load + activations",
+        note="twin mains: a real base-load day with real appliance activations spliced in at twin events",
+    )
+    hw_src = DataSource(
+        kind="live-hardware", name="power meter", note="mains readings from hardware.reading, 6 s means"
+    )
+    model_src = DataSource(
+        kind="dataset",
+        name="seq2point trained on UK-DALE houses 1 and 5",
+        note=f"tested on unseen house 2; runtime window centred {lag * SAMPLE_S:.0f} s before the newest reading",
+    )
 
     for app_id, info in card["appliances"].items():
         m = dict(info["metrics"])
@@ -63,21 +76,49 @@ def setup(engine: Engine) -> None:
         det = info.get("detector")
         if det:
             m.update({"detectW": det["detectW"], "f1Detector": det["testF1AtDetectW"]})
-        engine.register(ModuleInfo(
-            id=MODEL_PREFIX + app_id, area=AREA, label=f"seq2point: {info['label']}", kind="model",
-            description=f"{info['label']} power from the mains total alone (6 s samples, 599-sample window)",
-            status="ready", source=model_src,
-            card=ModelCard(architecture=card["architecture"], params=info["params"],
-                           trained_on="UK-DALE " + ", ".join(f"{k} ({v})" for k, v in info["trainedOn"].items()),
-                           split=card["split"] + "; tested on " + info["testedOn"], metrics=m,
-                           artifact="engine/artifacts/nilm/" + info["artifact"])))
-    engine.register(ModuleInfo(id=SPLICER, area=AREA, label="Twin mains splicer", kind="simulator",
-                               description=f"Real UK-DALE base-load day + {sum(len(v) for v in lib.activations.values())} "
-                                           "real activations of the five appliances, spliced on twin appliance events",
-                               status="ready", source=twin_src))
-    engine.register(ModuleInfo(id=DETECTOR, area=AREA, label="Appliance on/off detector", kind="algorithm",
-                               description=f"Threshold per appliance on the seq2point estimate with a {dis.min_on}-sample "
-                                           "debounce; emits nilm.appliance", status="ready", source=model_src))
+        engine.register(
+            ModuleInfo(
+                id=MODEL_PREFIX + app_id,
+                area=AREA,
+                label=f"seq2point: {info['label']}",
+                kind="model",
+                description=f"{info['label']} power from the mains total alone (6 s samples, 599-sample window)",
+                status="ready",
+                source=model_src,
+                card=ModelCard(
+                    architecture=card["architecture"],
+                    params=info["params"],
+                    trained_on="UK-DALE " + ", ".join(f"{k} ({v})" for k, v in info["trainedOn"].items()),
+                    split=card["split"] + "; tested on " + info["testedOn"],
+                    metrics=m,
+                    artifact="engine/artifacts/nilm/" + info["artifact"],
+                ),
+            )
+        )
+    engine.register(
+        ModuleInfo(
+            id=SPLICER,
+            area=AREA,
+            label="Twin mains splicer",
+            kind="simulator",
+            description=f"Real UK-DALE base-load day + {sum(len(v) for v in lib.activations.values())} "
+            "real activations of the five appliances, spliced on twin appliance events",
+            status="ready",
+            source=twin_src,
+        )
+    )
+    engine.register(
+        ModuleInfo(
+            id=DETECTOR,
+            area=AREA,
+            label="Appliance on/off detector",
+            kind="algorithm",
+            description=f"Threshold per appliance on the seq2point estimate with a {dis.min_on}-sample "
+            "debounce; emits nilm.appliance",
+            status="ready",
+            source=model_src,
+        )
+    )
 
     rooms = dict(DEFAULT_ROOMS)
     splice_refs: dict[str, str] = {}
@@ -95,20 +136,41 @@ def setup(engine: Engine) -> None:
         a = canonical(name)
         if room and a in rooms:
             rooms[a] = room
-        hit = synth.switch(name, on, room=room, label=_get(ev, "label"), nominal_w=_get(ev, "nominal_w", "nominalW"),
-                           person=_get(ev, "person"))
+        hit = synth.switch(
+            name,
+            on,
+            room=room,
+            label=_get(ev, "label"),
+            nominal_w=_get(ev, "nominal_w", "nominalW"),
+            person=_get(ev, "person"),
+        )
         if hit and on:
             twin_ref = _get(ev, "trace_id", "traceId") or engine.state.trace_refs.get(f"twin.appliance:{name}")
             r = synth.running.get(hit)
             splice_refs[hit] = engine.trace(
-                "sense", SPLICER, f"{hit.replace('_', ' ')} activation spliced into mains",
-                detail=f"real UK-DALE house 2 trace, {len(r.trace) * SAMPLE_S:.0f} s, peak {r.trace.max():.0f} W" if r else None,
-                room=room, causes=[twin_ref] if twin_ref else None, source=twin_src)
+                "sense",
+                SPLICER,
+                f"{hit.replace('_', ' ')} activation spliced into mains",
+                detail=f"real UK-DALE house 2 trace, {len(r.trace) * SAMPLE_S:.0f} s, peak {r.trace.max():.0f} W"
+                if r
+                else None,
+                room=room,
+                causes=[twin_ref] if twin_ref else None,
+                source=twin_src,
+            )
         elif on and not hit:
-            engine.trace("sense", SPLICER, f"{name} added as nominal load", room=room,
-                         detail=f"{_get(ev, 'nominal_w', 'nominalW', default=0)} W rectangle, not in the activation library",
-                         source=DataSource(kind="synthetic", name="nominal appliance load",
-                                           note="appliance without real activations; constant nominal watts"))
+            engine.trace(
+                "sense",
+                SPLICER,
+                f"{name} added as nominal load",
+                room=room,
+                detail=f"{_get(ev, 'nominal_w', 'nominalW', default=0)} W rectangle, not in the activation library",
+                source=DataSource(
+                    kind="synthetic",
+                    name="nominal appliance load",
+                    note="appliance without real activations; constant nominal watts",
+                ),
+            )
 
     def process(samples: list[tuple[datetime, float, dict[str, float] | None]], source: DataSource) -> None:
         if not samples:
@@ -125,21 +187,45 @@ def setup(engine: Engine) -> None:
                 continue
             t, agg, truth = records[k]
             truthful = source.kind != "live-hardware"
-            est = [ApplianceEstimate(id=e.id, label=dis.models[e.id].label, room=rooms.get(e.id), estimate_w=round(e.watts, 1),
-                                     truth_w=round(truth.get(e.id, 0.0), 1) if truthful else None, on=e.on,
-                                     confidence=e.confidence, source=model_src) for e in row]
+            est = [
+                ApplianceEstimate(
+                    id=e.id,
+                    label=dis.models[e.id].label,
+                    room=rooms.get(e.id),
+                    estimate_w=round(e.watts, 1),
+                    truth_w=round(truth.get(e.id, 0.0), 1) if truthful else None,
+                    on=e.on,
+                    confidence=e.confidence,
+                    source=model_src,
+                )
+                for e in row
+            ]
             extra = {a: w for a, w in truth.items() if a not in dis.models}
             for a, w in extra.items():
-                est.append(ApplianceEstimate(id=a, label=a.replace("_", " "), estimate_w=0.0, truth_w=round(w, 1), on=False,
-                                             source=DataSource(kind="synthetic", name="nominal appliance load",
-                                                               note="not disaggregated: no trained model")))
+                est.append(
+                    ApplianceEstimate(
+                        id=a,
+                        label=a.replace("_", " "),
+                        estimate_w=0.0,
+                        truth_w=round(w, 1),
+                        on=False,
+                        source=DataSource(
+                            kind="synthetic", name="nominal appliance load", note="not disaggregated: no trained model"
+                        ),
+                    )
+                )
             explained = sum(e.estimate_w for e in est)
-            frame = PowerFrame(t=t.isoformat(timespec="seconds"), aggregate_w=round(agg, 1),
-                               residual_w=round(max(0.0, agg - explained), 1), appliances=est,
-                               truth=PowerTruth(total_w=round(agg, 1), per_appliance={a: round(w, 1) for a, w in truth.items()})
-                               if truthful else None,
-                               model="seq2point x5 (" + ("zero latency" if dis.lag == 0 else f"{dis.lag * SAMPLE_S:.0f} s lag") + ")",
-                               source=source)
+            frame = PowerFrame(
+                t=t.isoformat(timespec="seconds"),
+                aggregate_w=round(agg, 1),
+                residual_w=round(max(0.0, agg - explained), 1),
+                appliances=est,
+                truth=PowerTruth(total_w=round(agg, 1), per_appliance={a: round(w, 1) for a, w in truth.items()})
+                if truthful
+                else None,
+                model="seq2point x5 (" + ("zero latency" if dis.lag == 0 else f"{dis.lag * SAMPLE_S:.0f} s lag") + ")",
+                source=source,
+            )
             history.append(frame)
             for e in row:
                 if e.changed:
@@ -153,15 +239,36 @@ def setup(engine: Engine) -> None:
         label = dis.models[e.id].label
         room = rooms.get(e.id)
         causes = [splice_refs[e.id]] if e.on and e.id in splice_refs else None
-        tid = engine.trace("infer", DETECTOR, f"NILM: {label} {'on' if e.on else 'off'} ({e.watts:.0f} W)",
-                           detail="inferred from the mains aggregate only; twin truth is not an input",
-                           room=room, causes=causes, data={"appliance": e.id, "on": e.on, "estimateW": round(e.watts, 1),
-                                                           "confidence": e.confidence, "aggregateW": frame.aggregate_w},
-                           source=model_src)
+        tid = engine.trace(
+            "infer",
+            DETECTOR,
+            f"NILM: {label} {'on' if e.on else 'off'} ({e.watts:.0f} W)",
+            detail="inferred from the mains aggregate only; twin truth is not an input",
+            room=room,
+            causes=causes,
+            data={
+                "appliance": e.id,
+                "on": e.on,
+                "estimateW": round(e.watts, 1),
+                "confidence": e.confidence,
+                "aggregateW": frame.aggregate_w,
+            },
+            source=model_src,
+        )
         engine.state.trace_refs[f"nilm:{e.id}"] = tid
-        engine.bus.emit("nilm.appliance", {"appliance": e.id, "label": label, "room": room, "on": e.on,
-                                           "estimate_w": round(e.watts, 1), "confidence": e.confidence,
-                                           "t": t.isoformat(timespec="seconds"), "trace_id": tid})
+        engine.bus.emit(
+            "nilm.appliance",
+            {
+                "appliance": e.id,
+                "label": label,
+                "room": room,
+                "on": e.on,
+                "estimate_w": round(e.watts, 1),
+                "confidence": e.confidence,
+                "t": t.isoformat(timespec="seconds"),
+                "trace_id": tid,
+            },
+        )
 
     def on_tick(ev: Any) -> None:
         now: datetime = ev.t
@@ -207,8 +314,10 @@ def setup(engine: Engine) -> None:
         t = datetime.fromtimestamp(hw["bucket"] * SAMPLE_S, tz=now.tzinfo)
         mean = hw["sum"] / hw["n"]
         hw.update({"sum": 0.0, "n": 0, "bucket": None})
-        process([(t, mean, None)], DataSource(kind="live-hardware", name=f"power meter {hw['device'] or ''}".strip(),
-                                              note=hw_src.note))
+        process(
+            [(t, mean, None)],
+            DataSource(kind="live-hardware", name=f"power meter {hw['device'] or ''}".strip(), note=hw_src.note),
+        )
 
     engine.bus.on("twin.appliance", on_appliance, priority=PRIORITY_SENSE)
     engine.bus.on("tick", on_tick, priority=PRIORITY_SENSE)

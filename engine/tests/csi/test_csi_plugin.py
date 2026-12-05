@@ -35,7 +35,14 @@ def test_plugin_publishes_windows_and_hints():
     CsiWindowMessage.model_validate({"type": "csi.window", "window": w.model_dump()})
     CsiWindow.model_validate(w.model_dump(mode="json", by_alias=True))
     assert w.truth is not None and w.truth.sample_id in e.service("csi").rt.samples
-    for m in ("csi.activity_ntufi", "csi.activity_uthar", "csi.presence_wallhack", "csi.breathing", "csi.pose_prior", "csi.splicer"):
+    for m in (
+        "csi.activity_ntufi",
+        "csi.activity_uthar",
+        "csi.presence_wallhack",
+        "csi.breathing",
+        "csi.pose_prior",
+        "csi.splicer",
+    ):
         info = e.modules.get(m)
         assert info is not None and info.source is not None
     card = e.modules.get("csi.activity_ntufi").card

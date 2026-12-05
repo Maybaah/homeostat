@@ -45,7 +45,7 @@ export type PresenceResponse = {
   source: { kind: "dataset" | "synthetic" | "live-hardware" | "browser" | "api" | "cache"; name: string; note?: string };
 };
 
-export type CsiHint = { room: string; presenceProb: number; activity?: string; confidence: number };
+export type PresenceCsiHint = { room: string; presenceProb: number; activity?: string; confidence: number };
 
 export type PresenceEvalRow = {
   methods: string;
