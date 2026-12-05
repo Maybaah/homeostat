@@ -46,7 +46,7 @@ export function CodeBlock({ code, label, className }: { code: string; label?: st
         aria-label={label ? `Copy ${label}` : "Copy"}
         data-copied={copied || undefined}
         className={cn(
-          "pressable m-1 inline-flex h-8 min-w-[5.5rem] shrink-0 items-center justify-center gap-1.5 rounded-control px-2.5 text-meta font-medium hover:bg-hover hover:text-ink",
+          "pressable relative m-1 inline-flex h-8 min-w-[5.5rem] shrink-0 items-center justify-center gap-1.5 rounded-control px-2.5 text-meta font-medium hover:bg-hover hover:text-ink",
           copied ? "bg-hover text-ink" : "text-ink-2",
         )}
       >

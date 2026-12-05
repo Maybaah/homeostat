@@ -205,7 +205,7 @@ function ScrubStrip({ rows, scrub, picked, onScrub, onPick }: { rows: Row[]; scr
       </div>
       <p className="flex justify-between pt-0.5 text-meta text-ink-3">
         <span className="readout">{ordered[0]?.time}</span>
-        <span>{ordered.length} events in order, bar height is confidence</span>
+        <span>{ordered.length === 1 ? "1 event" : `${ordered.length} events in order`}, bar height is confidence</span>
         <span className="readout">{ordered[ordered.length - 1]?.time}</span>
       </p>
     </div>
