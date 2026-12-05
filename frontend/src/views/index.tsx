@@ -50,20 +50,7 @@ export function PeopleView() {
   );
 }
 
-export function MetabolismView() {
-  const flows = useFlows();
-  const plan = usePlan();
-  return (
-    <Placeholder
-      view="metabolism"
-      plan="A live Sankey of electricity, heat and water, and the day planner driven by the eco slider with its savings headline."
-      feeds={[
-        { hook: "useFlows()", value: flows ? `${flows.nodes.length} nodes, ${flows.links.length} links` : "none" },
-        { hook: "usePlan()", value: plan ? plan.headline : "none" },
-      ]}
-    />
-  );
-}
+export { MetabolismView } from "./metabolism/MetabolismView";
 
 export function HearsView() {
   const audio = useAudioEvents();
