@@ -2,13 +2,40 @@ import type { DataSource } from "./core";
 
 export type Carrier = "electricity" | "gas" | "heat" | "water";
 
-export type FlowNodeKind = "source" | "carrier" | "appliance" | "room" | "person";
+export type FlowNodeKind = "source" | "carrier" | "appliance" | "room" | "person" | "sink";
 
 export type FlowNode = { id: string; label: string; kind: FlowNodeKind; carrier?: Carrier };
 
 export type FlowLink = { source: string; target: string; value: number; unit: string; carrier: Carrier };
 
-export type FlowGraph = { t: string; nodes: FlowNode[]; links: FlowLink[]; source: DataSource };
+export type FlowRates = {
+  electricityKw: number;
+  gasKw: number;
+  heatKw: number;
+  waterLpm: number;
+  costGbpPerH: number;
+  co2KgPerH: number;
+  priceP: number;
+  carbonG: number;
+};
+
+export type FlowAttribution = {
+  person: string;
+  electricityKw: number;
+  heatKw: number;
+  waterLpm: number;
+  costGbpPerH: number;
+  co2KgPerH: number;
+};
+
+export type FlowGraph = {
+  t: string;
+  nodes: FlowNode[];
+  links: FlowLink[];
+  source: DataSource;
+  rates?: FlowRates;
+  attribution?: FlowAttribution[];
+};
 
 export type MarketSlot = { start: string; priceP: number; carbonG: number; forecast?: boolean };
 
@@ -18,9 +45,32 @@ export type MarketResponse = {
   slots: MarketSlot[];
   priceSource: DataSource;
   carbonSource: DataSource;
+  product?: string;
+  gasP?: number;
+  gasCarbonG?: number;
+  gasSource?: DataSource;
+  outdoorC?: number[];
+  weatherSource?: DataSource;
+  carbonNationalG?: number[];
+  fetchedAt?: Record<string, string>;
+  forecasts?: ForecastSeries[];
+  forecastCard?: Record<string, unknown>;
 };
 
-export type PlanSlot = MarketSlot & { baselineKw: number; plannedKw: number };
+export type PlanSlot = MarketSlot & {
+  baselineKw: number;
+  plannedKw: number;
+  baseLoadKw?: number;
+  plannedP10Kw?: number;
+  plannedP90Kw?: number;
+  baselineP10Kw?: number;
+  baselineP90Kw?: number;
+  baselineGasKw?: number;
+  plannedGasKw?: number;
+  baselineHeatKw?: number;
+  plannedHeatKw?: number;
+  outdoorC?: number;
+};
 
 export type ScheduledLoad = {
   appliance: string;
@@ -30,9 +80,37 @@ export type ScheduledLoad = {
   durationMin: number;
   kwh: number;
   flexible: boolean;
+  room?: string;
+  windowStart?: string;
+  deadline?: string;
+  reason?: string;
+  baselineCostP?: number;
+  plannedCostP?: number;
+  baselineCarbonG?: number;
+  plannedCarbonG?: number;
 };
 
-export type RoomHeatingPlan = { room: string; baselineC: number[]; plannedC: number[] };
+export type RoomHeatingPlan = {
+  room: string;
+  baselineC: number[];
+  plannedC: number[];
+  baselineKw?: number[];
+  plannedKw?: number[];
+  occupied?: boolean[];
+  minC?: number[];
+  maxC?: number[];
+  reason?: string;
+};
+
+export type HotWaterPlan = {
+  baselineKw: number[];
+  plannedKw: number[];
+  baselineTankKwh: number[];
+  plannedTankKwh: number[];
+  drawKwh: number[];
+};
+
+export type HeatSource = "gas-boiler" | "heat-pump";
 
 export type PlanSavings = {
   costGbp: number;
@@ -41,6 +119,10 @@ export type PlanSavings = {
   plannedCostGbp: number;
   baselineCarbonKg: number;
   plannedCarbonKg: number;
+  baselineComfort?: number;
+  plannedComfort?: number;
+  baselineDegreeHoursOutside?: number;
+  plannedDegreeHoursOutside?: number;
 };
 
 export type SolverStats = {
@@ -50,6 +132,8 @@ export type SolverStats = {
   variables: number;
   constraints: number;
   objective: number;
+  binaries?: number;
+  mipGap?: number;
 };
 
 export type DayPlan = {
@@ -64,10 +148,14 @@ export type DayPlan = {
   headline: string;
   applied: boolean;
   source: DataSource;
+  heatSource?: HeatSource;
+  hotWater?: HotWaterPlan;
+  inputs?: Record<string, DataSource>;
+  assumptions?: string[];
 };
 
 export type PlanResponse = { plan: DayPlan };
-export type PlanApplyRequest = { eco: number };
+export type PlanApplyRequest = { eco: number; heatSource?: HeatSource };
 
 export type ForecastSeries = {
   label: string;
@@ -79,4 +167,5 @@ export type ForecastSeries = {
   p90: number[];
   model: string;
   source: DataSource;
+  datasetDay?: string;
 };
