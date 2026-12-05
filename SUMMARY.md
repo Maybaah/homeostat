@@ -12,7 +12,7 @@ npm run dev
 
 Open http://localhost:5173 and press **Tour**. The presenter script is `docs/DEMO.md`. The spec is `docs/SPEC.md`, the view briefs `docs/VIEWS.md`, the design language `docs/DESIGN.md`, the API `docs/API.md`.
 
-Checks that pass on this machine: 576+ engine tests (`uv run --project engine pytest`), `ruff`, `npm run check`, `npm run build`, the end-to-end demo check (`uv run --project engine python tools/demo_check.py`, all beats), the hardware end-to-end check with simulators (`tools/sim-devices/e2e.py`, 16/16), and a headless walk through all 16 tour stops with a clean browser console.
+Checks that pass on this machine: 579 engine tests (`uv run --project engine pytest`), `ruff`, `npm run check`, `npm run build`, the end-to-end demo check (`uv run --project engine python tools/demo_check.py`, 16/16), the hardware end-to-end check with simulators (`tools/sim-devices/e2e.py`, 16/16), and a headless walk through all 16 tour stops with a clean browser console.
 
 ## Done
 
@@ -70,11 +70,11 @@ Details per area are in `BLOCKERS.md`. The gaps that are visible in a demo:
 - **Heading-to ETA is poor** (median error about 200 s); the predicted room is good.
 - **Light and volume preferences have no public dataset**: they start from documented defaults and learn from interaction only.
 - At 1280x720 a view can scroll while the tour dock is open; 1440x900 and 1920x1080 are clean.
-- Nothing persists across an engine restart except the hardware registry.
+- Learned preferences and beliefs do not persist across an engine restart; only the hardware registry does (`data/hardware/`, git-ignored).
 
 ## Needs your attention
 
-1. **Review and publish.** `git log main..overnight/homeostat` (about 135 small commits). To publish: `git checkout main; git merge --no-ff overnight/homeostat; git push`. Deploy was not run.
+1. **Review and publish.** `git log main..overnight/homeostat` (about 140 small commits). To publish: `git checkout main; git merge --no-ff overnight/homeostat; git push`. Deploy was not run.
 2. **Gemini key.** Put `GEMINI_API_KEY` in `backend/.dev.vars`; the Gemini paths for chat parsing and fridge vision were only tested against a mocked Worker.
 3. **Real hardware.** Flash the three projects in `firmware/` (the README has the steps for the ESP32-CAM on the CH340 base board) and run the Hardware view's setup flow. Live ESP32 CSI will need recalibration: the models were trained on NTU-Fi and UT-HAR hardware.
 4. **Real microphone on stage.** The microphone path was verified with Chromium's fake-device capture (WATER LEAK · kitchen · 0.92 to 0.94), not with a person pouring water next to a laptop. Rehearse it, and keep `Play a sample` as the fallback.

@@ -241,3 +241,14 @@ Taken during the unattended overnight run of 2026-12-05. One line each, with the
 - Figures counted in the tab carry a `browser` source badge named "Engine registry and trace".
 - Causal chain draws a cause with the same module and stage once, dashed, with the number of earlier updates, up to 24 causes and 8 effects (3 levels forward).
 - The module panel floats over the map: the map never re-lays out on selection.
+
+### Frontend final pass (tour, shell, replay)
+
+- The guided tour has 8 steps in 16 stops, one step per demo beat, and stages each stop through named twin scenarios and engine routes: a presenter can run the whole demo with the Next key.
+- The tour boils its own kettle through the trigger route for both power stops: the second stop needs a fresh boil, and it keeps the stop independent of scenario timing.
+- Narration states the caveats aloud (pose prior, modelled breathing, NILM warm-up, modest sound accuracy): a jury hears the limits from us, not by catching them.
+- The trace ticker is one clipped row batched to 2 updates per second: it stays readable at 600x twin speed.
+- Twin time is shown as the engine's wall clock everywhere (clock, scrubber, planner cursor, traces): removes the one-hour offset on machines in CET.
+- In replay mode causal chains are answered from the recorded trace slice and the page says when causes were not recorded: no dead "why" buttons on the deployed site.
+- The replay-mode engine probe backs off from 10 s to 60 s: quiet console, still switches to live when the engine appears.
+- The full list is in `docs/decisions/frontend-final.md`.

@@ -101,3 +101,8 @@ Things the overnight run could not or was not allowed to finish. Area-level bloc
 ### Frontend Processes
 
 - none recorded
+
+### Frontend final pass
+
+- For the first few samples of a kettle activation the washing-machine and dishwasher models also fire (Senses says "Washer on", the Sankey shows three branches), then the estimate settles on the kettle. This is the models' real behaviour; the tour narration and `docs/DEMO.md` say it.
+- The tour dock takes about 120 px, so at 1280x720 the view scrolls inside itself while the tour is open. At 1440x900 and 1920x1080 nothing scrolls.
