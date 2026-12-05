@@ -4,7 +4,7 @@
   "split": "train houses 1 and 5 (last 10% of each house in time used for early stopping), test house 2 (never seen in training)",
   "metricsNote": "MAE in watts per 6 s sample, SAE = |sum(pred) - sum(truth)| / sum(truth) over the whole test period, F1 of on/off with the per-appliance onW threshold applied to both prediction and truth. metrics: offline midpoint window over every valid test window (torch, ONNX parity checked). onlineMetrics: deployed ONNX on every stride-th test window; 'reflect-L' = runtime mode whose window is centred L samples (L x 6 s) before the newest reading, with the unseen future mirrored about the newest reading (reflect-0 = zero latency); 'hold' = future filled with the latest reading.",
   "runtimeMode": "reflect-5",
-  "detectorNote": "detectW: on/off threshold for the runtime detector, chosen to maximise F1 on the validation part of the training houses (reflect-5 mode), never on house 2; detector.testF1AtDetectW is that threshold on house 2 (random sample of test windows), testF1AtOnW the standard threshold on the same sample.",
+  "detectorNote": "on = on-probability >= detectP (models with an on/off head) or power >= detectW, confirmed for minOnSamples samples, both tuned on houses 1/5 validation in reflect-5 mode; washer, dishwasher and microwave cannot switch on while the kettle is on (suppressedBy)",
   "inputNorm": {
     "aggMean": 522.0,
     "aggStd": 814.0
@@ -191,8 +191,8 @@
     "washing_machine": {
       "label": "Washing machine",
       "artifact": "washing_machine.onnx",
-      "artifactBytes": 15488866,
-      "params": 3871257,
+      "artifactBytes": 15489856,
+      "params": 3871386,
       "onW": 20.0,
       "maxW": 2500.0,
       "norm": {
@@ -207,70 +207,116 @@
       },
       "testedOn": "house 2 (2013-05-20 to 2013-10-10)",
       "metrics": {
-        "maeW": 21.42,
-        "sae": 1.4048,
-        "f1": 0.1643,
-        "precision": 0.0895,
-        "recall": 0.9992,
-        "testWindows": 1516108,
-        "onFractionTruth": 0.01106
+        "maeW": 11.12,
+        "sae": 0.1704,
+        "f1": 0.7405,
+        "f1Watts": 0.3518,
+        "testWindows": 303222,
+        "onFractionTruth": 0.01096
       },
-      "trainMinutes": 3.49,
-      "epochs": 16,
-      "onnxParityMaxAbsW": 0.00024,
+      "trainMinutes": 9.54,
+      "epochs": 1,
+      "onnxParityMaxAbsW": 0.00018,
       "onlineMetrics": {
         "offline": {
-          "maeW": 21.38,
-          "sae": 1.4389,
-          "f1": 0.1636,
-          "precision": 0.0891,
-          "recall": 1.0,
-          "windows": 60645
-        },
-        "reflect-0": {
-          "maeW": 23.8,
-          "sae": 1.0851,
-          "f1": 0.1538,
-          "precision": 0.0834,
-          "recall": 0.9866,
-          "windows": 60645
+          "maeW": 11.12,
+          "sae": 0.1704,
+          "f1": 0.7405,
+          "windows": 303222
         },
         "reflect-5": {
-          "maeW": 24.09,
-          "sae": 1.1155,
-          "f1": 0.1553,
-          "precision": 0.0843,
-          "recall": 0.9836,
-          "windows": 60645
+          "maeW": 14.14,
+          "sae": 0.0805,
+          "f1": 0.6027,
+          "windows": 303222
         },
-        "reflect-10": {
-          "maeW": 24.27,
-          "sae": 1.1443,
-          "f1": 0.1584,
-          "precision": 0.0861,
-          "recall": 0.9896,
-          "windows": 60645
-        },
-        "hold": {
-          "maeW": 45.55,
-          "sae": 3.6558,
-          "f1": 0.2144,
-          "precision": 0.1203,
-          "recall": 0.9866,
-          "windows": 60645
-        },
-        "stride": 25
+        "stride": 1
       },
       "detectW": 120.7,
       "detector": {
         "mode": "reflect-5",
-        "detectW": 120.7,
-        "valF1AtDetectW": 0.6536,
-        "valF1AtOnW": 0.2493,
-        "testF1AtDetectW": 0.4327,
-        "testF1AtOnW": 0.1617,
-        "testWindows": 60000,
-        "valWindows": 80000
+        "detectP": 0.7,
+        "minOnSamples": 2,
+        "valF1Detector": 0.6869,
+        "testF1Detector": 0.5961,
+        "testF1AtDetectP": 0.6027,
+        "testWindows": 303222
+      },
+      "suppressedBy": [
+        "kettle"
+      ],
+      "architecture": "seq2point trunk with a power head and an on/off head; power gated by on-probability",
+      "trainingScript": "ml/nilm/train_state.py",
+      "augment": "kettle-like rectangles near midpoint",
+      "detectP": 0.7,
+      "minOnSamples": 2,
+      "previous": {
+        "metrics": {
+          "maeW": 21.42,
+          "sae": 1.4048,
+          "f1": 0.1643,
+          "precision": 0.0895,
+          "recall": 0.9992,
+          "testWindows": 1516108,
+          "onFractionTruth": 0.01106
+        },
+        "onlineMetrics": {
+          "offline": {
+            "maeW": 21.38,
+            "sae": 1.4389,
+            "f1": 0.1636,
+            "precision": 0.0891,
+            "recall": 1.0,
+            "windows": 60645
+          },
+          "reflect-0": {
+            "maeW": 23.8,
+            "sae": 1.0851,
+            "f1": 0.1538,
+            "precision": 0.0834,
+            "recall": 0.9866,
+            "windows": 60645
+          },
+          "reflect-5": {
+            "maeW": 24.09,
+            "sae": 1.1155,
+            "f1": 0.1553,
+            "precision": 0.0843,
+            "recall": 0.9836,
+            "windows": 60645
+          },
+          "reflect-10": {
+            "maeW": 24.27,
+            "sae": 1.1443,
+            "f1": 0.1584,
+            "precision": 0.0861,
+            "recall": 0.9896,
+            "windows": 60645
+          },
+          "hold": {
+            "maeW": 45.55,
+            "sae": 3.6558,
+            "f1": 0.2144,
+            "precision": 0.1203,
+            "recall": 0.9866,
+            "windows": 60645
+          },
+          "stride": 25
+        },
+        "detector": {
+          "mode": "reflect-5",
+          "detectW": 120.7,
+          "valF1AtDetectW": 0.6536,
+          "valF1AtOnW": 0.2493,
+          "testF1AtDetectW": 0.4327,
+          "testF1AtOnW": 0.1617,
+          "testWindows": 60000,
+          "valWindows": 80000
+        },
+        "params": 3871257,
+        "trainMinutes": 3.49,
+        "epochs": 16,
+        "architecture": "seq2point, power output thresholded at detectW"
       }
     },
     "dishwasher": {
@@ -356,7 +402,12 @@
         "testF1AtOnW": 0.2792,
         "testWindows": 60000,
         "valWindows": 80000
-      }
+      },
+      "suppressedBy": [
+        "kettle"
+      ],
+      "status": "degraded",
+      "statusNote": "on/off F1 0.23 on unseen house 2"
     },
     "microwave": {
       "label": "Microwave",
@@ -441,7 +492,12 @@
         "testF1AtOnW": 0.1956,
         "testWindows": 60000,
         "valWindows": 80000
-      }
+      },
+      "suppressedBy": [
+        "kettle"
+      ],
+      "status": "degraded",
+      "statusNote": "on/off F1 0.18 on unseen house 2"
     }
   }
 }
