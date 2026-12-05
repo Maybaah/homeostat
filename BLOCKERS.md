@@ -59,6 +59,7 @@ Things the overnight run could not or was not allowed to finish. Area-level bloc
 - Skipped: a real "failing fridge" evaluation; no such recording exists, the anomaly score is experimental with a proxy AUROC only.
 - Not verified: live microphone capture in a browser (AudioWorklet path) end to end on stage hardware; the WAV/analyze and playSample paths share the same per-window code and are tested.
 - Embedding extraction on a CPU shared with other agents took 67 minutes; GPU was not used for it.
+- Second pass shipped a causal CRNN (held-out clip macro-F1 0.526 vs 0.481, stage-simulated 0.329 vs 0.269) but false alarms on non-target audio stay high (61/h clean, 93/h stage) and impact recall on stage-simulated audio is 6%; fridge hum and appliance beep still weak; DESED/SINS still skipped.
 
 ### Hardware and fridge
 
