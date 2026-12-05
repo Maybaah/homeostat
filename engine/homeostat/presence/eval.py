@@ -115,13 +115,15 @@ def run_pass(
                 cur_s = g.states[cur]
                 if old is not None and habits is not None:
                     old_s = g.states[old]
-                    habits.observe_dwell(p, old_s, hour, t - old_since)
+                    habits.observe_dwell(p, old_s, hour, t - old_since, depart_min=(t % 86400) / 60)
                     prev_room[p] = habits.observe_path(p, hour, prev_room[p], g.path(old_s, cur_s))
                 elapsed = t - committer.since[p]
                 for v in variants:
                     hb = None if v == "motion_only" else habits
                     mw = 0.0 if v == "habit_only" else 1.0
-                    h = predict_heading(g, hb, p, hour, prev_room[p], cur_s, b, elapsed, motion_weight=mw)
+                    h = predict_heading(
+                        g, hb, p, hour, prev_room[p], cur_s, b, elapsed, motion_weight=mw, minute=(t % 86400) / 60
+                    )
                     if h is not None:
                         hpred[v][pi, k] = g.index[h.room]
                         if v == "hybrid":
@@ -268,6 +270,7 @@ def fixture_setup(hours: float = 24.0, train_days: int = 7, start_h: float = 0.0
         devices=fixture_devices(),
         installed=full_install(make_day(0, hours=0.01).graph),
         source="presence fixture day (own 7-room terrace, activity chains)",
+        split=f"tables and weights on fixture seed 101; habits from {train_days} fixture days; metrics on fixture seed 0",
     )
 
 
@@ -283,13 +286,13 @@ def train_habits_from_truth(days: list[Day]) -> HabitModel:
             for k in ch:
                 a, b = g.states[r[k - 1]], g.states[r[k]]
                 hour = int(((day.t0 + k) // 3600) % 24)
-                habits.observe_dwell(p, a, hour, k - since)
+                habits.observe_dwell(p, a, hour, k - since, depart_min=((day.t0 + k) % 86400) / 60)
                 prev = habits.observe_path(p, hour, prev, g.path(a, b))
                 since = k
     return habits
 
 
-def evaluate(setup: EvalSetup, log=print) -> dict:
+def evaluate(setup: EvalSetup, log=lambda *a: print(*a, flush=True)) -> dict:
     t_start = time.perf_counter()
     defaults = EvidenceTables()
     log("calibration pass (fit sensor tables)")
@@ -431,15 +434,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=["fixture", "twin"], default="twin")
     ap.add_argument("--hours", type=float, default=24.0)
+    ap.add_argument("--start", type=float, default=0.0)
     ap.add_argument("--train-days", type=int, default=7)
     ap.add_argument("--out", type=Path, default=ARTIFACT_DIR)
     a = ap.parse_args()
     if a.source == "twin":
         from .twin_days import twin_setup
 
-        setup = twin_setup(hours=a.hours, train_days=a.train_days)
+        setup = twin_setup(hours=a.hours, train_days=a.train_days, start_h=a.start)
     else:
-        setup = fixture_setup(hours=a.hours, train_days=a.train_days)
+        setup = fixture_setup(hours=a.hours, train_days=a.train_days, start_h=a.start)
     result = evaluate(setup)
     card = write_card(result, setup, a.out)
     print(json.dumps({k: card[k] for k in ("metrics", "heading", "weights")}, indent=1))

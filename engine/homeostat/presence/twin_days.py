@@ -93,5 +93,8 @@ def twin_setup(hours: float = 24.0, train_days: int = 7, start_h: float = 0.0, t
         train_days=[twin_day(200 + i, g) for i in range(train_days)],
         devices=twin_devices(test_seed),
         installed=twin_install(g),
-        source=f"Homeostat twin schedule (build_day), test seed {test_seed}",
+        source=f"Homeostat twin schedule (build_day), uk-terrace sensor layout, test seed {test_seed}",
+        split=f"sensor tables and method weights fitted on twin day seed 101; habits from {train_days} twin days "
+        f"(seeds 200-{199 + train_days}); metrics on held-out twin day seed {test_seed}, "
+        f"{start_h:g}h-{start_h + hours:g}h, 1 s steps",
     )

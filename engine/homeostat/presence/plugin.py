@@ -369,6 +369,7 @@ class PresenceService:
         B = self.bank.B
         t = ev.t.timestamp()
         hour = int(ev.hour) % 24
+        minute = ev.t.hour * 60 + ev.t.minute + ev.t.second / 60
         enabled = {m: bool(self.e.state.methods.get(m, True)) for m in SENSING_METHODS}
         hybrid_on = bool(self.configs and self.configs[0][1])
         out = []
@@ -394,11 +395,11 @@ class PresenceService:
             cur_s = g.states[cur]
             if old is not None:
                 old_s = g.states[old]
-                self.habits.observe_dwell(p, old_s, hour, t - old_since)
+                self.habits.observe_dwell(p, old_s, hour, t - old_since, depart_min=minute)
                 self.prev_room[p] = self.habits.observe_path(p, hour, self.prev_room.get(p), g.path(old_s, cur_s))
                 self._trace_change(p, old_s, cur_s, post, per)
             heading = predict_heading(
-                g, self.habits, p, hour, self.prev_room.get(p), cur_s, post, t - self.committer.since[p]
+                g, self.habits, p, hour, self.prev_room.get(p), cur_s, post, t - self.committer.since[p], minute=minute
             )
             head = None
             if heading is not None:

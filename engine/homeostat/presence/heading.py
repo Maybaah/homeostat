@@ -28,6 +28,7 @@ class HabitModel:
         self.c2: dict[tuple, dict[str, float]] = defaultdict(lambda: defaultdict(float))
         self.c3: dict[tuple, dict[str, float]] = defaultdict(lambda: defaultdict(float))
         self.dwell: dict[tuple, list[float]] = defaultdict(list)
+        self.departures: dict[tuple, list[float]] = defaultdict(list)
         self.transitions = 0
 
     def set_graph(self, graph: RoomGraph) -> None:
@@ -49,11 +50,16 @@ class HabitModel:
             prev = a
         return prev
 
-    def observe_dwell(self, person: str, room: str, hour: int, dur_s: float) -> None:
+    def observe_dwell(self, person: str, room: str, hour: int, dur_s: float, depart_min: float | None = None) -> None:
         lst = self.dwell[(person, room, hour)]
         lst.append(float(dur_s))
         if len(lst) > 200:
             del lst[0]
+        if depart_min is not None:
+            deps = self.departures[(person, room)]
+            deps.append(round(float(depart_min) % 1440, 2))
+            if len(deps) > 500:
+                del deps[0]
 
     def next_dist(self, person: str, hour: int, prev: str | None, cur: str) -> dict[str, float]:
         nb = [n for n in self.graph.neighbors(cur)] if cur in self.graph.index else []
@@ -71,7 +77,16 @@ class HabitModel:
             p = {n: (counts.get(n, 0.0) + self.alpha * p[n]) / (total + self.alpha) for n in nb}
         return p
 
-    def eta(self, person: str, room: str, hour: int, elapsed_s: float, default_dwell_s: float) -> float:
+    def eta(
+        self, person: str, room: str, hour: int, elapsed_s: float, default_dwell_s: float, minute: float | None = None
+    ) -> float:
+        if minute is not None:
+            ahead = sorted((d - minute) % 1440 for d in self.departures.get((person, room), []))
+            ahead = [a for a in ahead if 0 < a <= 120]
+            if len(ahead) >= 2:
+                cluster = [a for a in ahead if a <= ahead[0] + 12]
+                if len(cluster) >= 2:
+                    return float(np.median(cluster) * 60)
         durs: list[float] = []
         for dh in (0, -1, 1):
             durs += self.dwell.get((person, room, (hour + dh) % 24), [])
@@ -87,6 +102,7 @@ class HabitModel:
             "c2": [[list(k), dict(v)] for k, v in self.c2.items()],
             "c3": [[list(k), dict(v)] for k, v in self.c3.items()],
             "dwell": [[list(k), v] for k, v in self.dwell.items()],
+            "departures": [[list(k), v] for k, v in self.departures.items()],
         }
 
     def load_json(self, data: dict) -> None:
@@ -98,6 +114,8 @@ class HabitModel:
                     d[n] += c
         for k, v in data.get("dwell", []):
             self.dwell[tuple(k)] += list(v)
+        for k, v in data.get("departures", []):
+            self.departures[tuple(k)] += list(v)
         self.transitions += int(data.get("transitions", 0))
 
 
@@ -112,6 +130,7 @@ def predict_heading(
     elapsed_s: float,
     horizon_s: float = 10.0,
     motion_weight: float = 1.0,
+    minute: float | None = None,
 ) -> Heading | None:
     """Next-room distribution: learned habit prior times the filter's motion-model look-ahead
     (belief propagated through the room-graph transition matrix, restricted to the neighbours)."""
@@ -131,6 +150,9 @@ def predict_heading(
     k = int(np.argmax(score))
     m = graph.motion
     default = m.transit_dwell_s if graph.is_transit(cur) else (m.away_dwell_s if cur == "away" else m.dwell_s)
-    eta = habits.eta(person, cur, hour, elapsed_s, default) if habits is not None else max(3.0, default - elapsed_s)
+    if habits is not None:
+        eta = habits.eta(person, cur, hour, elapsed_s, default, minute)
+    else:
+        eta = max(3.0, default - elapsed_s)
     dist = {n: float(s) for n, s in zip(nb, score, strict=False)}
     return Heading(room=nb[k], prob=float(score[k]), eta_s=float(eta), dist=dist)
