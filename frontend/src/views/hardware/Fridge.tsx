@@ -143,7 +143,7 @@ export function Fridge() {
               }}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-meta text-ink-3">Recogniser</span>
             <ToggleGroup type="single" className="h-8" value={path} onValueChange={(value) => value && setPath(value as Recogniser)} aria-label="Recogniser">
               <ToggleGroupItem value="auto" className="text-meta whitespace-nowrap" title="Best available: Claude, then Gemini, then local">
