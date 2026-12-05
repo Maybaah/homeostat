@@ -298,6 +298,11 @@ def setup(engine: Engine) -> None:
             level_db=None if d.level_db is None else round(d.level_db, 1),
         )
 
+    def node_room(node_id: str, body_room: str | None) -> str:
+        reg = engine.service("hardware.registry")
+        dev = reg.get(node_id) if reg is not None else None
+        return dev.room if dev is not None and dev.room else room_of(body_room, None)
+
     def touch_device(node_id: str, iso: str, reading: dict[str, Any]) -> None:
         reg = engine.service("hardware.registry")
         dev = reg.get(node_id) if reg is not None else None
@@ -349,10 +354,10 @@ def setup(engine: Engine) -> None:
 
     @r.post("/event", response_model=AudioEventResponse)
     async def post_event(body: BrowserAudioEventRequest) -> AudioEventResponse:
-        room = room_of(body.room, body.device)
         cls = None if body.few_shot else resolve(body.class_id or body.label)
         if not body.node_id:
-            return single(body, cls, room)
+            return single(body, cls, room_of(body.room, body.device))
+        room = node_room(body.node_id, body.room)
         now = time.monotonic()
         iso = engine.clock.iso()
         conf = max(0.0, min(1.0, body.confidence))
@@ -401,7 +406,7 @@ def setup(engine: Engine) -> None:
             nodes.nodes.pop(body.node_id, None)
         else:
             iso = engine.clock.iso()
-            room = room_of(body.room, None)
+            room = node_room(body.node_id, body.room)
             nodes.touch(body.node_id, (body.node_name or body.node_id)[:60], room, now, iso, body.level_db)
             touch_device(body.node_id, iso, {"levelDb": body.level_db})
         return list_nodes()
