@@ -205,7 +205,9 @@ export function TimeSeries({
       ctx.setLineDash([]);
 
       if (hover) {
-        const px = Math.round(hover.x) + 0.5;
+        const anchor = series.find((s) => s.points.length > 0);
+        const snapped = anchor ? anchor.points[bisect(anchor.points, hover.t)].t : hover.t;
+        const px = Math.round(x(Math.max(left, snapped))) + 0.5;
         ctx.strokeStyle = tokens.ink3;
         ctx.lineWidth = 1;
         ctx.beginPath();

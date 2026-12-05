@@ -1,10 +1,11 @@
-import type { TwinControlRequest } from "@hackathon418/shared";
+import type { TraceResponse, TwinControlRequest } from "@hackathon418/shared";
 import type { ClientKind, EngineClient, HttpMethod } from "./client";
 import { engineIsUp, LiveEngineClient } from "./live";
 import { ReplayEngineClient } from "./replay";
 import { useEngine } from "./store";
 
 const PROBE_MS = 10000;
+const TRACE_BACKFILL = 200;
 
 let client: EngineClient | null = null;
 let detach: (() => void) | null = null;
@@ -24,14 +25,24 @@ function attach(next: EngineClient): void {
   store.resetAll();
   store.setConnection({ kind: next.kind, status: "connecting", label: next.label, range: null, lastMessageAt: null, messages: 0 });
   const offMessage = next.subscribe((message) => useEngine.getState().reduce(message));
-  const offStatus = next.onStatus((status) =>
-    useEngine.getState().setConnection({ status, label: next.label, range: next.timeRange() }),
-  );
+  const offStatus = next.onStatus((status) => {
+    useEngine.getState().setConnection({ status, label: next.label, range: next.timeRange() });
+    if (status === "open" && next.kind === "live") void backfillTrace(next);
+  });
   detach = () => {
     offMessage();
     offStatus();
   };
   next.start();
+}
+
+async function backfillTrace(source: EngineClient): Promise<void> {
+  try {
+    const { events } = await source.request<TraceResponse>("GET", `/trace?limit=${TRACE_BACKFILL}`);
+    if (client !== source) return;
+    const ordered = [...events].sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+    for (const event of ordered) useEngine.getState().reduce({ type: "trace", event });
+  } catch {}
 }
 
 export async function startEngine(): Promise<void> {

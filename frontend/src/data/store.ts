@@ -170,7 +170,11 @@ export function reduceMessage(state: EngineState, message: EngineMessage): Parti
     }
     case "trace": {
       if (state.trace.some((event) => event.id === message.event.id)) return {};
-      return { trace: pushBounded(state.trace, message.event, LIMITS.trace) };
+      const last = state.trace[state.trace.length - 1];
+      if (!last || last.t <= message.event.t) return { trace: pushBounded(state.trace, message.event, LIMITS.trace) };
+      const at = state.trace.findIndex((event) => event.t > message.event.t);
+      const merged = [...state.trace.slice(0, at), message.event, ...state.trace.slice(at)];
+      return { trace: merged.slice(-LIMITS.trace) };
     }
     case "csi.window": {
       const room = message.window.room;

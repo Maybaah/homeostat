@@ -12,7 +12,7 @@
   --line: #393a40;
   --line-soft: #232428;
   --line-strong: #4b4d54;
-  --ink: #fafaf8;
+  --ink: #f7f8f8;
   --ink-2: #bdbfc5;
   --ink-3: #979aa1;
   --ink-inverse: #0c0d0f;
@@ -37,7 +37,9 @@
   --chart-grid: #26272b;
   --chart-axis: #979aa1;
   --chart-neutral: #8b8e96;
-  --chart-truth: #fafaf8;
+  --chart-truth: #f7f8f8;
+
+  --hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 7 7 -1M-1 1 1 -1M5 7 7 5' stroke='%23979aa1' stroke-opacity='.42' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="light"] {
@@ -74,4 +76,6 @@
   --chart-axis: #626763;
   --chart-neutral: #7c817d;
   --chart-truth: #101211;
+
+  --hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 7 7 -1M-1 1 1 -1M5 7 7 5' stroke='%23626763' stroke-opacity='.42' stroke-width='1'/%3E%3C/svg%3E");
 }

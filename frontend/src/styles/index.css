@@ -132,11 +132,7 @@
 }
 
 @utility hatch {
-  background-image: repeating-linear-gradient(
-    135deg,
-    transparent 0 4px,
-    color-mix(in oklab, var(--ink-3) 26%, transparent) 4px 5px
-  );
+  background-image: var(--hatch);
 }
 
 @utility scroll-quiet {

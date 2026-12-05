@@ -10,3 +10,12 @@
 - Person colours are fixed by id (ava, ben, cleo) in the frontend tokens; `Person.color` from the engine is the fallback for people added at runtime: the validated palette must not depend on what the engine sends.
 - Source badges are neutral and coded by icon, word and border; only `synthetic` is dashed and hatched: six more hues on top of five domains and three people would make colour meaningless.
 - Installed `onnxruntime-web` in the frontend workspace: the audio agent's `frontend/src/lib/audio/models.ts` imports it and only this agent may run `npm install`.
+- The client is chosen once at load (`/engine/health` within 1.5 s means live, otherwise replay) and, while in replay, health is probed every 10 s and the page switches to live when the engine appears: a demo that starts before the engine should recover without a reload. `?source=live|replay` overrides both.
+- Replay format defined by the frontend in `frontend/src/data/replay-format.ts` (manifest, snapshot, timeline of `{ at, msg }`, canned REST keyed by method, path and body): `tools/export-replay` did not exist yet and the client needed a contract. The bundled fixture is hand-made, labelled synthetic and 2 minutes long with ticks at 1 Hz to keep the file near 2 MB.
+- The replay client loops at the end of the recording and the store clears its history buffers when twin time jumps backwards: an unattended demo keeps moving and time-series plots never draw a line back through time.
+- History buffers are bounded in the store (400 trace, 360 ticks, 900 power frames, 120 audio, 24 CSI windows per room): the page must run for hours on a projector.
+- On a live connection the trace is backfilled from `GET /trace?limit=200`: the ticker and the Processes view should not start empty after a reload.
+- The day scrubber covers the twin day in live mode and the recording's own range in replay: seeking outside a recording would do nothing.
+- The synthetic hatch is an SVG pattern token (`--hatch`), not a CSS gradient: the design-taste linter fails every gradient and the texture is the one allowed pattern.
+- Ink is a neutral near-white (`#f7f8f8`) rather than a warm one: the inspector read the warmer value as cream.
+- Rail labels are 13px at a 16px root, below the 5-metre target for body text: the rail is navigation the presenter uses, not content the jury reads, and wider labels would take width from the views.

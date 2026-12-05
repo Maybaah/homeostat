@@ -235,7 +235,7 @@ export function KitPage() {
         </Specimen>
         <Specimen name="Heatmap" note="CSI amplitude, subcarrier by time" className="col-span-5 h-[19rem]">
           {csi ? (
-            <Heatmap matrix={csi.amplitude} domain="radio" range={[0, 1]} xLabel="sample" yLabel="subcarrier" label="CSI amplitude" />
+            <Heatmap matrix={csi.amplitude} domain="radio" xLabel="sample" yLabel="subcarrier" label="CSI amplitude" />
           ) : (
             <EmptyState icon={Radio} title="No CSI window yet" body="The first window arrives about two seconds after the clock starts." />
           )}
@@ -314,7 +314,7 @@ export function KitPage() {
         <Specimen name="Pipeline and PipelineStage" note="Raw signal, model, inference, effect" className="col-span-12">
           <Pipeline className="h-[12rem]">
             <PipelineStage step="raw" title="Wi-Fi link, router to kitchen plug" source={csi?.source ?? SOURCES.synthetic}>
-              {csi && <Heatmap matrix={csi.amplitude} domain="radio" range={[0, 1]} xLabel="sample" yLabel="subcarrier" label="CSI amplitude" />}
+              {csi && <Heatmap matrix={csi.amplitude} domain="radio" xLabel="sample" yLabel="subcarrier" label="CSI amplitude" />}
             </PipelineStage>
             <PipelineStage step="model" latencyMs={csi?.inference.latencyMs}>
               <div className="flex h-full flex-col justify-center gap-1 rounded-panel border border-line bg-raised px-3">

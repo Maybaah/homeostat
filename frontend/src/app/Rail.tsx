@@ -12,7 +12,7 @@ export function Mark({ className }: { className?: string }) {
 
 export function Rail() {
   return (
-    <nav aria-label="Views" className="flex w-[6rem] shrink-0 flex-col border-r border-line bg-ground">
+    <nav aria-label="Views" className="flex w-[6.5rem] shrink-0 flex-col border-r border-line bg-ground">
       <div className="grid h-16 shrink-0 place-items-center border-b border-line text-ink">
         <Mark className="size-9" />
       </div>

@@ -31,7 +31,7 @@ export function ModelCard({ module, className }: { module: ModuleInfo; className
   const StatusIcon = status.icon;
   const stub = module.status === "stub";
   return (
-    <article className={cn("flex min-w-0 flex-col rounded-panel border border-line bg-well", stub && "border-dashed border-line-strong", className)}>
+    <article className={cn("flex min-w-0 flex-col rounded-panel border border-line bg-well", stub && "border-dashed", className)}>
       <header className="flex items-start gap-3 px-4 pt-3">
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-title font-semibold text-ink">{module.label}</h3>

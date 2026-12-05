@@ -16,8 +16,8 @@ export function TraceTicker() {
         <span className="text-label font-semibold text-ink">Trace</span>
         <span className="readout text-meta text-ink-3">{total}</span>
       </div>
-      <div className="relative flex min-w-0 flex-1 items-stretch overflow-hidden">
-        {events.length === 0 && <p className="self-center px-4 text-label text-ink-3">Waiting for the first event from the home.</p>}
+      <div className="flex h-full min-w-0 flex-1 flex-wrap items-stretch overflow-hidden [&>*]:h-full">
+        {events.length === 0 && <p className="flex items-center px-4 text-label text-ink-3">Waiting for the first event from the home.</p>}
         {events.map((event, i) => (
             <motion.button
               key={event.id}

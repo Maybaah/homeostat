@@ -12,7 +12,7 @@ Tokens live in `frontend/src/styles/tokens.css` (CSS variables, dark and light),
 4. **Belief is filled, truth is hollow.** What the home believes is drawn as a filled mark; twin ground truth is drawn as a hollow ring or an outlined tick in ink. The two never share a mark.
 5. **Round is pressable, square is a label.** Buttons, toggles and sliders are pills. Source badges, stage marks and status tags have a 3px radius. Panels have 6px.
 6. **Legible from 5 metres.** Nothing under `text-meta` (13px at a 16px root). Body text is 17px. The root font size scales with the viewport, so use `rem` and the Tailwind scale, never `px`, for type and spacing.
-7. **No decoration.** No gradients, glows, glass, shadows on resting surfaces, gradient text, emoji or blobs. The only shadow is `shadow-float` on things that float (menus, tooltips, dialogs). The only texture is the `hatch` utility, and it always means "synthetic".
+7. **No decoration.** No gradients, glows, glass, shadows on resting surfaces, gradient text, emoji or blobs. The only shadow is `shadow-float` on things that float (menus, tooltips, dialogs). The only texture is the `hatch` utility (an SVG pattern, `--hatch`), and it always means "synthetic".
 
 ## 2. Colour
 
@@ -26,14 +26,14 @@ Dark is the default. Both themes are selected step by step, not inverted.
 | `--well` | `bg-well` | `#0c0d0f` | `#ffffff` | Panels and plots. In dark they are darker than the ground, like screens set into a case |
 | `--raised` | `bg-raised` | `#222327` | `#f6f7f5` | Controls, popovers, the selected segment |
 | `--hover` | `bg-hover` | `#2a2b30` | `#e6e8e4` | Hover on rows and quiet buttons |
-| `--line` | `border-line` | `#2f3035` | `#d3d6d1` | Panel edges |
-| `--line-soft` | `border-line-soft` | `#1f2024` | `#e6e8e4` | Row rules inside a panel |
+| `--line` | `border-line` | `#393a40` | `#d3d6d1` | Panel edges |
+| `--line-soft` | `border-line-soft` | `#232428` | `#e6e8e4` | Row rules inside a panel |
 | `--line-strong` | `border-line-strong` | `#4b4d54` | `#a9ada6` | Control outlines, unfilled tracks |
-| `--ink` | `text-ink` | `#fafaf8` | `#101211` | Primary text, selection line, primary button fill |
+| `--ink` | `text-ink` | `#f7f8f8` | `#101211` | Primary text, selection line, primary button fill |
 | `--ink-2` | `text-ink-2` | `#bdbfc5` | `#454a47` | Secondary text and labels |
 | `--ink-3` | `text-ink-3` | `#979aa1` | `#626763` | Meta, axis ticks, units. Lowest tier, still above 4.5:1 |
 
-Selection is a 2px ink line on the nearest edge of the selected item (the rail's right edge, a tab's bottom edge) plus ink-coloured text. No tinted pills, no coloured tabs.
+Selection is an ink line on the nearest edge of the selected item (the screen edge for the rail, the bottom edge for a tab or a speed) plus ink-coloured text. No tinted pills, no coloured tabs.
 
 ### Domains (signal hues)
 
@@ -126,7 +126,7 @@ Follows the dataviz skill. In short:
 
 ## 8. Shell
 
-- **Rail** (left): the product mark and the seven views, icon over label. The selected view has ink text and a 2px ink line on the rail's edge.
+- **Rail** (left): the product mark and the seven views, icon over label. The selected view has ink text and a 3px ink line on the screen edge.
 - **Vitals bar** (top): twin clock (the largest figure in the chrome), transport (play or pause, speed, a 24-hour day scrubber), mode (`twin`, `hardware`, `replay`), connection state, tour, theme.
 - **Trace ticker** (bottom): the newest `TraceEvent` with its stage mark, module, title and source; older ones recede to the right. Clicking one opens it on the Processes view.
 - **Tour dock**: appears above the ticker when the guided tour is running.
@@ -134,3 +134,48 @@ Follows the dataviz skill. In short:
 ## 9. Words
 
 Plain, specific, sentence case. Name things the way a housemate would: "Who is where", "Kettle on", "Waiting for the engine". Errors say what happened and what to do. Empty states keep the frame and say what will appear and how to make it appear.
+
+## 10. Building a view
+
+Everything a view needs is already in place. The files:
+
+| What | Where |
+| --- | --- |
+| View registry (id, path, label, purpose, icon) | `frontend/src/app/views.ts` |
+| Routes | `frontend/src/app/router.tsx` |
+| The seven placeholder views to replace | `frontend/src/views/index.tsx` |
+| View header and body frame | `frontend/src/app/ViewFrame.tsx` |
+| Primitives | `frontend/src/primitives/` (import from `@/primitives`), shown on `/kit` |
+| shadcn-style controls | `frontend/src/components/ui/` (button, slider, switch, tabs, toggle-group, select, dialog, popover, tooltip) |
+| Data hooks, client, store | `frontend/src/data/` (import from `@/data`) |
+| Tokens for code and canvas | `frontend/src/design/tokens.ts` |
+| Formatting | `frontend/src/lib/format.ts` |
+| Tour beats and state | `frontend/src/tour/beats.ts`, `frontend/src/tour/store.ts` |
+
+To build a view, create `frontend/src/views/<Name>View.tsx`, export the component, and point the re-export in `views/index.tsx` (or the route in `router.tsx`) at it. Wrap the content in `<ViewFrame view="senses">`: it draws the title and the one-line purpose and gives the body the remaining height. Lay the body out with CSS grid and `min-h-0` so it fits 1280x720 without scrolling; scroll inside a panel, never the page.
+
+Reading data:
+
+- State arrives over the WebSocket and is reduced into one zustand store. Read it with the hooks in `@/data`: `useClock`, `useMode`, `useRooms`, `useEdges`, `usePeople`, `useBelief(person)`, `useTruth`, `useRoomDynamics(room)`, `useRoomInputs(room)`, `useRoomOutputs(room)`, `useRoomIntelligence(room)`, `useComfort(room, dimension)`, `useMethods`, `useModules`, `useTrace`, `useLatestTrace(n)`, `useTraceChain(id)`, `useCsiWindow(room)`, `useLatestCsi`, `usePowerFrames`, `usePowerSeries`, `useApplianceSeries(id)`, `useRoomSeries(room, key)`, `useFlows`, `useAudioEvents`, `usePlan`, `useHardware`, `useTicks`.
+- For anything else select from the store directly: `useEngine((s) => s.power)`. Never return a new array or object from a selector; select the stored value and derive with `useMemo`.
+- History buffers are bounded (`LIMITS` in `data/store.ts`): 400 trace events, 360 ticks, 900 power frames, 120 audio events, 24 CSI windows per room. They are cleared when twin time jumps backwards.
+
+Calling the engine:
+
+- `engine.get`, `engine.post`, `engine.patch`, `engine.del` take a path under `/engine` (for example `engine.post<FeedbackResponse>("/feedback", body)`) and reject with `EngineRequestError`.
+- `engine.play()`, `engine.pause()`, `engine.setSpeed(n)`, `engine.seek(iso)`, `engine.focusRoom(id)`.
+- In replay most writes are impossible. Ask `engine.supports("POST", "/twin/move")` and disable the control with a tooltip that says it needs the engine. `useMode()` returns `"replay"` in that case.
+- `?source=replay` or `?source=live` in the URL forces a client, which is useful while the engine is being restarted.
+
+Replay format: `frontend/src/data/replay-format.ts` (a manifest, a snapshot, timeline files of `{ at, msg }` frames and canned REST responses). The bundled recording is a labelled synthetic fixture written by `npm run fixture -w frontend`; `tools/export-replay` should write the same format into `frontend/public/replay/`.
+
+Tour: add a `run` function to a beat in `tour/beats.ts` to perform the beat's interaction; the dock navigates to the beat's view before calling it.
+
+Checklist before a view is done:
+
+1. Every number and plot has a `SourceBadge` in its panel, taken from the message's own `source`.
+2. Belief is filled and truth is hollow wherever both appear.
+3. No hue on chrome. No text below `text-meta`.
+4. Use `cn()` from `@/lib/utils` to merge classes; it knows the custom type scale.
+5. The view holds at 1280x720, 1440x900 and 1920x1080 in both themes.
+6. CSI amplitude and similar matrices are not normalised by the contract: let `Heatmap` find the range unless the engine documents one.
