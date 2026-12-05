@@ -2,7 +2,7 @@ import type { FlowGraph } from "@hackathon418/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChartTokens } from "@/design/tokens";
 import { useCanvas, type CanvasFrame } from "@/primitives";
-import { layoutFlows, type CarrierGroup, type LaidLink, type LaidNode, type Layout } from "./sankeyLayout";
+import { layoutFlows, WATER_KW_PER_LPM, type CarrierGroup, type LaidLink, type LaidNode, type Layout } from "./sankeyLayout";
 
 type LiveNode = LaidNode & { bornAt: number; dying: boolean };
 type LiveLink = LaidLink & { dying: boolean; seed: number };
@@ -10,6 +10,7 @@ type Hover = { x: number; y: number; title: string; lines: string[] };
 
 const NEW_MS = 8000;
 const SETTLE_MS = 150;
+const NEW_MIN_KW = 0.25;
 
 function formatFlow(value: number, unit: string): string {
   if (unit === "kW") return value >= 10 ? `${value.toFixed(1)} kW` : value >= 1 ? `${value.toFixed(2)} kW` : `${Math.round(value * 1000)} W`;
@@ -75,7 +76,12 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
     onScale?.(layout.pxPerKw);
     const now = performance.now();
     const born: string[] = [];
-    const active = new Set(graph.links.filter((link) => link.value > 0).flatMap((link) => [link.source, link.target]));
+    const strength = new Map<string, number>();
+    for (const link of graph.links) {
+      const kw = link.unit === "kW" ? link.value : link.value * WATER_KW_PER_LPM;
+      strength.set(link.target, (strength.get(link.target) ?? 0) + kw);
+    }
+    const active = new Set([...strength].filter(([id, kw]) => kw >= NEW_MIN_KW && id !== "appl:other").map(([id]) => id));
     const before = known.current;
     known.current = active;
 
@@ -85,7 +91,7 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
       const live = nodes.current.get(node.id);
       if (!live || live.dying) {
         const mid = (node.y0 + node.y1) / 2;
-        const fresh = before !== null && !before.has(node.id) && node.kind === "appliance";
+        const fresh = before !== null && active.has(node.id) && !before.has(node.id) && node.kind === "appliance";
         if (fresh) born.push(node.id);
         nodes.current.set(node.id, {
           ...node,
@@ -95,7 +101,7 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
           dying: false,
         });
       } else {
-        if (before !== null && !before.has(node.id) && node.kind === "appliance") {
+        if (before !== null && active.has(node.id) && !before.has(node.id) && node.kind === "appliance") {
           live.bornAt = now;
           born.push(node.id);
         }

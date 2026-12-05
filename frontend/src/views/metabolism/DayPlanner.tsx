@@ -162,8 +162,9 @@ function LegendKey({ children, swatch }: { children: ReactNode; swatch: ReactNod
 }
 
 function LoadBar({ load, base, n }: { load: ScheduledLoad; base: string; n: number }) {
-  const width = (load.durationMin / 30 / n) * 100;
-  const at = (iso: string) => (Math.max(0, Math.min(n, slotOf(iso, base))) / n) * 100;
+  const slots = load.durationMin / 30;
+  const width = (slots / n) * 100;
+  const at = (iso: string) => (Math.max(0, Math.min(n - slots, slotOf(iso, base))) / n) * 100;
   const moved = load.plannedStart !== load.baselineStart;
   const windowFrom = load.windowStart ? at(load.windowStart) : null;
   const windowTo = load.deadline ? at(load.deadline) : null;
@@ -244,7 +245,7 @@ function SourceLine({ source, detail }: { source: DataSource; detail?: string })
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <SourceBadge source={source} size="dot" />
-      <span className="min-w-0 truncate text-meta text-ink-2">{detail ?? source.name}</span>
+      <span className="min-w-0 truncate text-meta text-ink-2">{source.kind === "synthetic" ? source.name : (detail ?? source.name)}</span>
     </span>
   );
 }

@@ -1,5 +1,5 @@
 import type { Carrier, FlowGraph, FlowNodeKind } from "@hackathon418/shared";
-import { sankey, type SankeyGraph } from "d3-sankey";
+import { sankey, sankeyJustify, type SankeyGraph } from "d3-sankey";
 
 export type CarrierGroup = "electricity" | "heat" | "water";
 
@@ -80,13 +80,16 @@ export function simplify(graph: FlowGraph, enabled: Record<CarrierGroup, boolean
     const group = CARRIER_GROUP[link.carrier] ?? "electricity";
     if (!enabled[group]) continue;
     const key = `${source}>${link.target}>${group}`;
-    const scaled = group === "water" ? link.value * WATER_KW_PER_LPM : link.value;
+    const watts = link.unit === "W";
+    const real = watts ? link.value / 1000 : link.value;
+    const unit = watts ? "kW" : link.unit;
+    const scaled = unit === "kW" ? real : real * WATER_KW_PER_LPM;
     const existing = merged.get(key);
     if (existing) {
       existing.value += scaled;
-      existing.real += link.value;
+      existing.real += real;
     } else {
-      merged.set(key, { source, target: link.target, value: scaled, real: link.value, unit: link.unit, group });
+      merged.set(key, { source, target: link.target, value: scaled, real, unit, group });
     }
   }
 
@@ -118,9 +121,11 @@ export function layoutFlows(
   const { nodes, links } = simplify(graph, enabled);
   if (nodes.length === 0 || box.right - box.left < 40 || box.bottom - box.top < 40) return { nodes: [], links: [], pxPerKw: 0 };
 
+  const columns = new Map(nodes.map((node) => [node.id, node.column]));
+  const layered = links.every((link) => (columns.get(link.source) ?? 0) < (columns.get(link.target) ?? 0));
   const generator = sankey<NodeDatum, LinkDatum>()
     .nodeId((node) => node.id)
-    .nodeAlign((node) => (node as unknown as NodeDatum).column)
+    .nodeAlign(layered ? (node) => (node as unknown as NodeDatum).column : sankeyJustify)
     .nodeSort((a, b) => a.rank - b.rank || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .nodeWidth(nodeWidth)
     .nodePadding(padding)
@@ -145,7 +150,7 @@ export function layoutFlows(
       label: node.label,
       kind: node.kind,
       group: node.group,
-      column: node.column,
+      column: (node as { layer?: number }).layer ?? node.column,
       x0: node.x0 ?? 0,
       x1: node.x1 ?? 0,
       y0: node.y0 ?? 0,
