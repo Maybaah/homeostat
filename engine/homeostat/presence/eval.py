@@ -270,7 +270,7 @@ def fixture_setup(hours: float = 24.0, train_days: int = 7, start_h: float = 0.0
         devices=fixture_devices(),
         installed=full_install(make_day(0, hours=0.01).graph),
         source="presence fixture day (own 7-room terrace, activity chains)",
-        split=f"tables and weights on fixture seed 101; habits from {train_days} fixture days; metrics on fixture seed 0",
+        split=f"tables and weights on fixture seed 101; habits from {train_days} fixture days; test fixture seed 0",
     )
 
 

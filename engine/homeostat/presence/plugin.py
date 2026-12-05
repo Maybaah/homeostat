@@ -40,7 +40,7 @@ INPUT_METHOD = {
     "microphone": "audio",
 }
 MAX_SUBSTEPS = 12
-DISAGREE_COOLDOWN_S = 120.0
+DISAGREE_COOLDOWN_S = 900.0
 HEADING_COOLDOWN_S = 30.0
 
 SIM_SOURCE = DataSource(kind="synthetic", name="presence sensor simulator", note=SYNTHETIC_NOTE)
@@ -96,7 +96,7 @@ class PresenceService:
         self.pending_hw = Readings(t=0.0)
         self.real_csi: dict[str, CsiHint] = {}
         self.hint_traces: dict[str, list[tuple[float, str]]] = {}
-        self.last_disagree: dict[str, float] = {}
+        self.last_disagree: dict[str, tuple[str, float]] = {}
         self.last_heading: dict[str, tuple[str, float]] = {}
         self.obs = Observation()
         self.signature: tuple | None = None
@@ -405,7 +405,7 @@ class PresenceService:
             if heading is not None:
                 head = HeadingTo(room=heading.room, prob=round(heading.prob, 3), eta_s=round(heading.eta_s, 1))
                 self._trace_heading(p, cur_s, heading, t)
-            self._trace_disagreement(p, per, t)
+            self._trace_disagreement(p, cur_s, post, per, t)
             activity = self._activity(p, cur_s)
             out.append(
                 PresenceBelief(
@@ -460,7 +460,7 @@ class PresenceService:
         self.e.state.trace_refs[f"presence:{person}"] = tid
 
     def _trace_heading(self, person: str, cur: str, h: Any, t: float) -> None:
-        if h.prob < 0.6 or h.eta_s > 60:
+        if h.prob < 0.6 or h.eta_s > 60 or len(h.dist) < 2:
             return
         last = self.last_heading.get(person)
         if last is not None and last[0] == f"{cur}->{h.room}" and t - last[1] < HEADING_COOLDOWN_S * 10:
@@ -477,27 +477,36 @@ class PresenceService:
             data={"from": cur, "dist": {k: round(v, 3) for k, v in h.dist.items()}, "etaS": round(h.eta_s, 1)},
         )
 
-    def _trace_disagreement(self, person: str, per: dict[str, MethodPosterior], t: float) -> None:
-        confident = {}
-        for m, mp in per.items():
-            if not mp.enabled or not mp.probs:
-                continue
-            room = max(mp.probs, key=lambda r: mp.probs[r])
-            if mp.probs[room] >= 0.8:
-                confident[m] = room
-        if len(set(confident.values())) < 2:
+    def _trace_disagreement(
+        self, person: str, fused: str, post: np.ndarray, per: dict[str, MethodPosterior], t: float
+    ) -> None:
+        assert self.graph is not None
+        ble = per.get("ble")
+        if ble is None or not ble.enabled or not ble.probs:
             return
-        if t - self.last_disagree.get(person, -1e18) < DISAGREE_COOLDOWN_S:
+        ble_room = max(ble.probs, key=lambda r: ble.probs[r])
+        if ble_room == fused or ble.probs[ble_room] < 0.8 or post[self.graph.index[fused]] < 0.8:
             return
-        self.last_disagree[person] = t
+        key = f"{ble_room}|{fused}"
+        last = self.last_disagree.get(person)
+        if last is not None and (last[0] == key or t - last[1] < DISAGREE_COOLDOWN_S):
+            return
+        self.last_disagree[person] = (key, t)
+        support = {m: round(mp.probs.get(fused, 0.0), 3) for m, mp in per.items() if m != "ble" and mp.enabled}
         self.e.trace(
             "fuse",
             MODULE,
-            f"{person}: methods disagree ({', '.join(f'{m}={r}' for m, r in sorted(confident.items()))})",
-            detail="each method alone is confident about a different room; the hybrid weighs them by reliability",
+            f"{person}: BLE says {ble_room}, fused belief says {fused}",
+            detail="BLE alone is confident about another room (e.g. phone left behind or RSSI through a wall); "
+            "the anonymous methods outvote it",
             person=person,
+            room=fused if fused != AWAY else None,
             causes=[c for c in [self.e.state.trace_refs.get(f"presence:{person}")] if c],
-            data={"perMethod": confident},
+            data={
+                "ble": {ble_room: ble.probs[ble_room]},
+                "fused": {fused: round(float(post[self.graph.index[fused]]), 3)},
+                "support": support,
+            },
         )
 
     # api helpers ----------------------------------------------------------------------------------------
