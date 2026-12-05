@@ -47,6 +47,8 @@ Every signal carries a data-source badge; anything simulated is hatched and labe
 
 Also: the twin of a UK terrace with three housemates and seven named scenarios, the skills ladder and automation with causal traces, a survey of the 12 reference repositories (`docs/research/reference-repos.md`), a rewritten README.
 
+**Extra microphones (morning of 2026-12-05).** Any phone or second laptop becomes a microphone node through the `/node` page (`npm run dev:lan` for HTTPS on the LAN, QR code in Hardware > Phone as mic). The engine fuses nodes: the same sound from several nodes within 1.5 s is one event in the loudest confident room with every source listed. Verified with two Chromium nodes on a running-water clip (kitchen at -26 dBFS, bathroom 12 dB quieter): one WATER LEAK in the kitchen, confidence 0.99 from 0.95 and 0.94. The Apple Watch is a design note (`docs/APPLE_WATCH.md`), since watchOS cannot be built here.
+
 ## Decisions
 
 All of them, with reasons, are in `DECISIONS.md` (coordinator first, then by area). The ones you are most likely to care about:

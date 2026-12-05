@@ -201,6 +201,21 @@ room. Raw audio never reaches the engine.
   Room: `room` if it is a known room, else the room of the input whose `id`/`device` equals `device`, else the only
   microphone input, else the focused room, else the believed room of the first person. The same label + room within
   3 s is deduplicated (the previous event is returned). Response `AudioEventResponse { event, traceId }`.
+- Microphone nodes (phones or laptops running the `/node` page) add `{ nodeId, nodeName, levelDb, t }` (`levelDb` is the
+  node's RMS loudness in dBFS, `t` its epoch ms). A node's room is the room assigned to the hardware device with the
+  same id, else `room`. Each node report writes a `sense` trace (module `audio.fusion`). With one live node the event
+  is emitted at once as above, with `sources: [that node]`. With two or more live nodes the first report of a label
+  opens a 1.5 s window; every node reporting the same label inside it is merged into ONE `audio.event` whose room is
+  the node with the highest `confidence x 10^(levelDb/40)`, whose confidence is the noisy-or of the node confidences
+  (capped at 0.99), and whose `sources` lists `{ nodeId, nodeName, room, confidence, levelDb }` loudest first. A `fuse`
+  trace links the `sense` traces and is the cause of the event's `infer` trace; all callers in the window get the same
+  response (so the request waits up to 1.5 s). The same label is not emitted again home-wide for 3 s.
+- `POST /engine/audio/nodes/heartbeat` body `AudioNodeHeartbeat { nodeId, nodeName?, room?, levelDb?, listening? }`:
+  keeps a node live (pages send it every 3 s; `listening: false` removes it) and touches its hardware device.
+  Response as `GET /engine/audio/nodes`.
+- `GET /engine/audio/nodes`: `AudioNodesResponse { nodes: [{ nodeId, nodeName, room, lastSeen, levelDb?, lastLabel?,
+  lastConfidence?, lastHeard? }], windowS, staleS }`; a node not heard for 12 s is dropped. Node pages also register
+  themselves with `POST /engine/hardware/register { id: nodeId, kind: "microphone", label, firmware: "browser node" }`.
 - `GET /engine/audio/classes`: `AudioClassesResponse`; ids `running_water, dripping, kettle, door_slam, impact,
   washing_machine, washing_done, fridge_hum, glass_break, smoke_alarm, speech, other, fridge_anomaly` with
   `homeEvent` and `severity` (`alert`: leak, fall, glass, smoke; `warning`: drip, fridge_anomaly; else `info`).
@@ -211,7 +226,7 @@ room. Raw audio never reaches the engine.
 ### Bus topic `audio.event` and WebSocket `audio.event`
 
 Payload `AudioEvent { id, t, room, label, confidence, origin: "browser" | "twin", homeEvent: { kind, severity, message },
-topk?, fewShot?, source }`. `label` is the class id (or the taught name), `homeEvent.message` reads e.g.
+topk?, fewShot?, sources?, source }`. `label` is the class id (or the taught name), `homeEvent.message` reads e.g.
 `WATER LEAK · kitchen · 0.94` or `impact / possible fall · hall · 0.81`. Every event has an `infer` trace from module
 `audio.home-head`; twin events link `causes` to the twin's `sound` trace and carry `data.clip`, `data.truth`, `data.hit`.
 
@@ -222,7 +237,7 @@ above threshold on that clip, only a trace is written and no `audio.event` is em
 ### Modules
 
 `audio.home-head` (model, card with held-out `clipAccuracy`, `clipMacroF1`, `patchMacroF1`, `f1.<class>`, temporal and
-few-shot metrics) and `audio.twin-replay` (simulator).
+few-shot metrics), `audio.twin-replay` (simulator) and `audio.fusion` (algorithm, multi-microphone fusion).
 
 ## Presence (`homeostat/presence`)
 

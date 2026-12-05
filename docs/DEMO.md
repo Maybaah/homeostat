@@ -83,7 +83,9 @@ Eight steps, about twenty seconds each. Steps 1, 2, 3, 5, 7 and 8 have more than
 
 - **Set up by the tour:** nothing; the sound model runs in this tab.
 - **Do:** press `Enable microphone` and pour water next to the laptop, or press `Or play running water`. `Next`, then
-  name a sound and record five examples if there is time.
+  name a sound and record five examples if there is time. Optional: open the node page on a phone for a second
+  microphone (`npm run dev:lan`, scan the code in Hardware > Phone as mic); both then hear the tap and the home keeps
+  one event in the louder room.
 - **Say:** "Sound is classified in this tab by YAMNet with a small head trained on household clips. Audio never leaves
   the browser and speech frames are dropped. Water leak, kitchen. One microphone stands in for ten single-purpose
   sensors, and it learns a new sound from five examples. It is not perfect: its measured accuracy is on the page."

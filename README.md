@@ -147,6 +147,28 @@ Flash the ESP32 sketches in `firmware/` (BLE scanner, CSI node, ESP32-CAM fridge
 to hardware mode; see [firmware/README.md](firmware/README.md). Without boards, `tools/sim-devices/` registers and
 streams the same payloads: `uv run --project tools/sim-devices sim-devices --engine http://localhost:8000 --assign`.
 
+## Extra microphones: phones as nodes
+
+Any phone, tablet or second laptop on the same Wi-Fi becomes an extra microphone through its browser. It runs the same
+in-browser sound model and sends only `{ label, confidence, room, nodeId, nodeName, levelDb }`; the audio stays on the
+device. When several nodes hear the same sound within 1.5 s, the engine keeps one event in the room of the loudest
+confident node and lists every node that heard it (Hears view, "heard by").
+
+1. Start the engine as usual (`npm run dev:engine`), then the LAN dev server in a second terminal:
+   `npm run dev:lan`. It serves Vite on all interfaces over HTTPS with a self-signed certificate (only when
+   `HOMEOSTAT_LAN=1`, which the script sets), still proxies `/engine` to the local engine, and prints
+   `Microphone node: https://<LAN IP>:5173/node`. Browsers only open the microphone on HTTPS or localhost, hence the
+   certificate.
+2. Windows asks once whether Node.js may accept connections: allow it on private networks (or allow inbound TCP 5173).
+3. On the phone open the printed URL, or scan the QR code in Hardware > Add a device > Phone as mic. Accept the
+   certificate warning once ("Advanced > Proceed" on Android Chrome, "Show Details > visit this website" on iOS Safari).
+4. Pick the room (or pass it: `/node?room=kitchen&name=Ava's%20phone`) and tap `Start listening`.
+
+iOS Safari notes: audio only starts from a tap on the button (a user gesture); the page asks for a screen wake lock,
+and where it is not granted the screen must stay on, because Safari stops the microphone when the phone locks or the
+tab goes to the background. Keep the phone on a charger. An Apple Watch is not a node yet: see
+[docs/APPLE_WATCH.md](docs/APPLE_WATCH.md).
+
 ## What is real, what is simulated
 
 Metrics are held-out numbers from the model cards in `engine/artifacts/*/`.

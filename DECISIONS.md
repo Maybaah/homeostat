@@ -23,6 +23,7 @@ Taken during the unattended overnight run of 2026-12-05. One line each, with the
 - The shell agent and the hardware agent were not resumed: their deliverables were committed; the remaining verification is left to the integration pass.
 - The Gemini paths were verified against the team's deployed Worker (hackathon.maybaah.com) with bundled test photos and invented phrases, at most 30 requests: no local key exists and mocks had hidden two real failures.
 - Claude through the headless Claude Code CLI is the default LLM provider in the engine, Gemini through the Worker second, local third: requested by the user on the morning of 2026-12-05; the CLI needs no API key but only works on a machine where it is logged in.
+- Extra sound sources are phones running the /node page with multi-microphone fusion; a native Apple Watch app is a design note only: requested by the user on the morning of 2026-12-05, and watchOS cannot be built on this Windows machine.
 
 ## By area
 

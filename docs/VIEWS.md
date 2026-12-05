@@ -55,11 +55,14 @@ Triggers: a mini plan to drag a person, and buttons for kettle, tap, door slam, 
 - **Teach a sound**: name it, record 5 examples with progress, see it detected; list of taught sounds with `forget`.
 - "One microphone instead of 20 sensors": a grid of the sensors it replaces (leak sensor, door contact, fall detector, appliance status, smoke alarm listener, ...) that light up as their events are heard.
 - Which room this laptop is in.
+- **Microphone nodes** (shown while any is live): each phone running `/node` with its name, room, loudness in dBFS and what it heard last. A home event heard by several nodes shows "heard by" with each node's room, confidence and level, loudest first.
+- **`/node`** (no rail, phone-first): node name and room (or `?room=kitchen&name=Ava's phone`), one big `Start listening` button, the privacy line, a level bar and a 4 s spectrogram strip, the last detection and what the home was told, a screen wake lock, and retry with backoff when the engine is unreachable.
 
 ## 6. Hardware (focal: a device coming alive)
 
 - Mode switch twin / hardware.
-- **Setup flow**: choose a device (ESP32-CAM, BLE scanner, CSI node, power meter, this laptop's microphone) -> wiring and flashing instructions with the engine address filled in -> waiting for first contact (live) -> assign to a room -> calibration (walk the rooms for BLE fingerprints) -> live readings.
+- **Setup flow**: choose a device (ESP32-CAM, BLE scanner, CSI node, power meter, this laptop's microphone, phone as microphone) -> wiring and flashing instructions with the engine address filled in -> waiting for first contact (live) -> assign to a room -> calibration (walk the rooms for BLE fingerprints) -> live readings.
+- **Phone as microphone**: open the node page on the phone (the LAN URL as text and as a QR code drawn in the page, no external service; `npm run dev:lan` first) -> allow the microphone -> the node appears live -> assign the room. Node pages are listed in the device list as `microphone` devices.
 - Device list: online state, last seen, room, reading rate. A note on how to run the simulators.
 - **Fridge**: latest camera frame or an uploaded photo -> ingredients with confidence -> dish cards (uses, missing, minutes); a badge for the path that produced it (Gemini or local CLIP).
 
