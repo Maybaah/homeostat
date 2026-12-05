@@ -196,6 +196,36 @@ if (want("modes")) {
   await page.close();
 }
 
+if (want("times")) {
+  await post("/home/reset", { preset: "uk-terrace" });
+  await post("/twin/control", { action: "scenario", scenario: "light-conflict" });
+  await sleep(1500);
+  const page = await open(1440, 900);
+  const at = async (t, name, warm = 5000) => {
+    await post("/twin/control", { action: "seek", t });
+    await post("/twin/control", { action: "speed", speed: 20 });
+    await post("/twin/control", { action: "play" });
+    await sleep(warm);
+    await post("/twin/control", { action: "speed", speed: 1 });
+    await sleep(4000);
+    await scene(page, name);
+  };
+  await at("06:50", "t1-dawn");
+  await at("12:00", "t2-noon");
+  await at("17:40", "t3-dusk");
+  await post("/twin/control", { action: "scenario", scenario: "light-conflict" });
+  await sleep(9000);
+  await scene(page, "t4-night-exploded");
+  await shot(page, "t4-night-1440");
+  await page.getByRole("button", { name: "Explode floors" }).click();
+  await sleep(3500);
+  await scene(page, "t5-night-stacked");
+  await page.close();
+  const wide = await open(1920, 1080);
+  await shot(wide, "t6-night-1920");
+  await wide.close();
+}
+
 if (want("replay")) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
