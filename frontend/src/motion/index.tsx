@@ -39,7 +39,12 @@ export function useEnterSequence(root: RefObject<HTMLElement | null>, key: strin
   useLayoutEffect(() => {
     const host = root.current;
     if (!host || prefersReducedMotion()) return;
-    const items = Array.from(host.querySelectorAll<HTMLElement>("[data-enter]")).filter((el) => !el.parentElement?.closest("[data-enter]"));
+    let items = Array.from(host.querySelectorAll<HTMLElement>("[data-enter]")).filter((el) => !el.parentElement?.closest("[data-enter]"));
+    if (items.length < 2) {
+      let scope: Element = host;
+      while (scope.children.length === 1) scope = scope.children[0];
+      items = Array.from(scope.children).filter((el): el is HTMLElement => el instanceof HTMLElement);
+    }
     if (items.length === 0) return;
     const placed = items
       .map((el) => ({ el, rect: el.getBoundingClientRect() }))

@@ -1,5 +1,5 @@
 import type { ComfortDecisionDetail, ComfortDimension, Person, PersonComfort, Room } from "@hackathon418/shared";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -24,6 +24,9 @@ function Chart({ decision, people, ghost }: { decision: ComfortDecisionDetail; p
   const wrap = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0, rem: 16 });
   const [hover, setHover] = useState<number | null>(null);
+  const [whatIf, setWhatIf] = useState<number | null>(null);
+  const dragging = useRef(false);
+  useEffect(() => setWhatIf(null), [decision.room, decision.dimension]);
   useLayoutEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -77,18 +80,36 @@ function Chart({ decision, people, ghost }: { decision: ComfortDecisionDetail; p
   const path = (s: PersonComfort, ideal: number): string => `M${X(lo)} ${Y(cost(s, lo, ideal))}L${X(ideal)} ${Y(0)}L${X(hi)} ${Y(cost(s, hi, ideal))}`;
   const chipR = 0.72 * rem;
   const targetLeft = X(target) > m.l + pw * 0.62;
+  const valueAt = (e: { clientX: number; currentTarget: Element }): number | null => {
+    const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    return x >= m.l && x <= m.l + pw ? lo + ((x - m.l) / pw) * (hi - lo) : null;
+  };
+  const probe = hover ?? whatIf;
 
   return (
     <div
       ref={wrap}
-      className="relative h-full min-h-0 w-full"
+      className="relative h-full min-h-0 w-full select-none"
       data-tour="people-curves"
-      onMouseMove={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        setHover(x >= m.l && x <= m.l + pw ? lo + ((x - m.l) / pw) * (hi - lo) : null);
+      onPointerMove={(e) => {
+        const value = valueAt(e);
+        if (dragging.current) setWhatIf(Math.min(hi, Math.max(lo, value ?? (e.clientX < e.currentTarget.getBoundingClientRect().left + m.l ? lo : hi))));
+        setHover(dragging.current ? null : value);
       }}
-      onMouseLeave={() => setHover(null)}
+      onPointerDown={(e) => {
+        const value = valueAt(e);
+        if (value === null || e.button !== 0 || (e.target as Element).closest("button")) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        dragging.current = true;
+        setHover(null);
+        setWhatIf(value);
+      }}
+      onPointerUp={(e) => {
+        dragging.current = false;
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+      }}
+      onPointerLeave={() => !dragging.current && setHover(null)}
+      style={{ cursor: "ew-resize", touchAction: "none" }}
     >
       {w > 20 && h > 20 && (
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="block" role="img" aria-label={`Dissatisfaction of each person against the ${decision.dimension} target`}>
@@ -185,22 +206,49 @@ function Chart({ decision, people, ghost }: { decision: ComfortDecisionDetail; p
             </text>
           )}
           {hover !== null && <line x1={X(hover)} x2={X(hover)} y1={m.t} y2={m.t + ph} stroke="var(--ink-3)" strokeWidth={1} />}
+          {whatIf !== null && (
+            <g data-what-if>
+              <line x1={X(whatIf)} x2={X(whatIf)} y1={m.t - 0.5 * rem} y2={m.t + ph} stroke="var(--ink)" strokeWidth={1.5} strokeDasharray="5 4" />
+              <path d={`M${X(whatIf)} ${m.t - 1.3 * rem}l${0.42 * rem} ${0.5 * rem}l${-0.42 * rem} ${0.5 * rem}l${-0.42 * rem} ${-0.5 * rem}z`} fill="var(--well)" stroke="var(--ink)" strokeWidth={1.5} />
+              {stakes.map((st) => (
+                <circle key={st.person} cx={X(whatIf)} cy={Y(cost(st, whatIf, st.ideal))} r={0.26 * rem} fill="var(--well)" stroke={personColor(byId(st.person))} strokeWidth={2} />
+              ))}
+            </g>
+          )}
         </svg>
       )}
-      {hover !== null && (
+      {probe !== null && (
         <div
           className="pointer-events-none absolute z-10 rounded-panel border border-line-strong bg-raised px-3 py-2 text-meta text-ink shadow-float"
-          style={{ top: m.t + 0.4 * rem, left: X(hover) > w * 0.6 ? undefined : X(hover) + 12, right: X(hover) > w * 0.6 ? w - X(hover) + 12 : undefined }}
+          style={{ top: m.t + (hover === null ? 2.4 : 0.4) * rem, left: X(probe) > w * 0.6 ? undefined : X(probe) + 12, right: X(probe) > w * 0.6 ? w - X(probe) + 12 : undefined }}
+          data-what-if-readout
         >
-          <p className="readout font-semibold">at {formatTarget(hover, unit)}</p>
-          {stakes.map((s) => (
-            <p key={s.person} className="flex items-center gap-2">
-              <span className="size-2 rounded-full" style={{ background: personColor(byId(s.person)) }} />
-              {byId(s.person).name}
-              <span className="readout ml-auto pl-3">{cost(s, hover, s.ideal).toFixed(2)}</span>
-            </p>
-          ))}
+          <p className="readout font-semibold">{hover === null ? "what if" : "at"} {formatTarget(probe, unit)}</p>
+          {stakes.map((s) => {
+            const delta = cost(s, probe, s.ideal) - cost(s, decision.target, s.ideal);
+            return (
+              <p key={s.person} className="flex items-center gap-2">
+                <span className="size-2 rounded-full" style={{ background: personColor(byId(s.person)) }} />
+                {byId(s.person).name}
+                <span className="readout ml-auto pl-3">{cost(s, probe, s.ideal).toFixed(2)}</span>
+                {hover === null && <span className="readout w-12 text-right text-ink-3">{delta >= 0 ? "+" : "−"}{Math.abs(delta).toFixed(2)}</span>}
+              </p>
+            );
+          })}
+          {hover === null && <p className="mt-1 text-ink-3">A preview. Nothing in the home changes.</p>}
         </div>
+      )}
+      {whatIf !== null ? (
+        <button
+          type="button"
+          onClick={() => setWhatIf(null)}
+          className="absolute top-0 right-0 inline-flex h-8 items-center gap-1.5 rounded-control border border-line-strong bg-well px-3 text-meta font-medium text-ink hover:bg-hover"
+          style={{ cursor: "pointer" }}
+        >
+          Clear the what-if
+        </button>
+      ) : (
+        w > 20 && stakes.length > 0 && <p className="pointer-events-none absolute top-0 right-0 flex h-8 items-center text-meta text-ink-3">Drag across the chart to try another target</p>
       )}
     </div>
   );
