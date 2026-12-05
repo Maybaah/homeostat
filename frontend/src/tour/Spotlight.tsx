@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import type { TourSpot } from "./beats";
@@ -9,28 +9,62 @@ type Found = { box: Box; label: string };
 const PAD = 5;
 const POLL_MS = 150;
 
-function visibleBox(name: string): { box: Box; element: HTMLElement } | null {
-  for (const element of document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)) {
-    const r = element.getBoundingClientRect();
-    if (r.width >= 2 && r.height >= 2) return { box: { top: r.top, left: r.left, width: r.width, height: r.height }, element };
+const CLIPS = /(auto|scroll|hidden|clip)/;
+
+// The part of an element that is really on screen: its box cut by every clipping ancestor and by the viewport.
+function shownBox(element: HTMLElement): Box | null {
+  const r = element.getBoundingClientRect();
+  if (r.width < 2 || r.height < 2) return null;
+  let top = Math.max(0, r.top);
+  let left = Math.max(0, r.left);
+  let right = Math.min(window.innerWidth, r.right);
+  let bottom = Math.min(window.innerHeight, r.bottom);
+  for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (!CLIPS.test(style.overflowX + style.overflowY)) continue;
+    const c = node.getBoundingClientRect();
+    top = Math.max(top, c.top);
+    left = Math.max(left, c.left);
+    right = Math.min(right, c.right);
+    bottom = Math.min(bottom, c.bottom);
   }
-  return null;
+  const width = right - left;
+  const height = bottom - top;
+  if (width < 24 || height < 24 || width * height < r.width * r.height * 0.6) return null;
+  return { top, left, width, height };
+}
+
+// Only containers the user could scroll are moved: scrollIntoView would also shift panels that clip their content.
+function reveal(element: HTMLElement): void {
+  for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+    if (node.scrollHeight <= node.clientHeight + 1 || !/(auto|scroll)/.test(getComputedStyle(node).overflowY)) continue;
+    const r = element.getBoundingClientRect();
+    const c = node.getBoundingClientRect();
+    if (r.top < c.top) node.scrollTop += r.top - c.top - 8;
+    else if (r.bottom > c.bottom) node.scrollTop += Math.min(r.top - c.top - 8, r.bottom - c.bottom + 8);
+  }
 }
 
 // An anchor may name several elements joined by "+": the spotlight then frames all of them together.
-function measure(anchor: string, reveal: boolean): Box | null {
+function measure(anchor: string, mayReveal: boolean): Box | null {
   let top = Infinity;
   let left = Infinity;
   let right = -Infinity;
   let bottom = -Infinity;
   for (const name of anchor.split("+")) {
-    const hit = visibleBox(name);
-    if (!hit) continue;
-    if (reveal && (hit.box.top < 0 || hit.box.top + hit.box.height > window.innerHeight)) hit.element.scrollIntoView({ block: "nearest", inline: "nearest" });
-    top = Math.min(top, hit.box.top);
-    left = Math.min(left, hit.box.left);
-    right = Math.max(right, hit.box.left + hit.box.width);
-    bottom = Math.max(bottom, hit.box.top + hit.box.height);
+    for (const element of document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)) {
+      let box = shownBox(element);
+      if (!box && mayReveal) {
+        reveal(element);
+        box = shownBox(element);
+      }
+      if (!box) continue;
+      top = Math.min(top, box.top);
+      left = Math.min(left, box.left);
+      right = Math.max(right, box.left + box.width);
+      bottom = Math.max(bottom, box.top + box.height);
+      break;
+    }
   }
   if (!Number.isFinite(top)) return null;
   const t = Math.max(0, top - PAD);
@@ -43,15 +77,14 @@ const same = (a: Box, b: Box): boolean =>
 
 function useSpot(spots: TourSpot[]): Found | null {
   const [found, setFound] = useState<Found | null>(null);
-  const revealed = useRef<string | null>(null);
 
   useEffect(() => {
-    revealed.current = null;
+    const tried = new Set<string>();
     const read = () => {
       for (const spot of spots) {
-        const box = measure(spot.anchor, revealed.current !== spot.anchor);
+        const box = measure(spot.anchor, !tried.has(spot.anchor));
+        if (document.querySelector(`[data-tour="${spot.anchor.split("+")[0]}"]`)) tried.add(spot.anchor);
         if (!box) continue;
-        revealed.current = spot.anchor;
         setFound((current) => (current && current.label === spot.label && same(current.box, box) ? current : { box, label: spot.label }));
         return;
       }
