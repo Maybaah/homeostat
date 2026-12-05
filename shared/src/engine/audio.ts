@@ -21,6 +21,8 @@ export type Severity = "info" | "warning" | "alert";
 
 export type HomeEvent = { kind: HomeEventKind; severity: Severity; message: string };
 
+export type AudioEventSource = { nodeId: string; nodeName: string; room: string; confidence: number; levelDb?: number };
+
 export type AudioEvent = {
   id: string;
   t: string;
@@ -31,6 +33,7 @@ export type AudioEvent = {
   homeEvent?: HomeEvent;
   topk?: { label: string; confidence: number }[];
   fewShot?: boolean;
+  sources?: AudioEventSource[];
   source: DataSource;
 };
 
@@ -46,6 +49,25 @@ export type AudioEventRequest = {
   fewShot?: boolean;
   device?: string;
   classId?: string;
+  nodeId?: string;
+  nodeName?: string;
+  levelDb?: number;
+  t?: number;
 };
 
 export type AudioEventResponse = { event: AudioEvent; traceId: string };
+
+export type AudioNodeHeartbeat = { nodeId: string; nodeName?: string; room?: string; levelDb?: number; listening?: boolean };
+
+export type AudioNode = {
+  nodeId: string;
+  nodeName: string;
+  room: string;
+  lastSeen: string;
+  levelDb?: number;
+  lastLabel?: string;
+  lastConfidence?: number;
+  lastHeard?: string;
+};
+
+export type AudioNodesResponse = { nodes: AudioNode[]; windowS: number; staleS: number };

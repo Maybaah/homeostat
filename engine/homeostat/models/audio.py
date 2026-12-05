@@ -33,6 +33,14 @@ class LabelScore(Model):
     confidence: float
 
 
+class AudioEventSource(Model):
+    node_id: str
+    node_name: str
+    room: str
+    confidence: float
+    level_db: float | None = None
+
+
 class AudioEvent(Model):
     id: str
     t: str
@@ -43,6 +51,7 @@ class AudioEvent(Model):
     home_event: HomeEvent | None = None
     topk: list[LabelScore] | None = None
     few_shot: bool | None = None
+    sources: list[AudioEventSource] | None = None
     source: DataSource
 
 
@@ -64,8 +73,37 @@ class AudioEventRequest(Model):
     confidence: float
     topk: list[LabelScore] | None = None
     few_shot: bool | None = None
+    node_id: str | None = None
+    node_name: str | None = None
+    level_db: float | None = None
+    t: float | None = None
 
 
 class AudioEventResponse(Model):
     event: AudioEvent
     trace_id: str
+
+
+class AudioNodeHeartbeat(Model):
+    node_id: str
+    node_name: str | None = None
+    room: str | None = None
+    level_db: float | None = None
+    listening: bool | None = None
+
+
+class AudioNode(Model):
+    node_id: str
+    node_name: str
+    room: str
+    last_seen: str
+    level_db: float | None = None
+    last_label: str | None = None
+    last_confidence: float | None = None
+    last_heard: str | None = None
+
+
+class AudioNodesResponse(Model):
+    nodes: list[AudioNode]
+    window_s: float
+    stale_s: float
