@@ -120,7 +120,12 @@ def main() -> None:
                 "labelledItems": sum(len(v) for v in labels.values()),
             },
             "artifact": f"engine/artifacts/fridge/text_{main_r['model']}.npz + data/models/clip/{main_r['model']}",
-            "deployed": {"threshold": main_r["inSampleBest"]["threshold"], "minVotes": main_r["inSampleBest"]["minVotes"]},
+            "deployed": {
+                "model": main_r["model"],
+                "scales": main_r["scales"],
+                "threshold": float(main_r["inSampleBest"]["threshold"]),
+                "minVotes": int(main_r["inSampleBest"]["minVotes"]),
+            },
             "caveat": "Tiny evaluation set (10 images) labelled by the same agent that wrote the vocabulary; "
             "treat the numbers as a rough indication, not a benchmark.",
             "date": datetime.now(UTC).strftime("%Y-%m-%d"),

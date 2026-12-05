@@ -120,6 +120,22 @@ class LocalRecognizer:
         self.names: list[str] = []
         self.text: np.ndarray | None = None
 
+    @classmethod
+    def from_card(cls) -> LocalRecognizer:
+        import json
+        import os
+
+        deployed: dict = {}
+        card = ARTIFACTS / "card.json"
+        if card.exists():
+            deployed = json.loads(card.read_text(encoding="utf-8")).get("deployed", {})
+        return cls(
+            model=os.environ.get("HOMEOSTAT_FRIDGE_MODEL") or deployed.get("model", "clip-b32"),
+            threshold=float(deployed.get("threshold", 0.4)),
+            scales=tuple(deployed.get("scales", (0.4, 0.25))),
+            min_votes=int(deployed.get("minVotes", 1)),
+        )
+
     @property
     def available(self) -> bool:
         return self.vision_path.exists() and self.text_path.exists()
