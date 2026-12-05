@@ -1,0 +1,149 @@
+{
+  "id": "csi.pose_mmfi",
+  "task": "3D human pose (17 Human3.6M keypoints, root-relative) regressed from one Wi-Fi CSI frame",
+  "architecture": "per-sample normalisation in graph; input 3 antennas x 114 subcarriers x 10 packets as 342 channels x 10 steps; 2x Conv1d(128)+BN+ReLU, mean+max pool, MLP 256 -> 17x3",
+  "params": 260147,
+  "trainedOn": "MM-Fi E04 Wi-Fi CSI + 3D keypoint ground truth, subjects S31, S32, S33, all 27 actions",
+  "split": "subject-disjoint: train S31, S32, S33, test S34 (same room E04); fixed 25 epochs, no model selection on the test subject",
+  "metrics": {
+    "mpjpeMm": 134.6,
+    "pck@100mm": 52.9,
+    "pck@150mm": 69.1,
+    "meanPoseBaselineMpjpeMm": 124.2
+  },
+  "metricNotes": "Root-relative MPJPE over all frames of the held-out subject. meanPoseBaselineMpjpeMm predicts the training mean pose for every frame: the model is only useful where it beats that. Single room, 4 subjects: cross-room generalisation is not measured.",
+  "report": {
+    "test": {
+      "mpjpeMm": 134.6,
+      "pck@50mm": 30.0,
+      "pck@100mm": 52.9,
+      "pck@150mm": 69.1
+    },
+    "meanPoseBaseline": {
+      "mpjpeMm": 124.2,
+      "pck@50mm": 34.3,
+      "pck@100mm": 58.9,
+      "pck@150mm": 71.0
+    },
+    "perAction": {
+      "A01": {
+        "model": 114.8,
+        "meanPose": 110.8
+      },
+      "A02": {
+        "model": 108.3,
+        "meanPose": 91.8
+      },
+      "A03": {
+        "model": 122.5,
+        "meanPose": 121.3
+      },
+      "A04": {
+        "model": 117.4,
+        "meanPose": 106.3
+      },
+      "A05": {
+        "model": 122.3,
+        "meanPose": 114.0
+      },
+      "A06": {
+        "model": 132.2,
+        "meanPose": 130.2
+      },
+      "A07": {
+        "model": 127.6,
+        "meanPose": 80.5
+      },
+      "A08": {
+        "model": 99.3,
+        "meanPose": 90.4
+      },
+      "A09": {
+        "model": 172.6,
+        "meanPose": 151.7
+      },
+      "A10": {
+        "model": 198.0,
+        "meanPose": 160.1
+      },
+      "A11": {
+        "model": 105.7,
+        "meanPose": 88.2
+      },
+      "A12": {
+        "model": 200.3,
+        "meanPose": 156.8
+      },
+      "A13": {
+        "model": 98.3,
+        "meanPose": 96.4
+      },
+      "A14": {
+        "model": 132.5,
+        "meanPose": 110.5
+      },
+      "A15": {
+        "model": 134.3,
+        "meanPose": 123.6
+      },
+      "A16": {
+        "model": 137.4,
+        "meanPose": 120.6
+      },
+      "A17": {
+        "model": 127.2,
+        "meanPose": 108.9
+      },
+      "A18": {
+        "model": 119.8,
+        "meanPose": 120.6
+      },
+      "A19": {
+        "model": 221.0,
+        "meanPose": 232.9
+      },
+      "A20": {
+        "model": 122.7,
+        "meanPose": 122.1
+      },
+      "A21": {
+        "model": 120.1,
+        "meanPose": 122.8
+      },
+      "A22": {
+        "model": 136.5,
+        "meanPose": 132.6
+      },
+      "A23": {
+        "model": 132.8,
+        "meanPose": 127.0
+      },
+      "A24": {
+        "model": 131.4,
+        "meanPose": 135.7
+      },
+      "A25": {
+        "model": 144.5,
+        "meanPose": 152.1
+      },
+      "A26": {
+        "model": 125.3,
+        "meanPose": 110.4
+      },
+      "A27": {
+        "model": 128.9,
+        "meanPose": 134.2
+      }
+    },
+    "onnxMaxAbsDiff": 7.599592208862305e-07,
+    "trainFrames": 24057,
+    "testFrames": 8019,
+    "trainSeconds": 561.8,
+    "device": "cuda"
+  },
+  "artifact": "engine/artifacts/csi/pose_mmfi.onnx",
+  "sha256": "d59962ae77114dfc55284c08b6788cb876ab9d6fc439c0cfa759f47593a30052",
+  "script": "ml/csi/train_pose.py",
+  "seed": 7,
+  "date": "2026-12-05"
+}
