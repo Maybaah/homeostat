@@ -196,5 +196,33 @@ if (want("modes")) {
   await page.close();
 }
 
+if (want("replay")) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => problems.push(`pageerror: ${e.message.slice(0, 300)}`));
+  await page.goto(`${BASE}/?source=replay`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('[data-tour="home-house"][data-ready="true"]', { timeout: 60000 });
+  await sleep(6000);
+  await shot(page, "21-replay");
+  await page.close();
+}
+
+if (want("fps")) {
+  await stage("demo-day", "19:30");
+  const page = await open(1440, 900);
+  const frames = await page.evaluate(() => new Promise((resolve) => {
+    let n = 0;
+    const t0 = performance.now();
+    const tick = () => {
+      n += 1;
+      if (performance.now() - t0 < 4000) requestAnimationFrame(tick);
+      else resolve(n / 4);
+    };
+    requestAnimationFrame(tick);
+  }));
+  console.log("rAF per second while playing (SwiftShader, software GL):", frames);
+  await page.close();
+}
+
 console.log(problems.length ? `PROBLEMS\n${[...new Set(problems)].join("\n")}` : "console clean");
 await browser.close();

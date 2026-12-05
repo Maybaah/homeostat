@@ -161,7 +161,7 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
           const u = v.dot(up);
           const f = v.dot(back);
           seen.push([r, u, f]);
-          dist = Math.max(dist, f + Math.abs(r) / tanH, f + Math.abs(u) / (tanV * 0.86));
+          dist = Math.max(dist, f + Math.abs(r) / tanH, f + Math.abs(u) / (tanV * 0.82));
         }
         const a = seen.map(([r, , f]) => r / (dist - f));
         const b = seen.map(([, u, f]) => u / (dist - f));
