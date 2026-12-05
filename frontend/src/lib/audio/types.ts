@@ -27,6 +27,8 @@ export type ThresholdsFile = {
   silenceDb: number;
   fewShotThreshold: number;
   fridgeAnomaly: { mu: number[]; sd: number[]; suggestedThreshold?: number } | null;
+  temporalState?: number;
+  useTemporal?: boolean;
 };
 
 export type AudioFrame = {

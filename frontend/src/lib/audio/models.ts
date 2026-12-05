@@ -54,7 +54,7 @@ export async function runHead(m: LoadedModels, embedding: Float32Array): Promise
 export async function runTemporal(m: LoadedModels, embedding: Float32Array, state: Float32Array) {
   const out = await m.temporal!.run({
     embedding: new ort.Tensor("float32", embedding, [1, 1024]),
-    state: new ort.Tensor("float32", state, [1, 1, TEMPORAL_STATE]),
+    state: new ort.Tensor("float32", state, [1, 1, state.length]),
   });
   return { probs: (out.probs.data as Float32Array).slice(), state: (out.state_out.data as Float32Array).slice() };
 }

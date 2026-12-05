@@ -82,7 +82,7 @@ export function createAudioEngine(options: AudioEngineOptions = {}): AudioEngine
     return r.arrayBuffer();
   });
   const topK = options.topK ?? 5;
-  const useTemporal = options.temporal ?? true;
+  const useTemporal = options.temporal;
   const now = options.now ?? (() => Date.now());
   const store = options.store ?? defaultStore();
   const listeners = new Map<string, Set<(p: unknown) => void>>();
@@ -131,7 +131,7 @@ export function createAudioEngine(options: AudioEngineOptions = {}): AudioEngine
     if (!loading) {
       setStatus("loading");
       loading = (async () => {
-        models = await loadModels(base, fetchBytes, wasmPaths, useTemporal);
+        models = await loadModels(base, fetchBytes, wasmPaths, useTemporal ?? true);
         protos = await store.load().catch(() => []);
         setStatus("ready");
       })().catch((e: Error) => {
@@ -197,7 +197,9 @@ export function createAudioEngine(options: AudioEngineOptions = {}): AudioEngine
     const [{ scores, embedding }] = await runYamnet(m, [patch]);
     const head = await runHead(m, embedding);
     let probs: Float32Array;
-    if (m.temporal) {
+    if (m.temporal && (useTemporal ?? th.useTemporal ?? true)) {
+      const size = th.temporalState ?? TEMPORAL_STATE;
+      if (gru.length !== size) gru = new Float32Array(size);
       const r = await runTemporal(m, embedding, gru);
       gru = r.state;
       probs = r.probs;

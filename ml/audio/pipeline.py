@@ -53,13 +53,19 @@ class Pipeline:
             return {"frames": [], "detections": []}
         sc, em = self.yamnet.run(None, {"patches": p})
         hp = self.head.run(None, {"embeddings": em})[0]
-        state = np.zeros((1, 1, 64), np.float32)
+        state = np.zeros((1, 1, th.get("temporalState", 64)), np.float32)
+        use_temporal = th.get("useTemporal", True)
+        ema = None
         det = Detector()
         frames, dets = [], []
         si = classes.index("speech")
         for i in range(len(p)):
-            probs, state = self.temporal.run(None, {"embedding": em[i:i + 1], "state": state})
-            probs = probs[0]
+            if use_temporal:
+                probs, state = self.temporal.run(None, {"embedding": em[i:i + 1], "state": state})
+                probs = probs[0]
+            else:
+                ema = hp[i] if ema is None else 0.5 * hp[i] + 0.5 * ema
+                probs = ema
             start = i * F.HOP_SAMPLES
             seg = xp[start:start + F.MIN_SAMPLES].astype(np.float64)
             rms = 10 * np.log10(np.mean(seg ** 2) + 1e-12)
