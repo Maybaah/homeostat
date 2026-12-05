@@ -80,7 +80,10 @@ class MainsSynth:
         sec = t.hour * 3600 + t.minute * 60 + t.second
         return float(day[int(sec // SAMPLE_S) % len(day)])
 
-    def step(self, t: datetime) -> tuple[float, dict[str, float]]:
+    def step(self, t: datetime, splice: bool = True) -> tuple[float, dict[str, float]]:
+        if not splice:
+            truth = {a: e["w"] for a, e in self.extra.items()}
+            return self.base_w(t) + sum(truth.values()), truth
         if self.fridge_auto and "fridge" not in self.running:
             self._fridge_wait -= 1
             if self._fridge_wait <= 0:

@@ -335,6 +335,23 @@ class Check:
             f"in flows: {bool(fl)}"
         )
 
+    def beat5_kettle_scenario(self) -> tuple[bool, str]:
+        since = time.monotonic()
+        self.control(action="scenario", scenario="kettle")
+        self.control(action="speed", speed=4)
+        pf = until(
+            lambda: self.tap.find(
+                "power.frame",
+                lambda m: (m["frame"].get("truth") or {}).get("perAppliance", {}).get("kettle", 0) > 1000,
+                since,
+            ),
+            45,
+        )
+        if not pf:
+            return False, "kettle scenario: no kettle above 1 kW in power.frame truth within 180 s twin time"
+        w = pf["frame"]["truth"]["perAppliance"]["kettle"]
+        return True, f"truth kettle {w:.0f} W of {pf['frame']['aggregateW']:.0f} W at {pf['frame']['t']}"
+
     def beat6_eco(self) -> tuple[bool, str]:
         p0 = self.get("/energy/plan", eco=0)["plan"]
         p1 = self.get("/energy/plan", eco=1)["plan"]
@@ -435,6 +452,7 @@ def main() -> int:
         c.run("4", "'I'm too cold' changes the vector and the target", c.beat4_feedback)
         c.run("5", "moving a person yields a real-dataset csi.window", c.beat5_csi)
         c.run("5", "kettle in power.frame estimate and in flows", c.beat5_kettle)
+        c.run("5", "kettle scenario reaches the mains", c.beat5_kettle_scenario)
         c.run("6", "eco 0 vs 1 gives different plans with savings", c.beat6_eco)
         c.run("7", "running water -> WATER LEAK in the right room", c.beat7_leak)
         c.run("8", "device simulators register devices", lambda: c.beat8_devices(env))

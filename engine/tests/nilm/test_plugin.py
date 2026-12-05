@@ -76,3 +76,48 @@ def test_history_endpoint_and_hardware_readings():
     body = r.json()
     assert 0 < len(body["frames"]) <= 10 and body["frames"][-1]["aggregateW"] == 250.0
     assert client.get("/engine/power/card").json()["appliances"]["kettle"]["metrics"]["f1"] > 0
+
+
+def run_scenario(scenario: str, steps: int) -> tuple[list[PowerFrame], list[dict]]:
+    from homeostat.twin.scenarios import apply_scenario
+
+    e = Engine(seed=418, start="06:30", speed=10.0)
+    e.load_plugins(areas=["twin", "nilm"])
+    run_seconds(e, 5)
+    frames: list[PowerFrame] = []
+    detections: list[dict] = []
+    e.bus.on("power.frame", frames.append)
+    e.bus.on("nilm.appliance", detections.append)
+    apply_scenario(e.service("twin"), scenario)
+    for _ in range(steps):
+        e.step(1.0)
+    return frames, detections
+
+
+def kettle_reached_mains(frames: list[PowerFrame], detections: list[dict]) -> bool:
+    truth = max((f.truth.per_appliance.get("kettle", 0.0) for f in frames if f.truth), default=0.0)
+    return truth > 1000 and any(d["appliance"] == "kettle" and d["on"] for d in detections)
+
+
+def test_kettle_scenario_puts_the_kettle_on_the_mains():
+    assert kettle_reached_mains(*run_scenario("kettle", 120))
+
+
+def test_kettle_scenario_reapplied_mid_boil_still_reaches_the_mains():
+    from homeostat.twin.scenarios import apply_scenario
+
+    e = Engine(seed=418, start="15:40", speed=1.0)
+    e.load_plugins(areas=["twin", "nilm"])
+    run_seconds(e, 5)
+    frames: list[PowerFrame] = []
+    detections: list[dict] = []
+    e.bus.on("power.frame", frames.append)
+    e.bus.on("nilm.appliance", detections.append)
+    apply_scenario(e.service("twin"), "kettle")
+    for _ in range(120):
+        e.step(1.0)
+    assert kettle_reached_mains(frames, detections)
+
+
+def test_morning_rush_kettle_reaches_the_mains():
+    assert kettle_reached_mains(*run_scenario("morning-rush", 240))

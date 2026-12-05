@@ -1,16 +1,5 @@
 # Frontend final pass: blockers and workarounds
 
-## Kettle scenario does not reach the mains (engine, not fixed here)
-
-`POST /twin/control {action:"scenario", scenario:"kettle"}` marks the kettle on in `/twin/state`, but the power frames
-that follow show no kettle (`truthW` 0, aggregate about 260 W). A second `on` trigger while it is already on changes
-nothing. Switching it off and on again does splice a real activation (about 3.2 kW for about 80 s of twin time,
-whatever `durationS` says).
-
-Workaround in the tour (`boilKettle` in `frontend/src/tour/beats.ts`): off, then on, at 4x. Outside the tour the
-`Kettle` button on Senses works once the scenario's own kettle has been switched off, or in any other scenario.
-Likely cause: the scenario's appliance event is emitted before the NILM runtime resets for the time jump.
-
 ## NILM misattributes the first seconds of a boil
 
 For the first few samples of a kettle activation the washing-machine and dishwasher models also fire (Senses says

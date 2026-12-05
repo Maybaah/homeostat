@@ -277,15 +277,19 @@ def setup(engine: Engine) -> None:
             return
         step = timedelta(seconds=SAMPLE_S)
         nxt = clock["next"]
-        if nxt is not None and (nxt > now + step or now - nxt > step * MAX_SAMPLES_PER_TICK):
+        if clock.pop("restart", False) or (
+            nxt is not None and (nxt > now + step or now - nxt > step * MAX_SAMPLES_PER_TICK)
+        ):
             dis.reset()
             records.clear()
             nxt = None
+        backfill_until = None
         if nxt is None:
             nxt = now - step * WARMUP_SAMPLES
+            backfill_until = now - step
         samples = []
         while nxt <= now:
-            agg, truth = synth.step(nxt)
+            agg, truth = synth.step(nxt, splice=backfill_until is None or nxt > backfill_until)
             samples.append((nxt, agg, truth))
             nxt += step
         clock["next"] = nxt
@@ -321,6 +325,7 @@ def setup(engine: Engine) -> None:
 
     engine.bus.on("twin.appliance", on_appliance, priority=PRIORITY_SENSE)
     engine.bus.on("tick", on_tick, priority=PRIORITY_SENSE)
+    engine.bus.on("twin.reset", lambda _: clock.update(restart=True))
     engine.bus.on("hardware.reading", on_reading, priority=PRIORITY_SENSE)
     engine.provide("nilm", dis)
 
