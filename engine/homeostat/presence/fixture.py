@@ -38,7 +38,14 @@ def fixture_devices() -> list[Device]:
 
 def full_install(graph: RoomGraph) -> dict[str, set[str]]:
     rooms = set(graph.ids)
-    return {"ble": set(rooms), "thermal": set(rooms), "motion": set(rooms), "csi": set(rooms), "microphone": set(rooms), "power": {"hall"}}
+    return {
+        "ble": set(rooms),
+        "thermal": set(rooms),
+        "motion": set(rooms),
+        "csi": set(rooms),
+        "microphone": set(rooms),
+        "power": {"hall"},
+    }
 
 
 ACTIVITY_POSTURE = {
@@ -61,21 +68,51 @@ ACTIVITY_POSTURE = {
 
 TEMPLATES = {
     "ava": [
-        (0.0, "bedroom", "sleep"), (6.75, "bathroom", "wash"), (7.0, "bedroom", "dress"), (7.25, "kitchen", "breakfast"),
-        (7.75, "study", "work"), (10.5, "kitchen", "snack"), (10.75, "study", "work"), (12.5, "kitchen", "cook"),
-        (13.0, "living", "eat"), (13.5, "study", "work"), (17.5, "living", "relax"), (18.5, "kitchen", "cook"),
-        (19.25, "living", "eat"), (20.0, "living", "tv"), (22.5, "bathroom", "wash"), (22.75, "bedroom", "sleep"),
+        (0.0, "bedroom", "sleep"),
+        (6.75, "bathroom", "wash"),
+        (7.0, "bedroom", "dress"),
+        (7.25, "kitchen", "breakfast"),
+        (7.75, "study", "work"),
+        (10.5, "kitchen", "snack"),
+        (10.75, "study", "work"),
+        (12.5, "kitchen", "cook"),
+        (13.0, "living", "eat"),
+        (13.5, "study", "work"),
+        (17.5, "living", "relax"),
+        (18.5, "kitchen", "cook"),
+        (19.25, "living", "eat"),
+        (20.0, "living", "tv"),
+        (22.5, "bathroom", "wash"),
+        (22.75, "bedroom", "sleep"),
     ],
     "ben": [
-        (0.0, "bedroom", "sleep"), (6.5, "bathroom", "wash"), (6.85, "kitchen", "breakfast"), (7.3, "bedroom", "dress"),
-        (7.6, "hall", "out"), (7.65, AWAY, "out"), (17.75, "kitchen", "snack"), (18.0, "living", "relax"),
-        (19.0, "living", "eat"), (19.75, "kitchen", "clean"), (20.25, "living", "tv"), (23.0, "bathroom", "wash"),
+        (0.0, "bedroom", "sleep"),
+        (6.5, "bathroom", "wash"),
+        (6.85, "kitchen", "breakfast"),
+        (7.3, "bedroom", "dress"),
+        (7.6, "hall", "out"),
+        (7.65, AWAY, "out"),
+        (17.75, "kitchen", "snack"),
+        (18.0, "living", "relax"),
+        (19.0, "living", "eat"),
+        (19.75, "kitchen", "clean"),
+        (20.25, "living", "tv"),
+        (23.0, "bathroom", "wash"),
         (23.25, "bedroom", "sleep"),
     ],
     "cleo": [
-        (0.0, "bedroom", "sleep"), (8.0, "bathroom", "wash"), (8.3, "kitchen", "breakfast"), (8.8, "living", "read"),
-        (9.5, AWAY, "out"), (13.0, "kitchen", "snack"), (13.4, "study", "study"), (16.0, "living", "tv"),
-        (18.0, "kitchen", "cook"), (19.0, "living", "eat"), (20.0, "study", "study"), (22.0, "bathroom", "wash"),
+        (0.0, "bedroom", "sleep"),
+        (8.0, "bathroom", "wash"),
+        (8.3, "kitchen", "breakfast"),
+        (8.8, "living", "read"),
+        (9.5, AWAY, "out"),
+        (13.0, "kitchen", "snack"),
+        (13.4, "study", "study"),
+        (16.0, "living", "tv"),
+        (18.0, "kitchen", "cook"),
+        (19.0, "living", "eat"),
+        (20.0, "study", "study"),
+        (22.0, "bathroom", "wash"),
         (22.3, "bedroom", "sleep"),
     ],
 }
@@ -92,6 +129,7 @@ class Day:
     rooms: np.ndarray
     activities: list[list[str]]
     events: dict[int, list[dict]] = field(default_factory=dict)
+    postures: list[list[str]] | None = None
 
     @property
     def n_steps(self) -> int:
@@ -105,7 +143,7 @@ def _segments(person: str, rng: np.random.Generator) -> list[tuple[float, str, s
         segs.append((h * 3600 + jitter, room, act))
     segs.sort(key=lambda s: s[0])
     extra = []
-    for (s0, room, act), (s1, _, _) in zip(segs, segs[1:] + [(86400.0, "", "")]):
+    for (s0, room, act), (s1, _, _) in zip(segs, segs[1:] + [(86400.0, "", "")], strict=False):
         if act in ("sleep", "out") or room == AWAY:
             continue
         t = s0 + 600
@@ -149,10 +187,14 @@ def make_day(seed: int, graph: RoomGraph | None = None, start_h: float = 0.0, ho
             if act in APPLIANCE_FOR and room != AWAY:
                 k_on = max(k + 20, 0)
                 if 0 <= k_on < n:
-                    events.setdefault(k_on, []).append({"kind": "appliance", "appliance": APPLIANCE_FOR[act], "room": room, "on": True, "person": p})
+                    events.setdefault(k_on, []).append(
+                        {"kind": "appliance", "appliance": APPLIANCE_FOR[act], "room": room, "on": True, "person": p}
+                    )
                     off = k_on + (180 if APPLIANCE_FOR[act] in ("kettle", "shower") else 1200)
                     if off < n:
-                        events.setdefault(off, []).append({"kind": "appliance", "appliance": APPLIANCE_FOR[act], "room": room, "on": False})
+                        events.setdefault(off, []).append(
+                            {"kind": "appliance", "appliance": APPLIANCE_FOR[act], "room": room, "on": False}
+                        )
             if act in SOUND_FOR and room != AWAY:
                 k_s = k + int(rng.uniform(30, 120))
                 if 0 <= k_s < n:

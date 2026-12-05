@@ -4,15 +4,26 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .ble import TX_DBM_AT_1M, PathLoss, Receiver, expected_rssi, receivers_for_rooms
+from .ble import TX_DBM_AT_1M, PathLoss, Receiver, receivers_for_rooms
 from .graph import AWAY, RoomGraph
 from .hints import CsiHint, CsiSim, appliance_implies_person, sound_implies_person
 from .motion import MOTION_INTENSITY, PirSim
 from .thermal import BODY_DELTA_C, ThermalArraySim
 
-SYNTHETIC_NOTE = "Simulated sensor readings generated from the twin's ground truth; the fusion that consumes them is the same code as in hardware mode."
+SYNTHETIC_NOTE = (
+    "Simulated sensor readings generated from the twin's ground truth; "
+    "the fusion that consumes them is the same code as in hardware mode."
+)
 
-HOT_APPLIANCES = {"kettle": 7.0, "oven": 6.0, "hob": 8.0, "toaster": 5.0, "shower": 4.0, "electric_shower": 4.0, "hairdryer": 3.0}
+HOT_APPLIANCES = {
+    "kettle": 7.0,
+    "oven": 6.0,
+    "hob": 8.0,
+    "toaster": 5.0,
+    "shower": 4.0,
+    "electric_shower": 4.0,
+    "hairdryer": 3.0,
+}
 
 
 @dataclass
@@ -53,7 +64,14 @@ class PresenceSim:
     """Generates per-second sensor readings from the twin's per-person room truth. Everything here
     is synthetic and labelled as such; the evidence models and fusion it feeds are not."""
 
-    def __init__(self, graph: RoomGraph, devices: list[Device], installed: dict[str, set[str]], seed: int = 0, phone_left_rate_per_h: float = 0.25):
+    def __init__(
+        self,
+        graph: RoomGraph,
+        devices: list[Device],
+        installed: dict[str, set[str]],
+        seed: int = 0,
+        phone_left_rate_per_h: float = 0.25,
+    ):
         self.graph = graph
         self.rng = np.random.default_rng(seed)
         self.devices = devices
@@ -68,7 +86,10 @@ class PresenceSim:
                 self.pair_offset[(room, rx.id)] = self.rng.normal(0, 1.5 + 1.5 * (walls + floors))
         self.shadow: dict[tuple[str, str], float] = {}
         self.visit_offset: dict[str, float] = {}
-        self.thermal = {r: ThermalArraySim(graph.spec[r], self.rng) for r in installed.get("thermal", set()) if r in graph.spec}
+        self._geo: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+        self.thermal = {
+            r: ThermalArraySim(graph.spec[r], self.rng) for r in installed.get("thermal", set()) if r in graph.spec
+        }
         self.pir = PirSim(self.rng)
         self.csi = CsiSim(self.rng)
         self.pos: dict[str, tuple[float, float]] = {}
@@ -78,6 +99,21 @@ class PresenceSim:
         self.device_room: dict[str, tuple[str, tuple[float, float]] | None] = {}
         self.phone_left_rate = phone_left_rate_per_h / 3600.0
         self.hot: dict[str, tuple[str, float, float, float]] = {}
+
+    def _mu(self, room: str, xy: tuple[float, float], tx_dbm: float) -> np.ndarray:
+        geo = self._geo.get(room)
+        if geo is None:
+            rxy = np.array([rx.xy for rx in self.receivers]).reshape(-1, 2)
+            dz = np.array(
+                [(self.graph.spec[room].floor - self.graph.spec[rx.room].floor) * 2.6 for rx in self.receivers]
+            )
+            wf = np.array([self.graph.walls_between(room, rx.room) for rx in self.receivers]).reshape(-1, 2)
+            att = self.pl.wall_db * wf[:, 0] + self.pl.floor_db * wf[:, 1]
+            geo = (rxy, dz, att)
+            self._geo[room] = geo
+        rxy, dz, att = geo
+        d = np.sqrt((rxy[:, 0] - xy[0]) ** 2 + (rxy[:, 1] - xy[1]) ** 2 + dz**2)
+        return tx_dbm - 10 * self.pl.exponent * np.log10(np.maximum(d, 0.5)) - att
 
     def _spot(self, room: str) -> tuple[float, float]:
         r = self.graph.spec[room]
@@ -151,34 +187,42 @@ class PresenceSim:
             return None
         return tp.room, self.pos[d.person]
 
-    def step(self, t: float, dt: float, truth: dict[str, TruthPerson], events: list[dict] | None = None) -> Readings:
+    def step(
+        self, t: float, dt: float, truth: dict[str, TruthPerson], events: list[dict] | None = None, hints: bool = True
+    ) -> Readings:
         out = Readings(t=t)
         walking = self._move_people(t, dt, truth)
         self._devices(t, dt, truth)
         rho = float(np.exp(-dt / 8.0))
+        n_rx = len(self.receivers)
         for d in self.devices:
             loc = self.device_location(d, truth)
-            for rx in self.receivers:
-                key = (d.id, rx.id)
-                s = self.shadow.get(key, 0.0)
-                s = rho * s + np.sqrt(1 - rho**2) * self.rng.normal(0, 5.0)
-                self.shadow[key] = s
-                if loc is None:
-                    continue
-                room, xy = loc
-                carried = self.device_room.get(d.id) is None
-                body = self.visit_offset.get(d.id, -3.0) if carried else 0.0
-                mu = float(expected_rssi(self.graph, room, np.array(xy), rx, TX_DBM_AT_1M.get(d.kind, -60.0), self.pl)[0])
-                rssi = mu + self.tx_offset[d.id] + self.pair_offset[(room, rx.id)] + body + s + self.rng.normal(0, 3.0)
-                if rssi >= self.pl.sensitivity_dbm and self.rng.random() < self.pl.p_adv:
-                    out.ble.append((d.id, rx.id, round(float(rssi), 1)))
+            keys = [(d.id, rx.id) for rx in self.receivers]
+            s = np.array([self.shadow.get(k, 0.0) for k in keys])
+            s = rho * s + np.sqrt(1 - rho**2) * self.rng.normal(0, 5.0, n_rx)
+            for k, v in zip(keys, s, strict=False):
+                self.shadow[k] = float(v)
+            if loc is None or n_rx == 0:
+                continue
+            room, xy = loc
+            carried = self.device_room.get(d.id) is None
+            body = self.visit_offset.get(d.id, -3.0) if carried else 0.0
+            mu = self._mu(room, xy, TX_DBM_AT_1M.get(d.kind, -60.0))
+            pair = np.array([self.pair_offset[(room, rx.id)] for rx in self.receivers])
+            rssi = mu + self.tx_offset[d.id] + pair + body + s + self.rng.normal(0, 3.0, n_rx)
+            heard = (rssi >= self.pl.sensitivity_dbm) & (self.rng.random(n_rx) < self.pl.p_adv)
+            for rx, v, h in zip(self.receivers, rssi, heard, strict=False):
+                if h:
+                    out.ble.append((d.id, rx.id, round(float(v), 1)))
         occupants: dict[str, list[str]] = {}
         for p, tp in truth.items():
             if tp.room != AWAY:
                 occupants.setdefault(tp.room, []).append(p)
         intens: dict[str, list[float]] = {}
         for room, ps in occupants.items():
-            intens[room] = [MOTION_INTENSITY[intensity_for(truth[p].activity, truth[p].posture, walking.get(p, False))] for p in ps]
+            intens[room] = [
+                MOTION_INTENSITY[intensity_for(truth[p].activity, truth[p].posture, walking.get(p, False))] for p in ps
+            ]
         for ev in events or []:
             name = str(ev.get("appliance") or ev.get("sound") or "")
             room = ev.get("room")
@@ -202,17 +246,21 @@ class PresenceSim:
             nb_moving = any(max(intens.get(n, [0.0]) or [0.0]) >= 0.45 for n in self.graph.neighbors(room) if n != AWAY)
             acts = [truth[p].activity for p in occupants.get(room, [])]
             out.csi.append(self.csi.hint(room, intens.get(room, []), nb_moving, acts[0] if acts else None, t))
-        for ev in events or []:
+        for ev in events if hints else []:
             room = ev.get("room")
             if room is None:
                 continue
-            if ev.get("kind") == "appliance" and ev.get("on", True) and appliance_implies_person(str(ev.get("appliance", ""))):
+            if (
+                ev.get("kind") == "appliance"
+                and ev.get("on", True)
+                and appliance_implies_person(str(ev.get("appliance", "")))
+            ):
                 if self.installed.get("power") and self.rng.random() < 0.88:
                     out.hints.append(("nilm", room, str(ev.get("appliance"))))
             if ev.get("kind") == "sound" and sound_implies_person(str(ev.get("sound", ""))):
                 if room in self.installed.get("microphone", set()) and self.rng.random() < 0.8:
                     out.hints.append(("audio", room, str(ev.get("sound"))))
         mics = sorted(self.installed.get("microphone", set()))
-        if mics and self.rng.random() < dt / 5400.0:
+        if hints and mics and self.rng.random() < dt / 5400.0:
             out.hints.append(("audio", mics[int(self.rng.integers(len(mics)))], "door"))
         return out

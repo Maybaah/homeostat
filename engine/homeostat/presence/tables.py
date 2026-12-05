@@ -46,8 +46,12 @@ class EvidenceTables:
     csi: list[list[float]] = field(default_factory=_default_csi)
     hint_false: dict[str, float] = field(default_factory=lambda: {"nilm": 0.1, "audio": 0.2})
     hint_tau_s: float = 45.0
-    weights: dict[str, float] = field(default_factory=lambda: {"ble": 0.5, "thermal": 0.6, "motion": 0.6, "csi": 0.4, "nilm": 0.8, "audio": 0.6})
-    single_weights: dict[str, float] = field(default_factory=lambda: {"ble": 0.5, "thermal": 0.6, "motion": 0.6, "csi": 0.4, "nilm": 0.8, "audio": 0.6})
+    weights: dict[str, float] = field(
+        default_factory=lambda: {"ble": 0.5, "thermal": 0.6, "motion": 0.6, "csi": 0.4, "nilm": 0.8, "audio": 0.6}
+    )
+    single_weights: dict[str, float] = field(
+        default_factory=lambda: {"ble": 0.5, "thermal": 0.6, "motion": 0.6, "csi": 0.4, "nilm": 0.8, "audio": 0.6}
+    )
     fitted_on: str = "defaults"
 
     def thermal_lik(self, count: int) -> np.ndarray:

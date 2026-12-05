@@ -56,7 +56,9 @@ class BleModel:
     """Room likelihood from an RSSI vector: log-distance path loss with wall and floor
     attenuation over the room graph, or per-room fingerprints after a calibration walk."""
 
-    def __init__(self, graph: RoomGraph, receivers: list[Receiver], pl: PathLoss | None = None, left_behind: float = 0.05):
+    def __init__(
+        self, graph: RoomGraph, receivers: list[Receiver], pl: PathLoss | None = None, left_behind: float = 0.05
+    ):
         self.graph = graph
         self.receivers = receivers
         self.pl = pl or PathLoss()
@@ -87,7 +89,6 @@ class BleModel:
 
     def loglik(self, rssi: np.ndarray, tx_dbm: float = TX_DBM_AT_1M["phone"]) -> np.ndarray:
         """rssi: [K] dBm with NaN where the receiver did not hear the device. Returns [S] log-likelihood."""
-        g = self.graph
         seen = np.isfinite(rssi)
         if self.fingerprint is not None:
             fp = self.fingerprint
@@ -159,7 +160,8 @@ class RssiSmoother:
             h = self.history.get((device, rx))
             if not h:
                 continue
-            vals = [v for (ts, v) in h if t - ts <= self.stale_s]
+            vals = sorted(v for (ts, v) in h if t - ts <= self.stale_s)
             if vals:
-                out[k] = float(np.median(vals))
+                n = len(vals)
+                out[k] = vals[n // 2] if n % 2 else 0.5 * (vals[n // 2 - 1] + vals[n // 2])
         return out

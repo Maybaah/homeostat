@@ -19,8 +19,14 @@ from .sim import SYNTHETIC_NOTE, Device, PresenceSim, TruthPerson
 from .tables import C_MAX, K_MAX, METHODS, EvidenceTables, fit_confusion, fit_csi, fit_pir
 
 ARTIFACT_DIR = Path(__file__).resolve().parents[2] / "artifacts" / "presence"
-WEIGHT_GRID = (0.2, 0.35, 0.5, 0.7, 1.0)
+WEIGHT_GRID = (0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 1.0)
 HORIZONS = (10, 30)
+ARCHITECTURE = (
+    "Per-person HMM forward filter over rooms + away; transition matrix from the room graph (expm of a "
+    "dwell/adjacency generator); BLE log-distance path-loss likelihood with wall/floor attenuation (fingerprints in "
+    "hardware mode); thermal blob count, PIR decay, CSI, NILM and audio hints shared out by soft data association; "
+    "tempered per-method weights; heading-to = learned per-person per-hour Dirichlet habits x filter look-ahead."
+)
 
 
 def active_from_installed(installed: dict[str, set[str]]) -> dict[str, set[str]]:
@@ -48,7 +54,8 @@ def truth_at(day: Day, k: int) -> dict[str, TruthPerson]:
     out = {}
     for pi, p in enumerate(day.people):
         act = day.activities[pi][k]
-        out[p] = TruthPerson(room=day.graph.states[day.rooms[pi, k]], activity=act, posture=ACTIVITY_POSTURE.get(act, "standing"))
+        posture = day.postures[pi][k] if day.postures is not None else ACTIVITY_POSTURE.get(act, "standing")
+        out[p] = TruthPerson(room=day.graph.states[day.rooms[pi, k]], activity=act, posture=posture)
     return out
 
 
@@ -141,7 +148,7 @@ def change_points(day: Day, min_stay_s: int = 20) -> list[tuple[int, int, int]]:
         r = day.rooms[pi]
         ch = np.flatnonzero(r[1:] != r[:-1]) + 1
         bounds = list(ch) + [len(r)]
-        for a, b in zip(ch, bounds[1:]):
+        for a, b in zip(ch, bounds[1:], strict=False):
             if b - a >= min_stay_s:
                 out.append((pi, int(a), int(r[a])))
     return out
@@ -231,7 +238,9 @@ def name_of(cfg: dict[str, float]) -> str:
     return "+".join(m for m in METHODS if cfg.get(m, 0) > 0)
 
 
-def subset_configs(weights: dict[str, float], methods: tuple[str, ...] = METHODS, max_size: int = 3) -> list[dict[str, float]]:
+def subset_configs(
+    weights: dict[str, float], methods: tuple[str, ...] = METHODS, max_size: int = 3
+) -> list[dict[str, float]]:
     out = []
     for size in range(1, max_size + 1):
         for combo in itertools.combinations(methods, size):
@@ -248,6 +257,7 @@ class EvalSetup:
     devices: list[Device]
     installed: dict[str, set[str]]
     source: str
+    split: str = ""
 
 
 def fixture_setup(hours: float = 24.0, train_days: int = 7, start_h: float = 0.0) -> EvalSetup:
@@ -283,7 +293,9 @@ def evaluate(setup: EvalSetup, log=print) -> dict:
     t_start = time.perf_counter()
     defaults = EvidenceTables()
     log("calibration pass (fit sensor tables)")
-    cal = run_pass(setup.calib_day, setup.devices, setup.installed, [defaults.weights], defaults, sim_seed=11, collect_calib=True)
+    cal = run_pass(
+        setup.calib_day, setup.devices, setup.installed, [defaults.weights], defaults, sim_seed=11, collect_calib=True
+    )
     tables = fit_tables(cal.calib, defaults)
     log(f"  {cal.seconds:.0f}s")
     singles = [{m: w} for m in METHODS for w in WEIGHT_GRID]
@@ -297,7 +309,7 @@ def evaluate(setup: EvalSetup, log=print) -> dict:
         single_w[m] = singles[best][m]
     tables.single_weights = single_w
     log(f"  {r1.seconds:.0f}s single weights {single_w}")
-    scales = (0.3, 0.45, 0.6, 0.8, 1.0)
+    scales = (0.25, 0.4, 0.55, 0.7, 0.85, 1.0)
     hyb = [{m: single_w[m] * s for m in METHODS} for s in scales]
     r2 = run_pass(setup.calib_day, setup.devices, setup.installed, hyb, tables, sim_seed=11)
     best_scale = scales[int(np.argmax(log_score(r2)))]
@@ -323,7 +335,16 @@ def evaluate(setup: EvalSetup, log=print) -> dict:
     configs.append(dict(weights))
     hybrid_idx = len(configs) - 1
     log(f"test pass ({len(configs)} configurations)")
-    test = run_pass(setup.test_day, setup.devices, setup.installed, configs, tables, sim_seed=23, habits=habits, heading_config=hybrid_idx)
+    test = run_pass(
+        setup.test_day,
+        setup.devices,
+        setup.installed,
+        configs,
+        tables,
+        sim_seed=23,
+        habits=habits,
+        heading_config=hybrid_idx,
+    )
     log(f"  {test.seconds:.0f}s")
     acc = accuracy(setup.test_day, test)
     tacc = transition_accuracy(setup.test_day, test)
@@ -382,17 +403,18 @@ def write_card(result: dict, setup: EvalSetup, out_dir: Path = ARTIFACT_DIR) -> 
         }
     )
     card = {
-        "architecture": "Per-person HMM forward filter over rooms + away; transition matrix from the room graph (expm of a dwell/adjacency generator); "
-        "BLE log-distance path-loss likelihood with wall/floor attenuation (fingerprints in hardware mode); thermal blob count, PIR decay, CSI, "
-        "NILM and audio hints shared out by soft data association; tempered per-method weights; heading-to = learned per-person per-hour "
-        "Dirichlet habits x filter look-ahead.",
+        "architecture": ARCHITECTURE,
         "params": int(sum(len(v) for v in result["habits"].to_json()["c2"])),
         "trainedOn": setup.source,
-        "split": "sensor tables and method weights fitted on calibration day (seed 101); habits from 7 training days; metrics on held-out test day (seed 0)",
+        "split": setup.split,
         "metrics": {k: (round(v, 4) if isinstance(v, float) else v) for k, v in metrics.items()},
         "artifact": "engine/artifacts/presence/tables.json",
         "date": date.today().isoformat(),
-        "source": {"kind": "synthetic", "name": "Simulated BLE/thermal/PIR/CSI/hint readings from twin truth", "note": SYNTHETIC_NOTE},
+        "source": {
+            "kind": "synthetic",
+            "name": "Simulated BLE/thermal/PIR/CSI/hint readings from twin truth",
+            "note": SYNTHETIC_NOTE,
+        },
         "table": result["rows"],
         "heading": result["heading"],
         "steps": result["steps"],

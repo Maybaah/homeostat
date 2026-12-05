@@ -18,9 +18,40 @@ PERSON_APPLIANCES = {
     "desk_lamp": "study",
 }
 
-PERSON_SOUNDS = {"kettle", "door", "water", "tap", "pour", "running_water", "footsteps", "dishes", "cutlery", "toilet_flush", "shower", "speech", "glass", "impact", "fall", "drip"}
+PERSON_SOUNDS = {
+    "kettle",
+    "door",
+    "water",
+    "tap",
+    "pour",
+    "running_water",
+    "footsteps",
+    "dishes",
+    "cutlery",
+    "toilet_flush",
+    "shower",
+    "speech",
+    "glass",
+    "impact",
+    "fall",
+    "drip",
+}
 
-SOUND_FROM_HOME_EVENT = {"kettle": True, "door": True, "fall": True, "glass": True, "speech": True, "leak": False, "drip": False, "washing": False, "washing_done": False, "fridge": False, "fridge_anomaly": False, "smoke": False, "other": False}
+SOUND_FROM_HOME_EVENT = {
+    "kettle": True,
+    "door": True,
+    "fall": True,
+    "glass": True,
+    "speech": True,
+    "leak": False,
+    "drip": False,
+    "washing": False,
+    "washing_done": False,
+    "fridge": False,
+    "fridge_anomaly": False,
+    "smoke": False,
+    "other": False,
+}
 
 
 def appliance_room(appliance: str, room: str | None, kind_to_room: dict[str, str]) -> str | None:
@@ -55,14 +86,23 @@ class CsiSim:
     """Stand-in for the CSI presence classifier output on one room link (labelled synthetic).
     Moving people are detected well, still people weakly, and motion in an adjacent room leaks in."""
 
-    def __init__(self, rng: np.random.Generator, p_moving: float = 0.9, p_still: float = 0.7, p_empty: float = 0.12, leak: float = 0.15):
+    def __init__(
+        self,
+        rng: np.random.Generator,
+        p_moving: float = 0.9,
+        p_still: float = 0.7,
+        p_empty: float = 0.12,
+        leak: float = 0.15,
+    ):
         self.rng = rng
         self.p_moving = p_moving
         self.p_still = p_still
         self.p_empty = p_empty
         self.leak = leak
 
-    def hint(self, room: str, intensities: list[float], neighbour_moving: bool, activity: str | None, t: float) -> CsiHint:
+    def hint(
+        self, room: str, intensities: list[float], neighbour_moving: bool, activity: str | None, t: float
+    ) -> CsiHint:
         if intensities:
             moving = max(intensities)
             mean = self.p_still + (self.p_moving - self.p_still) * min(1.0, moving / 0.45)

@@ -30,7 +30,14 @@ class EvidenceBuilder:
     """Turns raw readings (simulated or from hardware ingest) into per-method likelihoods.
     `active[method]` is the set of rooms whose device for that method is installed and enabled."""
 
-    def __init__(self, graph: RoomGraph, people: list[str], devices: list[Device], active: dict[str, set[str]], tables: EvidenceTables):
+    def __init__(
+        self,
+        graph: RoomGraph,
+        people: list[str],
+        devices: list[Device],
+        active: dict[str, set[str]],
+        tables: EvidenceTables,
+    ):
         self.graph = graph
         self.people = list(people)
         self.devices = devices
@@ -103,7 +110,8 @@ class EvidenceBuilder:
                 LL[self.people.index(d.person)] += ll
                 any_dev = True
                 if obs is not None:
-                    obs.ble[d.id] = {rx: float(v) for rx, v in zip(self.ble.rx_ids, vec) if np.isfinite(v)}
+                    pairs = zip(self.ble.rx_ids, vec, strict=False)
+                    obs.ble[d.id] = {rx: float(v) for rx, v in pairs if np.isfinite(v)}
             if any_dev:
                 ev.identity["ble"] = LL
         tab = self.tables

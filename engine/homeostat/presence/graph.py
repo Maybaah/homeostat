@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
-from functools import cache
 
 import numpy as np
 from scipy.linalg import expm
@@ -82,6 +81,7 @@ class RoomGraph:
             self.state_adj[k, self.away] = self.state_adj[self.away, k] = True
         self.Q = self._generator()
         self._cache: dict[int, np.ndarray] = {}
+        self._grid: dict[tuple[str, int], np.ndarray] = {}
 
     def _hops(self) -> np.ndarray:
         n = self.n_rooms
@@ -181,12 +181,15 @@ class RoomGraph:
             h = 4
         return int(h) - floors if h >= floors else int(h), floors
 
-    @cache
     def grid_points(self, room: str, k: int = 4) -> np.ndarray:
+        key = (room, k)
+        if key in self._grid:
+            return self._grid[key]
         r = self.spec[room]
         xs = r.x + (np.arange(k) + 0.5) * r.w / k
         ys = r.y + (np.arange(k) + 0.5) * r.h / k
-        return np.array([(x, y) for x in xs for y in ys])
+        self._grid[key] = np.array([(x, y) for x in xs for y in ys])
+        return self._grid[key]
 
 
 def graph_from_state(rooms: list[dict], edges: list[dict], motion: MotionParams | None = None) -> RoomGraph:

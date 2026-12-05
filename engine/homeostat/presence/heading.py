@@ -44,7 +44,7 @@ class HabitModel:
         self.transitions += 1
 
     def observe_path(self, person: str, hour: int, prev: str | None, path: list[str]) -> str | None:
-        for a, b in zip(path[:-1], path[1:]):
+        for a, b in zip(path[:-1], path[1:], strict=False):
             self.observe(person, hour, prev, a, b)
             prev = a
         return prev
@@ -132,4 +132,5 @@ def predict_heading(
     m = graph.motion
     default = m.transit_dwell_s if graph.is_transit(cur) else (m.away_dwell_s if cur == "away" else m.dwell_s)
     eta = habits.eta(person, cur, hour, elapsed_s, default) if habits is not None else max(3.0, default - elapsed_s)
-    return Heading(room=nb[k], prob=float(score[k]), eta_s=float(eta), dist={n: float(s) for n, s in zip(nb, score)})
+    dist = {n: float(s) for n, s in zip(nb, score, strict=False)}
+    return Heading(room=nb[k], prob=float(score[k]), eta_s=float(eta), dist=dist)

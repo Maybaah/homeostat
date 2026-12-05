@@ -42,7 +42,12 @@ class ThermalArraySim:
         v = ((y - r.y) / r.h - 0.5) / c + 0.5
         return u * RES, v * RES
 
-    def frame(self, bodies: list[tuple[float, float, float]], hot: list[tuple[float, float, float]] = (), ambient: float | None = None) -> np.ndarray:
+    def frame(
+        self,
+        bodies: list[tuple[float, float, float]],
+        hot: list[tuple[float, float, float]] = (),
+        ambient: float | None = None,
+    ) -> np.ndarray:
         amb = self.p.ambient_c if ambient is None else ambient
         f = amb + self.fpn + self.gradient + self.rng.normal(0.0, self.p.noise_c, (RES, RES))
         s2 = 2 * self.p.blob_sigma_px**2
@@ -81,7 +86,9 @@ class ThermalCounter:
             k = 1 + (area - 1) // self.split_area if area >= self.split_area else 1
             total += k
             ys, xs = np.nonzero(sel)
-            blobs.append({"x": float(xs.mean()), "y": float(ys.mean()), "area": area, "peakC": round(peak, 2), "count": k})
+            blobs.append(
+                {"x": float(xs.mean()), "y": float(ys.mean()), "area": area, "peakC": round(peak, 2), "count": k}
+            )
         bg = ~ndimage.binary_dilation(mask)
         self.fpn[bg] += self.learn * (resid[bg])
         return total, blobs
