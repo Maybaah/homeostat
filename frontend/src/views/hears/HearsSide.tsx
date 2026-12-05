@@ -1,5 +1,5 @@
-import type { DataSource, Severity } from "@hackathon418/shared";
-import { CircleDot, Info, Trash2, TriangleAlert } from "lucide-react";
+import type { AudioEventSource, DataSource, Severity } from "@hackathon418/shared";
+import { CircleDot, Info, Smartphone, Trash2, TriangleAlert } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAudioEvents, useMode, useRooms } from "@/data";
@@ -8,11 +8,25 @@ import { cn } from "@/lib/utils";
 import { Panel, SourceBadge } from "@/primitives";
 import { audioSession, useAudioSession } from "./audioSession";
 import { BROWSER_SOURCE, prettyClass, REPLACED_SENSORS } from "./labels";
+import { useAudioNodes } from "./useAudioNodes";
 
 const EXAMPLES = 5;
 const CLIP_MS = 3000;
 
-type Row = { id: string; time: string; message: string; confidence: number; severity: Severity; kind: string; room: string; origin: string; source: DataSource };
+type Row = {
+  id: string;
+  time: string;
+  message: string;
+  confidence: number;
+  severity: Severity;
+  kind: string;
+  room: string;
+  origin: string;
+  source: DataSource;
+  sources?: AudioEventSource[];
+};
+
+const dbText = (db: number | undefined | null) => (db === undefined || db === null ? "" : ` ${Math.round(db)} dB`);
 
 function useHomeEventRows(): Row[] {
   const events = useAudioEvents();
@@ -31,8 +45,9 @@ function useHomeEventRows(): Row[] {
         severity: event.homeEvent?.severity ?? "info",
         kind: event.fewShot ? "custom" : (event.homeEvent?.kind ?? "other"),
         room: roomName(event.room),
-        origin: event.origin === "twin" ? "twin" : event.origin === "browser" ? "this tab" : "device",
+        origin: event.origin === "twin" ? "twin" : event.sources?.length ? `${event.sources.length} mic${event.sources.length === 1 ? "" : "s"}` : event.origin === "browser" ? "this tab" : "device",
         source: event.source,
+        sources: event.sources,
       }));
     const local = heard
       .filter((h) => h.delivery === "local" || h.delivery === "failed")
@@ -80,6 +95,31 @@ export function SensorGrid() {
   );
 }
 
+export function MicNodes() {
+  const nodes = useAudioNodes();
+  const rooms = useRooms();
+  if (nodes.length === 0) return null;
+  const roomName = (id: string) => rooms.find((r) => r.id === id)?.name ?? id;
+  return (
+    <Panel title="Microphone nodes" note="phones running /node; same sound merged into one event" className="shrink-0">
+      <ul data-tour="hears-nodes" className="flex flex-col">
+        {nodes.map((n) => (
+          <li key={n.nodeId} data-mic-node={n.nodeId} className="flex items-center gap-2 border-t border-line-soft py-1 first:border-t-0">
+            <Smartphone className="size-4 shrink-0 text-sound" aria-hidden />
+            <span className="min-w-0 flex-1 truncate text-label text-ink">
+              {n.nodeName} <span className="text-ink-2">· {roomName(n.room)}</span>
+            </span>
+            <span className="readout shrink-0 text-meta text-ink-2">{n.levelDb === undefined ? "–" : `${Math.round(n.levelDb)} dBFS`}</span>
+            <span className="readout w-40 shrink-0 truncate text-right text-meta text-ink-3">
+              {n.lastLabel ? `${prettyClass(n.lastLabel)} ${formatClock(n.lastHeard ?? n.lastSeen)}` : "nothing heard yet"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 export function HomeEvents() {
   const rows = useHomeEventRows();
   const mode = useMode();
@@ -93,7 +133,7 @@ export function HomeEvents() {
             const Icon = row.severity === "info" ? Info : TriangleAlert;
             const hasConfidence = /\d\.\d\d$/.test(row.message);
             return (
-              <li key={row.id} className="flex items-center gap-2 border-t border-line-soft py-1 first:border-t-0">
+              <li key={row.id} data-event-sources={row.sources?.map((s) => s.nodeId).join(",")} className="flex flex-wrap items-center gap-x-2 border-t border-line-soft py-1 first:border-t-0">
                 <span className="readout shrink-0 text-meta text-ink-3">{row.time}</span>
                 <Icon className={cn("size-4 shrink-0", row.severity === "alert" ? "text-crit" : row.severity === "warning" ? "text-warn" : "text-ink-3")} aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-label text-ink">
@@ -102,6 +142,22 @@ export function HomeEvents() {
                 </span>
                 <span className="shrink-0 text-meta text-ink-3">{row.origin}</span>
                 <SourceBadge source={row.source} size="dot" />
+                {row.sources && row.sources.length > 1 && (
+                  <span className="w-full truncate pl-[4.25rem] text-meta text-ink-3">
+                    heard by{" "}
+                    {row.sources.map((s, i) => (
+                      <span key={s.nodeId}>
+                        {i > 0 && ", "}
+                        <span className={i === 0 ? "text-ink-2" : undefined}>{s.nodeName}</span>
+                        <span className="readout">
+                          {" "}
+                          {s.room} {s.confidence.toFixed(2)}
+                          {dbText(s.levelDb)}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                )}
               </li>
             );
           })}

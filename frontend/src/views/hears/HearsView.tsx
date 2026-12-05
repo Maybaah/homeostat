@@ -7,7 +7,7 @@ import { useMode, useModules, useRooms } from "@/data";
 import { cn } from "@/lib/utils";
 import { Panel, SourceBadge } from "@/primitives";
 import { audioSession, useAudioSession, type Heard } from "./audioSession";
-import { HomeEvents, SensorGrid, TeachSound } from "./HearsSide";
+import { HomeEvents, MicNodes, SensorGrid, TeachSound } from "./HearsSide";
 import { BROWSER_SOURCE, melSource, MIC_PROBLEM, prettyClass, SEVERITY_WORD } from "./labels";
 import { MelSpectrogram } from "./MelSpectrogram";
 
@@ -345,6 +345,7 @@ export function HearsView() {
       </div>
       <div className="scroll-quiet flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
         <SensorGrid />
+        <MicNodes />
         <HomeEvents />
         <TeachSound />
       </div>
