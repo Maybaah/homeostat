@@ -173,7 +173,7 @@ Each area lists what must exist. "Fallback" is allowed only when the primary pat
 - Light and volume preferences: per-person vectors conditioned on time of day, room kind and activity.
 - Context shift: clothing (hoodie = higher clo) and activity change the ideal temperature through the model, not through a hard-coded rule; the shift is reported in `ComfortDecision.contextShift`.
 - Conflict resolution: with several people in a room, choose the target that minimizes the maximum weighted dissatisfaction (fairness), with a long-run fairness memory so the same person does not always lose. Publish per-person ideals, tolerances and dissatisfaction.
-- Chat feedback: text -> intent `{ person, dimension, direction, magnitude }`. Parse with Gemini structured output through the Worker when a key is configured, otherwise a deterministic parser in the engine. The update is a few gradient steps on that person's latent vector for the current context (room, measured value, time, clothing); record before/after.
+- Chat feedback: text -> intent `{ person, dimension, direction, magnitude }`. Parse with the best available LLM (Claude through the headless Claude Code CLI, then Gemini structured output through the Worker), otherwise a deterministic parser in the engine. The update is a few gradient steps on that person's latent vector for the current context (room, measured value, time, clothing); record before/after.
 
 ### 4.3 Wi-Fi CSI
 
@@ -208,7 +208,7 @@ Each area lists what must exist. "Fallback" is allowed only when the primary pat
 - `firmware/`: Arduino/PlatformIO sketches for (a) ESP32 BLE scanner posting RSSI of known beacons, (b) ESP32 CSI node (esp-csi), (c) ESP32-CAM (OV2640, AI-Thinker pinout, CH340 programmer board) serving and pushing JPEG frames. Each with a README: wiring, flashing, config.
 - `tools/sim-devices/`: scripts that emulate each device against the ingest API, so the setup flow can be demonstrated and tested without hardware.
 - Setup flow in the UI: pick device type -> flash/config instructions -> device appears when it first posts -> assign to room -> calibration (walk through rooms for BLE fingerprints) -> live readings.
-- Fridge: ESP32-CAM frame or uploaded photo -> ingredients -> dish ideas. With a Gemini key: Worker vision route with structured output. Without: local zero-shot recognition (CLIP) over a food vocabulary + recipe matching from a bundled open recipe set. The UI shows which path produced the answer.
+- Fridge: ESP32-CAM frame or uploaded photo -> ingredients -> dish ideas. With an LLM (Claude through the Claude Code CLI, else Gemini through the Worker): vision with structured output. Without: local zero-shot recognition (CLIP) over a food vocabulary + recipe matching from a bundled open recipe set. The UI shows which path produced the answer.
 
 ### 4.8 Frontend
 

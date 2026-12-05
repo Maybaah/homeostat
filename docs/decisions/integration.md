@@ -115,3 +115,55 @@ Dead Worker (`HOMEOSTAT_WORKER_URL=http://127.0.0.1:9`): "I'm too cold" -> deter
 unreachable at http://127.0.0.1:9 (ConnectError: All connection attempts failed); used the deterministic parser"; the
 numb-hands phrase -> 400 whose detail carries the same note; fridge-05 `path=gemini` -> 200 `local-clip` (11 items, 5
 dishes) with the same "Gemini not used" note.
+
+## Claude CLI provider
+
+Requested by the user on the morning of 2026-12-05: Claude through the headless Claude Code CLI (2.1.336) is the first
+provider for both LLM paths, Gemini through the Worker second, local third (`HOMEOSTAT_LLM`, `path=claude`).
+
+Command (prompt and image go on stdin as one stream-json user message, base64 image block for photos; cwd is a fresh
+empty temp directory; executable from `shutil.which("claude")` or `HOMEOSTAT_CLAUDE_BIN`, no shell):
+
+```
+claude -p --safe-mode --setting-sources "" --strict-mcp-config --disable-slash-commands --no-session-persistence
+  --tools "" --model haiku|sonnet --max-turns 2 --input-format stream-json --output-format stream-json --verbose
+  --include-hook-events --json-schema <schema> --system-prompt <system>
+```
+
+- `--bare` would skip hooks and plugins too but only accepts `ANTHROPIC_API_KEY` (no OAuth login), so it cannot use
+  the subscription; `--safe-mode` disables CLAUDE.md, skills, user plugins, hooks and MCP servers and keeps the login.
+- `--input-format stream-json` requires `--output-format stream-json`; plain `json` output was used for the first
+  text-only test and gives the same `result` event.
+- `--json-schema` makes the model answer through a `StructuredOutput` tool, so it needs 2 turns (`--max-turns 1` would
+  stop before the answer); the answer is `structured_output` on the `result` event.
+- Verified in the init event of real runs: tools `["StructuredOutput"]`, `mcp_servers: []`, no skills or slash
+  commands, only the CLI's own `@builtin` plugins, no hook events. The engine rejects an answer with a non-JSON line,
+  a hook event, another tool, an MCP server or a non-builtin plugin; a non-JSON answer is retried once.
+
+Calls: 10 CLI calls in total (2 to find the flags, 1 startup probe, 5 feedback, 2 photos; unit tests use a fake
+runner, tests and `tools/demo_check.py` run with `HOMEOSTAT_LLM=local`). Worker requests for the fall-through check: 3
+(13 in total with the Gemini section).
+
+Feedback via Claude (`claude-haiku-5-5`), engine on port 8045, next to Gemini from the section above:
+
+| Text | Claude intent | Claude | Gemini intent | Gemini |
+|---|---|---|---|---|
+| my hands are going numb in here, could you sort that out a little? (ava) | ava temperature +1 x0.5, ideal 18.0 -> 18.2 C | 3.5 s | ava temperature +1 x0.5 | 3.1 s |
+| I keep squinting at my screen in here (ava) | ava light -1 x1, 86.4 -> 71.6 % | 3.5 s | ava light -1 x1 | 1.9 s |
+| I can't hear myself think with that music on (ben) | ben volume -1 x1, 10.0 -> 7.0 % | 3.6 s | ben volume -1 x2 | 3.3 s |
+| cleo looks like she's about to turn into an icicle over there (ava) | cleo temperature +1 x2, 23.6 -> 24.9 C | 4.0 s | cleo temperature +1 x2 | 2.0 s |
+| it's not exactly toasty in here (ben) | ben temperature +1 x0.5, 20.4 -> 20.6 C | 3.5 s | ben temperature +1 x1 | 2.7 s |
+
+Fridge via Claude (`claude-sonnet-5-5`, `path=auto`):
+- fridge-01.jpg, 8.7 s: jam jars, cooking sauce, hot sauce, juice jug, malt beverage bottle, leftovers in containers,
+  eggs, margarine, bread, salad dressing; dishes Egg sandwich with hot sauce, Jam toast, Scrambled eggs with
+  leftovers, Glazed sauce chicken, French toast (Gemini: 7 items, 3 dishes, 10.1 s).
+- fridge-03.jpg, 9.5 s: lychee juice carton, cherry tomatoes, strawberries, lemon, butter or cheese block, jar of
+  preserves, bottled water, beer bottles, grapes, red berries in tray, ketchup, milk or dairy carton; dishes Tomato
+  Lemon Salad, Berry Fruit Salad, Lychee Berry Smoothie, Tomato Butter Toast (Gemini: 5 items, 2 dishes, 9.3 s).
+  Claude names items more literally ("jam jars", "juice jug") and lists more of them at lower confidence.
+
+Fall-through (`HOMEOSTAT_CLAUDE_BIN` pointing at a missing file, Worker = deployed): the numb-hands phrase went to
+Gemini (3.9 s, same intent) with note "Claude not used: claude CLI not found (...)"; fridge-05 `path=auto` went to
+Gemini (8 items, 43.1 s: a slow Gemini answer, which the old 45 s timeout would have cut); fridge-06 `path=claude`
+returned `local-clip` with "Claude not used: claude CLI not found (...); used the local model".

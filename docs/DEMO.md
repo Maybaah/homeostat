@@ -52,8 +52,8 @@ Eight steps, about twenty seconds each. Steps 1, 2, 3, 5, 7 and 8 have more than
 - **Do:** pick `Ava`, press `I'm too cold`.
 - **Say:** "Nobody fills in a settings page. 'I'm too cold' is parsed into who, which dimension, which way and how much,
   and nudges Ava's preference vector for this room, clothing and hour. You see the vector before and after, her ideal
-  moving and the room target following. The badge says whether Gemini or the local parser read the sentence."
-- **If it does not react:** without the Worker the engine waits a few seconds for Gemini before its own parser answers.
+  moving and the room target following. The badge says whether Claude, Gemini or the local parser read the sentence."
+- **If it does not react:** Claude or Gemini take 2-4 s; with neither available the engine's own parser answers at once.
   Type the sentence and press Enter if the quick button is greyed out.
 
 ## 5. No new sensors (Senses, then Metabolism)
@@ -97,9 +97,9 @@ Eight steps, about twenty seconds each. Steps 1, 2, 3, 5, 7 and 8 have more than
   pick a fridge photo. `Next` (Processes opens), open `Trace explorer` and click an `Act` event.
 - **Say:** "The same pipeline runs on real devices: this flow takes an ESP32 from wiring to live readings, and the
   simulators post to the same routes, badged synthetic. A fridge photo becomes ingredients and dish ideas, through
-  Gemini or a local CLIP model; the badge says which. And this is every backend process with its causes: each module
+  Claude, Gemini or a local CLIP model; the badge says which. And this is every backend process with its causes: each module
   with its status, data source and a model card of measured metrics, and any action traced back to the raw signal."
-- **If it does not react:** without a Gemini key the local CLIP path answers, more slowly and more roughly: say so. If
+- **If it does not react:** without Claude or Gemini the local CLIP path answers, more slowly and more roughly: say so. If
   a trace event has no chain, pick a newer `Act` event; old causes leave the 400-event buffer.
 
 ## If the engine dies mid-demo

@@ -316,10 +316,12 @@ automation uses `target / 100` as the output level. People routes (incl. clothin
 | GET | `/comfort/preferences` | | `ComfortPreferencesResponse`: per person the 6-d thermal latent, summary, confidence, light/volume bucket offsets, last 20 updates; fairness ledger |
 | POST | `/comfort/reset` | | `{ok: true}`; restores every person's initial vectors and clears the ledger (demo repeatability) |
 
-Feedback parsing: if the Worker at `HOMEOSTAT_WORKER_URL` (default `http://localhost:8787`) answers
-`GET /api/health` with `key: true`, the text goes to `POST /api/json` with a JSON schema (Gemini structured output,
-`parser: "gemini"`); otherwise, or on any error, the deterministic English parser is used (`parser: "deterministic"`)
-and the Worker is skipped for 60 s. Direction `+1` means the person wants more (warmer, brighter, louder); magnitude
+Feedback parsing: providers in `HOMEOSTAT_LLM` order (`auto`: Claude through the headless Claude Code CLI,
+`parser: "claude-cli"`; then Gemini structured output through the Worker at `HOMEOSTAT_WORKER_URL` when
+`GET /api/health` reports `key: true`, `parser: "gemini"`; then the deterministic English parser,
+`parser: "deterministic"`). `parserNote` says why an earlier provider was skipped (exception type, HTTP status, start
+of the body); a failed Worker is skipped for 60 s, a failed CLI for 10 minutes. A 4xx for unparseable text carries the
+same note. Direction `+1` means the person wants more (warmer, brighter, louder); magnitude
 0.5 (a bit), 1, 2 (freezing, way too...).
 
 Learning: only `/feedback` teaches preferences; automation writes and the room's own actuation never do.
@@ -401,18 +403,22 @@ assignment, door/button photos and calibration steps are traced.
 
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| POST | `/fridge/analyze?path=auto\|gemini\|local` | raw image body (`Content-Type: image/*`), or `FridgeAnalyzeRequest` `{image?: base64 or data URL}`; with no image the latest camera frame is used (409 if none) | `FridgeAnalyzeResponse` |
-| GET | `/fridge/status` | | `{gemini: {available, reason, worker}, local: {available, model, missing}, recipes}` |
+| POST | `/fridge/analyze?path=auto\|claude\|gemini\|local` | raw image body (`Content-Type: image/*`), or `FridgeAnalyzeRequest` `{image?: base64 or data URL}`; with no image the latest camera frame is used (409 if none) | `FridgeAnalyzeResponse` |
+| GET | `/fridge/status` | | `{llm, claude: {available, reason, model}, gemini: {available, reason, worker}, local: {available, model, missing}, recipes}` |
 | GET | `/fridge/card` | | `engine/artifacts/fridge/card.json` |
 
-`FridgeAnalysis`: `path` says who produced it (`gemini`, `local-clip`, or `fallback` = nothing available, empty lists),
+`FridgeAnalysis`: `path` says who produced it (`claude-cli`, `gemini`, `local-clip`, or `fallback` = nothing available, empty lists),
 `ingredients: [{name, confidence, box?: {x, y, w, h} (fractions)}]`, `dishes: [{name, uses, missing, minutes?, steps?,
 url?, coverage?}]`, `imageSource` (`upload` | `camera`), `imageUrl` for camera frames, `note` (why a path was skipped),
-`model`, `source` (`api` for Gemini, `dataset` for local CLIP + bundled recipes, `synthetic` for `fallback`; the
-photo's own origin, `browser` upload or `live-hardware` camera, is on the `sense` trace). `auto` tries Gemini through the Worker (`HOMEOSTAT_WORKER_URL`, default
-`http://localhost:8787`; used when `GET /api/health` reports a key) and falls back to the local path. Identical images
+`model`, `source` (`api` for Claude or Gemini, with the model in `note`, `dataset` for local CLIP + bundled recipes, `synthetic` for `fallback`; the
+photo's own origin, `browser` upload or `live-hardware` camera, is on the `sense` trace). `auto` tries the providers in `HOMEOSTAT_LLM` order: Claude through the Claude Code CLI
+(`sonnet`, image as a base64 block, 90 s timeout), then Gemini through the Worker (`HOMEOSTAT_WORKER_URL`, default
+`http://localhost:8787`; used when `GET /api/health` reports a key), then the local path. `path=claude` or
+`path=gemini` force one provider; if it fails the local result comes back with the reason in `note` (503 only when no
+local recogniser exists). Identical images
 are answered from a 16-entry cache. Modules: `fridge.clip` (model card with measured precision/recall),
-`fridge.recipes` (algorithm), `fridge.gemini` (model, `ready` only while the Worker has a key). Bus `fridge.analysis`.
+`fridge.recipes` (algorithm), `fridge.gemini` (model, `ready` only while the Worker has a key), `llm.claude` (model, shared with the chat parser,
+`ready` after the startup probe of the CLI). Bus `fridge.analysis`.
 
 ## Energy, forecasting, optimizer, flows (`homeostat/energy`)
 

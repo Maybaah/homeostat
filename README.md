@@ -76,7 +76,7 @@ market cache, recipes). Optional fetches for a fresh clone:
 | --- | --- | --- |
 | CLIP image weights for the local fridge path (~330 MB, `data/models/clip/`) | `uv run --project engine python -m homeostat.fridge.fetch_model` | the fridge uses Gemini through the Worker if a key is set, else returns an empty analysis with a note saying which command to run |
 | Fresh Agile prices, carbon intensity and weather | `uv run --project engine python -m homeostat.energy.market` | the committed cache for the demo day (2026-12-04) is used |
-| Gemini key in `backend/.dev.vars` | see above | comfort feedback uses the deterministic parser, fridge uses the local CLIP path |
+| A logged-in Claude Code CLI, or a Gemini key in `backend/.dev.vars` | see LLM providers below | comfort feedback uses the deterministic parser, fridge uses the local CLIP path |
 
 On PowerShell use `npm.cmd` / `npx.cmd` if scripts are blocked. If `npm install` reports blocked install scripts, run
 `npm install-scripts approve esbuild workerd` and `npm rebuild`.
@@ -100,6 +100,33 @@ The Worker serves the built frontend and the `/api/*` routes (`/api/health`, `/a
 through the official `@google/genai` SDK with `gemini-3.8-flash`, falling back to `gemini-3.5-flash` and
 `gemini-2.5-flash` when overloaded (`backend/src/ai/gemini.ts`). Store the key for deploys with
 `cd backend && npx wrangler secret put GEMINI_API_KEY`.
+
+## LLM providers
+
+Two engine paths use an LLM: chat feedback intent parsing (`engine/homeostat/comfort/parser.py`) and fridge photo
+recognition (`engine/homeostat/fridge/`). Providers are tried in this order, each falling through with a note in the
+response that says why:
+
+1. `claude-cli`: Claude through the headless Claude Code CLI (`claude -p`, `engine/homeostat/llm/claude_cli.py`),
+   `haiku` for chat, `sonnet` for photos. No API key: it only works on a machine where `claude` is installed and logged
+   in, and every call spends that account's subscription quota. It runs in an empty temp directory with `--safe-mode
+   --setting-sources "" --strict-mcp-config --disable-slash-commands --no-session-persistence --tools ""`, a JSON
+   schema (`--json-schema`), `--max-turns 2`, and timeouts of 30 s (chat) and 90 s (photo); answers that show hooks,
+   plugins, MCP servers or extra tools are rejected. The engine probes it once at startup and backs off 10 minutes
+   after a failure; it is only called on a chat message or a fridge analysis.
+2. `gemini`: Gemini structured output through the Worker's `POST /api/json` (`HOMEOSTAT_WORKER_URL`, default
+   `http://localhost:8787`; the team's deployed Worker at https://hackathon.maybaah.com has a key).
+3. Local: the deterministic English parser and the CLIP recogniser.
+
+| Env | Default | Meaning |
+|---|---|---|
+| `HOMEOSTAT_LLM` | `auto` | `auto` (Claude, Gemini, local), `claude`, `gemini` or `local` (tests and `tools/demo_check.py` force `local`) |
+| `HOMEOSTAT_CLAUDE_BIN` | `claude` on `PATH` | path to the CLI executable |
+| `HOMEOSTAT_WORKER_URL` | `http://localhost:8787` | Worker for the Gemini path |
+
+`POST /engine/fridge/analyze?path=auto|claude|gemini|local` picks a provider per request. The deployed Worker cannot
+run the CLI: Claude there would need an Anthropic API key and a Claude route in `backend/` (the old Claude Worker code
+is in git history before commit "Switch AI backend from Claude to Gemini").
 
 ## Tests and the demo check
 
