@@ -64,7 +64,22 @@ export type ComfortDecision = {
   source?: DataSource;
 };
 
-export type ComfortResponse = { decisions: ComfortDecision[] };
+export type ComfortCurves = {
+  grid: number[];
+  /** per person: weight * |x - ideal| / tolerance sampled on grid */
+  curves: Record<string, number[]>;
+};
+
+export type FairnessEntry = { balance: number; weight: number };
+
+/** GET /comfort and POST /feedback return this superset; the `comfort` WS message carries plain ComfortDecision. */
+export type ComfortDecisionDetail = ComfortDecision & {
+  measured?: number | null;
+  curves?: ComfortCurves;
+  ledger?: Record<string, FairnessEntry>;
+};
+
+export type ComfortResponse = { decisions: ComfortDecisionDetail[] };
 
 export type FeedbackRequest = { person: string; text: string; room?: string };
 
@@ -82,6 +97,42 @@ export type FeedbackResponse = {
   before: PreferenceVector;
   after: PreferenceVector;
   traceId: string;
+  changed?: boolean;
+  idealBefore?: number;
+  idealAfter?: number;
+  measured?: number;
+  unit?: string;
+  /** light/volume context bucket `roomKind|timeBucket|activityGroup` that was updated */
+  bucket?: string;
+  /** why the Worker parser was not used, if it was not */
+  parserNote?: string;
+  decisions?: ComfortDecisionDetail[];
+};
+
+export type LevelPreferenceDump = {
+  dimension: ComfortDimension;
+  unit: string;
+  personBias: number;
+  toleranceFrac: number;
+  globalOffset: number;
+  offsets: Record<string, number>;
+  observations: number;
+};
+
+export type ComfortPreferencesResponse = {
+  people: Record<
+    string,
+    {
+      latent: number[];
+      summary: PreferenceSummary;
+      confidence: number;
+      light: LevelPreferenceDump;
+      volume: LevelPreferenceDump;
+      updates: PrefUpdate[];
+    }
+  >;
+  ledger: Record<string, Record<string, FairnessEntry>>;
+  units: Record<string, string>;
 };
 
 export type CreatePersonRequest = {
