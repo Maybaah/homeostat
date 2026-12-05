@@ -485,15 +485,18 @@ share of seconds where the filter MAP equals twin truth (incl. `away`); change-w
 
 | Methods | Accuracy | Change-window | Median latency |
 | --- | --- | --- | --- |
-| ble | 0.881 | 0.750 | 4 s |
-| thermal | 0.532 | 0.210 | (70 % of changes missed) |
-| motion | 0.437 | 0.407 | 2 s (39 % missed) |
-| csi | 0.462 | 0.306 | 1 s (48 % missed) |
-| nilm | 0.268 | 0.205 | |
-| audio | 0.225 | 0.179 | |
-| ble+motion (best pair) | 0.945 | 0.811 | 4 s |
-| ble+motion+csi (best triple) | 0.958 | 0.857 | 2.5 s |
-| all six | 0.903 | 0.865 | 2 s |
+| ble | 0.796 | 0.798 | 4 s |
+| thermal | 0.362 | 0.135 | 1 s (80 % missed) |
+| motion | 0.333 | 0.456 | 1.5 s (41 % missed) |
+| csi | 0.361 | 0.238 | 0 s (61 % missed) |
+| nilm | 0.273 | 0.191 | 0 s (66 % missed) |
+| audio | 0.261 | 0.211 | 0 s (61 % missed) |
+| ble+motion (best pair) | 0.921 | 0.822 | 4 s |
+| ble+motion+csi (best triple) | 0.944 | 0.866 | 2 s |
+| all six (default hybrid) | 0.954 | 0.870 | 2 s |
 
-Heading-to top-1 (next room entered, every second within H s before a change): 10 s 0.902, 30 s 0.872 (graph-uniform
-chance 0.482 / 0.552; motion model alone 0.478 / 0.529; habits alone 0.904 / 0.873). ETA median abs error 170 s.
+Hybrid weights are fitted so that no method lowers calibration-day accuracy (core subset, then each other method added
+at the best non-degrading tempering factor); the card's `bestSubset` / `hybridMethods` and `acc_best_subset` make the
+comparison explicit. Heading-to top-1 (next room entered, every second within H s before a change): 10 s 0.866, 30 s
+0.835 (graph-uniform chance 0.482 / 0.552; motion model alone 0.427 / 0.504; habits alone 0.866 / 0.846). ETA median
+abs error 208 s.

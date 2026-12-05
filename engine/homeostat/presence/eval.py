@@ -25,7 +25,8 @@ ARCHITECTURE = (
     "Per-person HMM forward filter over rooms + away; transition matrix from the room graph (expm of a "
     "dwell/adjacency generator); BLE log-distance path-loss likelihood with wall/floor attenuation (fingerprints in "
     "hardware mode); thermal blob count, PIR decay, CSI, NILM and audio hints shared out by soft data association; "
-    "tempered per-method weights; heading-to = learned per-person per-hour Dirichlet habits x filter look-ahead."
+    "per-method tempering weights fitted so that no method lowers calibration-day accuracy; "
+    "heading-to = learned per-person per-hour Dirichlet habits x filter look-ahead."
 )
 
 
@@ -308,6 +309,52 @@ def train_habits_from_truth(days: list[Day]) -> HabitModel:
     return habits
 
 
+ADD_FACTORS = (0.05, 0.15, 0.35, 0.7, 1.0)
+
+
+def fit_non_degrading(setup: EvalSetup, tables: EvidenceTables, base: dict[str, float], cache: list, log) -> dict:
+    """Pick the hybrid weights so that no method can lower calibration-day room accuracy.
+
+    1. Every subset (size 1-3 and all six) at the base weights; the most accurate one is the core.
+    2. Each method outside the core is added alone at a tempering factor in ADD_FACTORS; the factor with the best
+       objective among those that keep accuracy >= the core's is kept, otherwise the method gets weight 0.
+    3. The combined config, plus each addition dropped in turn, is checked once more; the most accurate config
+       that is still >= the core wins (ties go to the one with more methods)."""
+    day = setup.calib_day
+
+    def run(cfgs: list[dict[str, float]]) -> tuple[np.ndarray, np.ndarray]:
+        r = run_pass(day, setup.devices, setup.installed, cfgs, tables, sim_seed=11, cache=cache)
+        return accuracy(day, r), objective(day, r)
+
+    subsets = subset_configs(base)
+    acc_a, obj_a = run(subsets)
+    core_i = max(range(len(subsets)), key=lambda i: (round(float(acc_a[i]), 4), obj_a[i]))
+    core = subsets[core_i]
+    core_acc = float(acc_a[core_i])
+    log(f"  core subset {name_of(core)} calib acc {core_acc:.4f}")
+    rest = [m for m in METHODS if m not in core]
+    if not rest:
+        return {m: core.get(m, 0.0) for m in METHODS}
+    adds = [(m, f) for m in rest for f in ADD_FACTORS]
+    acc_b, obj_b = run([{**core, m: base[m] * f} for m, f in adds])
+    chosen: dict[str, float] = {}
+    for m in rest:
+        ok = [i for i, (mm, _) in enumerate(adds) if mm == m and acc_b[i] >= core_acc]
+        if ok:
+            best = max(ok, key=lambda i: obj_b[i])
+            chosen[m] = base[m] * adds[best][1]
+        log(f"  add {m}: {'x%.2f' % (chosen[m] / base[m]) if m in chosen else 'hurts at every factor, weight 0'}")
+    if not chosen:
+        return {m: core.get(m, 0.0) for m in METHODS}
+    finals = [{**core, **chosen}] + [{**core, **{k: v for k, v in chosen.items() if k != m}} for m in chosen]
+    acc_c, obj_c = run(finals)
+    ok = [i for i in range(len(finals)) if acc_c[i] >= core_acc]
+    pick = max(ok, key=lambda i: (round(float(acc_c[i]), 4), len(finals[i]), obj_c[i])) if ok else None
+    final = finals[pick] if pick is not None else core
+    log(f"  final calib acc {float(acc_c[pick]) if pick is not None else core_acc:.4f} ({name_of(final)})")
+    return {m: final.get(m, 0.0) for m in METHODS}
+
+
 def evaluate(setup: EvalSetup, log=lambda *a: print(*a, flush=True)) -> dict:
     t_start = time.perf_counter()
     defaults = EvidenceTables()
@@ -334,24 +381,17 @@ def evaluate(setup: EvalSetup, log=lambda *a: print(*a, flush=True)) -> dict:
     r2 = run_pass(setup.calib_day, setup.devices, setup.installed, hyb, tables, sim_seed=11, cache=cache)
     best_scale = scales[int(np.argmax(objective(setup.calib_day, r2)))]
     base = {m: single_w[m] * best_scale for m in METHODS}
-    factors = (0.5, 1.5)
-    var = [dict(base)] + [{**base, m: base[m] * f} for m in METHODS for f in factors]
-    r3 = run_pass(setup.calib_day, setup.devices, setup.installed, var, tables, sim_seed=11, cache=cache)
-    ls3 = objective(setup.calib_day, r3)
-    weights = dict(base)
-    for m in METHODS:
-        cands = [0] + [i for i, c in enumerate(var) if i > 0 and c[m] != base[m]]
-        best = max(cands, key=lambda i: ls3[i])
-        weights[m] = var[best][m]
+    weights = fit_non_degrading(setup, tables, base, cache, log)
     tables.weights = weights
     tables.fitted_on = setup.source + " (calibration day, seed 101)"
-    log(f"  hybrid weights {weights} ({r2.seconds + r3.seconds:.0f}s)")
+    log(f"  hybrid weights {weights}")
 
     habits = train_habits_from_truth(setup.train_days) if setup.train_days else HabitModel(setup.test_day.graph)
     log(f"habits trained on {len(setup.train_days)} days ({habits.transitions} transitions)")
 
     configs = [{m: single_w[m]} for m in METHODS]
-    configs += [{m: weights[m] for m in combo} for size in (2, 3) for combo in itertools.combinations(METHODS, size)]
+    sub_w = {m: weights[m] if weights[m] > 0 else base[m] for m in METHODS}
+    configs += [{m: sub_w[m] for m in combo} for size in (2, 3) for combo in itertools.combinations(METHODS, size)]
     configs.append(dict(weights))
     hybrid_idx = len(configs) - 1
     log(f"test pass ({len(configs)} configurations)")
@@ -396,6 +436,7 @@ def evaluate(setup: EvalSetup, log=lambda *a: print(*a, flush=True)) -> dict:
             "bestPair": best_pair,
             "bestTriple": best_triple,
             "hybrid": rows[hybrid_idx],
+            "bestSubset": max(rows[:hybrid_idx], key=lambda r: r["accuracy"]),
         },
         "seconds": time.perf_counter() - t_start,
         "steps": int(setup.test_day.n_steps),
@@ -415,6 +456,7 @@ def write_card(result: dict, setup: EvalSetup, out_dir: Path = ARTIFACT_DIR) -> 
             "acc_best_pair": s["bestPair"]["accuracy"],
             "acc_best_triple": s["bestTriple"]["accuracy"],
             "acc_hybrid": s["hybrid"]["accuracy"],
+            "acc_best_subset": s["bestSubset"]["accuracy"],
             "transition_acc_hybrid": s["hybrid"]["transitionAccuracy"],
             "latency_median_s_hybrid": s["hybrid"]["latency"]["medianS"],
             "heading_top1_10s": result["heading"]["10s"]["hybrid"],
@@ -439,6 +481,8 @@ def write_card(result: dict, setup: EvalSetup, out_dir: Path = ARTIFACT_DIR) -> 
         "heading": result["heading"],
         "steps": result["steps"],
         "people": result["people"],
+        "bestSubset": s["bestSubset"]["methods"],
+        "hybridMethods": s["hybrid"]["methods"],
         "weights": result["tables"].weights,
         "singleWeights": result["tables"].single_weights,
         "runtimeS": round(result["seconds"], 1),

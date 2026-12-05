@@ -52,3 +52,19 @@
   `away` stays connected to the hall (entry rooms). A one-second step still puts < 2e-3 mass on non-adjacent rooms.
 - Tests: `tests/presence/test_discontinuity.py` (belief == truth within 10 s of twin time after `light-conflict`,
   `hoodie-day`, `kettle`, `empty-house`; `twin/move` followed within 5 s; teleport mass from the hall to `away`).
+
+## Presence default = best configuration
+
+- Before (card from the presence agent): all six 0.903 room accuracy vs ble+motion+csi 0.958. The jointly fitted
+  weights (objective half room accuracy, half change-window accuracy) over-trusted thermal and nilm (2.25), buying
+  change-window accuracy with stationary errors.
+- Fix (`presence/eval.py::fit_non_degrading`), all on the calibration day (seed 101), test day untouched: (1) every
+  subset of size 1-3 plus all six at the scaled single-method weights, the most accurate one is the core; (2) each
+  method outside the core is added alone at tempering factors 0.05-1.0 and keeps the best-objective factor among those
+  that do not lower core accuracy, else weight 0; (3) the combined config is confirmed against the core.
+- Re-run (`uv run --project engine python -m homeostat.presence.eval --source twin`, 505 s) with the new teleport
+  transition model: default hybrid (all six, weights ble 1.275, thermal 0.30, motion 1.275, csi 0.85, nilm 1.275,
+  audio 0.85) 0.954, best subset ble+motion+csi 0.944, best pair ble+motion 0.921, ble alone 0.796. The before/after
+  numbers are not strictly comparable: the teleport mass added for jump recovery changes every row (singles drop,
+  e.g. ble 0.881 -> 0.796, because the filter now accepts non-adjacent moves); the requirement (default >= best
+  subset on the held-out day) holds in one consistent run. Attempts used: 1.
