@@ -1,6 +1,7 @@
 import type { DayPlan, HeatSource, MarketResponse, PlanResponse } from "@hackathon418/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { engine, useConnection, usePlan } from "@/data";
+import { useCurrencyStore, useCurrencySync } from "@/data/currency";
 
 const DEBOUNCE_MS = 220;
 const ALTERNATIVE_MS = 900;
@@ -43,6 +44,9 @@ export function usePlanner(): Planner {
   const touched = useRef(false);
   const alternatives = useRef(new Map<string, DayPlan>());
   const [alternative, setAlternative] = useState<DayPlan | null>(null);
+  useCurrencySync();
+  const currencyCode = useCurrencyStore((s) => s.currency?.code);
+  const shownCode = useRef(currencyCode);
 
   useEffect(() => {
     if (!pushed || !plan) return;
@@ -116,6 +120,30 @@ export function usePlanner(): Planner {
   }, [ready, kind, solve]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  const ecoNow = useRef(eco);
+  const heatNow = useRef(heat);
+  ecoNow.current = eco;
+  heatNow.current = heat;
+  useEffect(() => {
+    if (!ready || currencyCode === undefined) return;
+    if (shownCode.current === undefined || shownCode.current === currencyCode) {
+      shownCode.current = currencyCode;
+      return;
+    }
+    shownCode.current = currencyCode;
+    alternatives.current.clear();
+    setAlternative(null);
+    let cancelled = false;
+    engine
+      .get<MarketResponse>("/energy/market")
+      .then((response) => !cancelled && setMarket(response))
+      .catch(() => {});
+    solve(ecoNow.current, heatNow.current, 0);
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, currencyCode, solve]);
 
   const setEco = useCallback(
     (next: number) => {

@@ -163,7 +163,7 @@ export const BEATS: TourBeat[] = [
     parts: [
       {
         view: "metabolism",
-        say: "The day is planned as a MILP over 48 half-hours against Octopus Agile prices and grid carbon intensity. Slide towards greenest: the dishwasher, the washing machine and the heating move, and the headline is the saving against the usual routine. Demand is a forecast, shown with its band.",
+        say: "The day is planned as a MILP over 48 half-hours against real UK Octopus Agile prices, shown in złoty at the National Bank of Poland rate, and grid carbon intensity. Slide towards greenest: the dishwasher, the washing machine and the heating move, and the headline is the saving against the usual routine. Demand is a forecast, shown with its band.",
         action: "Move the eco slider, then read the headline.",
         spots: [{ anchor: "eco-slider", label: "Cheapest to greenest" }],
       },

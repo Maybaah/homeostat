@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ViewFrame } from "@/app/ViewFrame";
 import { useFlows, usePeople } from "@/data";
 import { DOMAINS } from "@/design/tokens";
+import { formatMoneyRate, GBP_TARIFF, moneyParts } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { EmptyState, Panel, PersonChip } from "@/primitives";
 import { DayPlanner } from "./DayPlanner";
@@ -48,6 +49,8 @@ function FlowPanel() {
   useEffect(() => () => clearTimeout(clear.current), []);
 
   const rates = flows?.rates;
+  const cur = flows?.currency ?? GBP_TARIFF;
+  const costRate = rates ? moneyParts(rates.costPerH ?? rates.costGbpPerH, cur) : null;
   const people = usePeople();
   const shares = (flows?.attribution ?? []).filter((share) => people.some((person) => person.id === share.person));
   const key = (value: number) => `${Math.max(2, Math.min(22, Math.round(value)))}px`;
@@ -118,7 +121,7 @@ function FlowPanel() {
               <span
                 key={share.person}
                 className="min-w-0 flex-1"
-                title={`${person.name}: ${share.electricityKw.toFixed(2)} kW electricity, ${share.heatKw.toFixed(2)} kW heat, ${share.waterLpm.toFixed(1)} L/min water, £${share.costGbpPerH.toFixed(2)} and ${share.co2KgPerH.toFixed(2)} kg CO₂ per hour`}
+                title={`${person.name}: ${share.electricityKw.toFixed(2)} kW electricity, ${share.heatKw.toFixed(2)} kW heat, ${share.waterLpm.toFixed(1)} L/min water, ${formatMoneyRate(share.costPerH ?? share.costGbpPerH, cur)} and ${share.co2KgPerH.toFixed(2)} kg CO₂ per hour`}
               >
                 <PersonChip person={person} size="sm" detail={<span className="readout">{kw.toFixed(2)} kW</span>} />
               </span>
@@ -132,7 +135,7 @@ function FlowPanel() {
           <Rate label="Electricity" value={rates.electricityKw.toFixed(2)} unit="kW" domain="electricity" />
           <Rate label="Gas" value={rates.gasKw.toFixed(2)} unit="kW" domain="heat" />
           <Rate label="Water" value={rates.waterLpm.toFixed(1)} unit="L/min" domain="water" />
-          <Rate label="Cost" value={`£${rates.costGbpPerH.toFixed(2)}`} unit="/h" />
+          <Rate label="Cost" value={costRate!.value} unit={`${costRate!.unit}/h`} />
           <Rate label="CO₂" value={rates.co2KgPerH.toFixed(2)} unit="kg/h" />
         </div>
       )}

@@ -1,10 +1,10 @@
-import type { DataSource, DayPlan, MarketResponse, ScheduledLoad } from "@hackathon418/shared";
+import type { CurrencyInfo, DataSource, DayPlan, MarketResponse, ScheduledLoad } from "@hackathon418/shared";
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useClock, useRooms } from "@/data";
 import { cn } from "@/lib/utils";
 import { SourceBadge } from "@/primitives";
-import { parseTime } from "@/lib/format";
+import { currencySourceLine, formatMoney, GBP_TARIFF, parseTime, unitPriceParts } from "@/lib/format";
 
 const SLOT_MS = 1_800_000;
 const GUTTER = "10.5rem";
@@ -162,14 +162,16 @@ function LegendKey({ children, swatch }: { children: ReactNode; swatch: ReactNod
   );
 }
 
-function LoadBar({ load, base, n }: { load: ScheduledLoad; base: string; n: number }) {
+function LoadBar({ load, base, n, cur }: { load: ScheduledLoad; base: string; n: number; cur: CurrencyInfo }) {
   const slots = load.durationMin / 30;
   const width = (slots / n) * 100;
   const at = (iso: string) => (Math.max(0, Math.min(n - slots, slotOf(iso, base))) / n) * 100;
   const moved = load.plannedStart !== load.baselineStart;
   const windowFrom = load.windowStart ? at(load.windowStart) : null;
   const windowTo = load.deadline ? at(load.deadline) : null;
-  const saved = load.baselineCostP !== undefined && load.plannedCostP !== undefined ? load.baselineCostP - load.plannedCostP : null;
+  const from = load.baselineCost ?? (load.baselineCostP === undefined ? undefined : load.baselineCostP / 100);
+  const to = load.plannedCost ?? (load.plannedCostP === undefined ? undefined : load.plannedCostP / 100);
+  const saved = from !== undefined && to !== undefined ? from - to : null;
   return (
     <>
       {windowFrom !== null && windowTo !== null && (
@@ -193,7 +195,7 @@ function LoadBar({ load, base, n }: { load: ScheduledLoad; base: string; n: numb
             <span className="block text-ink-2">{load.reason ?? (moved ? "Moved by the optimizer." : "Left where it usually runs.")}</span>
             {saved !== null && (
               <span className="readout mt-1 block text-ink-2">
-                {load.kwh.toFixed(2)} kWh · {load.baselineCostP!.toFixed(0)}p to {load.plannedCostP!.toFixed(0)}p
+                {load.kwh.toFixed(2)} kWh · {formatMoney(from!, cur)} to {formatMoney(to!, cur)}
               </span>
             )}
           </span>
@@ -263,9 +265,11 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
   const nowSlot = nowFraction === null ? null : Math.min(n - 1, Math.floor(nowFraction * n));
   const focus = hover ?? nowSlot ?? 0;
   const slot = plan.slots[focus];
+  const cur = plan.currency ?? GBP_TARIFF;
+  const priceOf = (s: { price?: number; priceP: number }) => s.price ?? s.priceP / 100;
 
   const series = useMemo(() => {
-    const price = plan.slots.map((s) => s.priceP);
+    const price = plan.slots.map((s) => s.price ?? s.priceP / 100);
     const carbon = plan.slots.map((s) => s.carbonG);
     const planned = plan.slots.map((s) => s.plannedKw);
     const baseline = plan.slots.map((s) => s.baselineKw);
@@ -318,8 +322,8 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
         <Row
           tour="price-curve"
           label="Price"
-          unit="p/kWh"
-          readout={slot?.priceP.toFixed(1)}
+          unit={cur.unitPrice}
+          readout={slot ? unitPriceParts(priceOf(slot), cur).value : undefined}
           className="min-h-12 shrink"
           style={{ flex: "5 1 4rem" }}
         >
@@ -399,7 +403,7 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
               className="h-7"
             >
               <span className="absolute inset-0 rounded-tag bg-[var(--chart-grid)] opacity-50" aria-hidden />
-              <LoadBar load={load} base={base} n={n} />
+              <LoadBar load={load} base={base} n={n} cur={cur} />
             </Row>
           ))}
           {plan.loads.length === 0 && (
@@ -470,6 +474,10 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
       </div>
 
       <div data-tour="plan-sources" className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
+        <span data-tour="currency-source" className="flex min-w-0 items-center gap-1.5">
+          <SourceBadge source={cur.source} size="dot" />
+          <span className="min-w-0 truncate text-meta text-ink-2">{currencySourceLine(cur)}</span>
+        </span>
         {market ? (
           <>
             <SourceLine source={market.priceSource} detail={`Octopus ${market.product ?? "Agile"} · ${market.region}`} />

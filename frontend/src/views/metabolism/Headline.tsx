@@ -1,10 +1,12 @@
-import { Check, Leaf, PoundSterling } from "lucide-react";
+import type { PlanSavings } from "@hackathon418/shared";
+import { Check, Coins, Leaf } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip } from "@/components/ui/tooltip";
-import { formatNumber } from "@/lib/format";
+import { useCurrency } from "@/data/currency";
+import { formatMoney, formatNumber, GBP_TARIFF } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SourceBadge } from "@/primitives";
 import type { Planner } from "./usePlanner";
@@ -42,6 +44,33 @@ function signed(value: number, digits: number, prefix = ""): string {
   return `${sign}${prefix}${formatNumber(Math.abs(value), digits)}`;
 }
 
+const planned = (s: PlanSavings) => s.plannedCost ?? s.plannedCostGbp;
+
+function CurrencySwitch() {
+  const control = useCurrency();
+  return (
+    <Tooltip content={control.reason ?? control.error ?? "Display currency. Prices stay the real UK Agile tariff."}>
+      <span>
+        <ToggleGroup
+          type="single"
+          aria-label="Display currency"
+          className="h-8"
+          value={control.currency.code}
+          disabled={!control.canSwitch || control.pending}
+          onValueChange={(value) => value && control.setCurrency(value as "PLN" | "GBP")}
+        >
+          <ToggleGroupItem value="PLN" aria-label="Polish złoty" className="text-meta">
+            zł
+          </ToggleGroupItem>
+          <ToggleGroupItem value="GBP" aria-label="British pounds" className="text-meta">
+            £
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </span>
+    </Tooltip>
+  );
+}
+
 function solverSeconds(ms: number): string {
   return ms >= 100 ? `${(ms / 1000).toFixed(1)} s` : `${Math.max(1, Math.round(ms))} ms`;
 }
@@ -49,25 +78,27 @@ function solverSeconds(ms: number): string {
 export function Headline({ planner }: { planner: Planner }) {
   const { plan, eco, heat, solving, applying, error } = planner;
   const savings = plan?.savings;
-  const cost = useCountTo(savings?.costGbp ?? 0);
+  const cur = plan?.currency ?? GBP_TARIFF;
+  const cost = useCountTo(savings ? (savings.cost ?? savings.costGbp) : 0);
   const carbon = useCountTo(savings?.carbonKg ?? 0);
   const comfort = useCountTo(savings?.plannedComfort ?? 0);
   const hasComfort = savings?.plannedComfort !== undefined;
 
   const other = planner.alternative;
   const otherName = heat === "gas-boiler" ? "a heat pump" : "the gas boiler";
-  const costDelta = other && savings ? other.savings.plannedCostGbp - savings.plannedCostGbp : null;
+  const sameCurrency = (other?.currency?.code ?? "GBP") === cur.code;
+  const costDelta = other && savings && sameCurrency ? planned(other.savings) - planned(savings) : null;
   const carbonDelta = other && savings ? other.savings.plannedCarbonKg - savings.plannedCarbonKg : null;
   const delta =
     costDelta === null ? null : (
       <span data-tour="heat-delta" className="readout ml-1.5 text-ink">
-        {costDelta <= 0 ? "\u2212" : "+"}£{Math.abs(costDelta).toFixed(2)}
+        {formatMoney(costDelta, cur, { signed: true })}
       </span>
     );
   const heatHint =
     costDelta === null || carbonDelta === null
       ? "What heats the house in this plan"
-      : `The same day with ${otherName}: £${Math.abs(costDelta).toFixed(2)} ${costDelta <= 0 ? "cheaper" : "dearer"} and ${Math.abs(carbonDelta).toFixed(1)} kg CO₂ ${carbonDelta <= 0 ? "less" : "more"} than this plan.`;
+      : `The same day with ${otherName}: ${formatMoney(Math.abs(costDelta), cur)} ${costDelta <= 0 ? "cheaper" : "dearer"} and ${Math.abs(carbonDelta).toFixed(1)} kg CO₂ ${carbonDelta <= 0 ? "less" : "more"} than this plan.`;
 
   return (
     <section
@@ -80,7 +111,7 @@ export function Headline({ planner }: { planner: Planner }) {
           {savings ? (
             <>
               <span data-tour="savings-cost" className="readout text-readout-lg font-medium">
-                {signed(cost, 2, "£")}
+                {formatMoney(-cost, cur, { signed: true })}
               </span>
               <span className="text-ink-3">·</span>
               <span data-tour="savings-carbon" className="flex items-baseline gap-1.5">
@@ -103,14 +134,14 @@ export function Headline({ planner }: { planner: Planner }) {
         </p>
         {savings && plan && (
           <div className="mt-1 truncate text-label text-ink-2">
-            Usual routine <span className="readout text-ink">£{savings.baselineCostGbp.toFixed(2)}</span>,{" "}
+            Usual routine <span className="readout text-ink">{formatMoney(savings.baselineCost ?? savings.baselineCostGbp, cur)}</span>,{" "}
             <span className="readout text-ink">{savings.baselineCarbonKg.toFixed(1)} kg</span>
             {savings.baselineComfort !== undefined && (
               <>
                 , <span className="readout text-ink">{Math.round(savings.baselineComfort)}%</span> comfort
               </>
             )}
-            . This plan <span className="readout text-ink">£{savings.plannedCostGbp.toFixed(2)}</span>,{" "}
+            . This plan <span className="readout text-ink">{formatMoney(planned(savings), cur)}</span>,{" "}
             <span className="readout text-ink">{savings.plannedCarbonKg.toFixed(1)} kg</span>.
           </div>
         )}
@@ -119,7 +150,7 @@ export function Headline({ planner }: { planner: Planner }) {
       <div className="flex items-center gap-5">
         <div data-tour="eco-slider" className="w-[25rem] min-w-0">
           <div className="flex items-center gap-3">
-            <PoundSterling className="size-4 shrink-0 text-ink-3" aria-hidden />
+            <Coins className="size-4 shrink-0 text-ink-3" aria-hidden />
             <Slider
               aria-label="Eco balance, from cheapest to greenest"
               min={0}
@@ -159,8 +190,9 @@ export function Headline({ planner }: { planner: Planner }) {
           </p>
         </div>
         <div className="flex flex-col items-stretch gap-1.5">
+          <div className="flex items-center gap-1.5">
           <Tooltip content={planner.canSwitchHeat ? heatHint : NEEDS_ENGINE}>
-            <span>
+            <span className="flex-1">
               <ToggleGroup
                 type="single"
                 aria-label="Heat source"
@@ -178,6 +210,8 @@ export function Headline({ planner }: { planner: Planner }) {
               </ToggleGroup>
             </span>
           </Tooltip>
+          <CurrencySwitch />
+          </div>
           <Tooltip
             content={
               planner.canApply
