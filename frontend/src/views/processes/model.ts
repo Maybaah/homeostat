@@ -20,6 +20,7 @@ export type ProcessNode = {
   info: ModuleInfo | null;
   label: string;
   short: string;
+  echoOf: string | null;
   area: string;
   stage: TraceStage;
   stageBasis: "trace" | "description" | "kind";
@@ -58,6 +59,8 @@ const KEYWORDS: [TraceStage, RegExp][] = [
   ["act", /\b(automation|actuat\w*|rule engine)\b/i],
 ];
 
+const isLoopStage = (stage: TraceStage): boolean => stage === "learn" || stage === "plan";
+
 function guessStage(info: ModuleInfo | null): { stage: TraceStage; basis: "description" | "kind" } {
   if (!info) return { stage: "infer", basis: "kind" };
   const text = `${info.id} ${info.label} ${info.description}`;
@@ -80,7 +83,13 @@ function listen(): void {
   if (listening) return;
   listening = true;
   onTraceArrival((events) => {
-    for (const event of events) liveEvents.set(event.module, (liveEvents.get(event.module) ?? 0) + 1);
+    for (const event of events) {
+      liveEvents.set(event.module, (liveEvents.get(event.module) ?? 0) + 1);
+      if (isLoopStage(event.stage)) {
+        const key = `${event.module}@${event.stage}`;
+        liveEvents.set(key, (liveEvents.get(key) ?? 0) + 1);
+      }
+    }
   });
 }
 
@@ -128,12 +137,29 @@ export function computeModel(modules: ModuleInfo[], buffer: TraceEvent[]): Proce
       latencySum.set(event.module, sum);
     }
     if (event.stage === "act") acts.push(event);
+  }
+
+  const dominant = new Map<string, TraceStage>();
+  for (const [id, counts] of stageCounts) {
+    dominant.set(id, (Object.entries(counts) as [TraceStage, number][]).sort((a, b) => b[1] - a[1])[0][0]);
+  }
+  const keyOf = (event: TraceEvent): string =>
+    isLoopStage(event.stage) && dominant.get(event.module) !== event.stage ? `${event.module}@${event.stage}` : event.module;
+  const echoes = new Map<string, { module: string; stage: TraceStage; count: number }>();
+  for (const event of buffer) {
+    const to = keyOf(event);
+    if (to !== event.module) {
+      const echo = echoes.get(to) ?? { module: event.module, stage: event.stage, count: 0 };
+      echo.count += 1;
+      echoes.set(to, echo);
+    }
     for (const causeId of event.causes ?? []) {
       const cause = getTraceEvent(causeId);
       if (!cause) continue;
-      if (cause.module === event.module) selfLinks.set(event.module, (selfLinks.get(event.module) ?? 0) + 1);
+      const from = keyOf(cause);
+      if (from === to) selfLinks.set(to, (selfLinks.get(to) ?? 0) + 1);
       else {
-        const key = `${cause.module}\u0000${event.module}`;
+        const key = `${from}\u0000${to}`;
         edgeCounts.set(key, (edgeCounts.get(key) ?? 0) + 1);
       }
     }
@@ -161,6 +187,7 @@ export function computeModel(modules: ModuleInfo[], buffer: TraceEvent[]): Proce
       info,
       label: info?.label ?? id,
       short: info?.label ?? id,
+      echoOf: null,
       area: info?.area ?? id.split(".")[0],
       stage,
       stageBasis,
@@ -175,6 +202,20 @@ export function computeModel(modules: ModuleInfo[], buffer: TraceEvent[]): Proce
   for (const node of nodes) {
     const short = bare(node.label);
     node.short = bareCount.get(short) === 1 && short.length > 0 ? short : node.label.replace(/\s*\(([^)]*)\)\s*$/, " · $1").replace(/:\s+/g, " · ");
+  }
+
+  for (const [key, echo] of echoes) {
+    const main = nodes.find((n) => n.id === echo.module);
+    if (!main) continue;
+    nodes.push({
+      ...main,
+      id: key,
+      echoOf: main.id,
+      stage: echo.stage,
+      stageBasis: "trace",
+      activity: activityOf(key, null, echo.count, null),
+      selfLinks: selfLinks.get(key) ?? 0,
+    });
   }
 
   const edges: ProcessEdge[] = [...edgeCounts].map(([key, count]) => {

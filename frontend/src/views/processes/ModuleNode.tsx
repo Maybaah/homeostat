@@ -55,14 +55,14 @@ export function domainVar(area: string): string | null {
 type Props = {
   node: ProcessNode;
   box: NodeBox;
-  dense: boolean;
+  oneLine: boolean;
   selected: boolean;
   dimmed: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
 };
 
-export const ModuleNode = memo(function ModuleNode({ node, box, dense, selected, dimmed, onSelect, onHover }: Props) {
+export const ModuleNode = memo(function ModuleNode({ node, box, oneLine, selected, dimmed, onSelect, onHover }: Props) {
   const status = node.info ? STATUS_META[node.info.status] : null;
   const StatusIcon = status?.icon ?? CircleHelp;
   const KindIcon = node.info ? KIND_META[node.info.kind].icon : CircleHelp;
@@ -70,7 +70,6 @@ export const ModuleNode = memo(function ModuleNode({ node, box, dense, selected,
   const { activity } = node;
   const idle = activity.perMinute === 0;
   const hue = domainVar(node.area);
-  const oneLine = dense || box.band !== "main";
   const title = node.info
     ? `${node.label} (${node.id}). ${KIND_META[node.info.kind].label}, ${status!.label.toLowerCase()}. ${node.info.description}`
     : `${node.id}. Seen in the trace, not registered as a module.`;
@@ -91,7 +90,7 @@ export const ModuleNode = memo(function ModuleNode({ node, box, dense, selected,
       data-status={node.info?.status ?? "unregistered"}
       aria-pressed={selected}
       title={title}
-      onClick={() => onSelect(node.id)}
+      onClick={() => onSelect(node.echoOf ?? node.id)}
       onMouseEnter={() => onHover(node.id)}
       onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(node.id)}

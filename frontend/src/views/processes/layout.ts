@@ -80,6 +80,28 @@ class Route {
     return this.line(endX, y);
   }
 
+  turn(x: number, y: number): this {
+    const sx = Math.sign(x - this.x) || 1;
+    const sy = Math.sign(y - this.y) || 1;
+    const r = Math.min(7, Math.abs(x - this.x), Math.abs(y - this.y));
+    this.line(x - sx * r, this.y);
+    this.parts.push(`Q${f(x)},${f(this.y)} ${f(x)},${f(this.y + sy * r)}`);
+    this.x = x;
+    this.y += sy * r;
+    return this.line(x, y);
+  }
+
+  rise(y: number, towardX: number): this {
+    const sx = Math.sign(towardX - this.x) || 1;
+    const sy = Math.sign(y - this.y) || 1;
+    const r = Math.min(7, Math.abs(y - this.y), Math.abs(towardX - this.x));
+    this.line(this.x, y - sy * r);
+    this.parts.push(`Q${f(this.x)},${f(y)} ${f(this.x + sx * r)},${f(y)}`);
+    this.x += sx * r;
+    this.y = y;
+    return this;
+  }
+
   get d(): string {
     return this.parts.join(" ");
   }
@@ -144,8 +166,10 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
   const lanePad = 0.375 * rem;
   const laneNodeH = 2.5 * rem;
   const laneH = laneNodeH + lanePad * 2;
+  const learnNodeH = 3.3 * rem;
+  const learnH = learnNodeH + lanePad * 2;
   const loopGap = 1 * rem;
-  const header = { y: laneH + loopGap, h: 1.5 * rem };
+  const header = { y: learnH + loopGap, h: 1.5 * rem };
   const band = { y: header.y + header.h + 0.25 * rem, h: 0 };
   band.h = Math.max(4 * rem, height - band.y - laneH - loopGap);
 
@@ -167,7 +191,7 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
     link(e.to, e.from);
   }
 
-  const minH = 3.4 * rem;
+  const minH = 3.3 * rem;
   const maxH = 4.5 * rem;
   const columnIds = MAIN_STAGES.map((stage) => byStage.get(stage) ?? []);
   const rowsFor = (n: number, sub: number): number => Math.max(1, Math.ceil(n / sub));
@@ -245,7 +269,8 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
   const captionW = 8.25 * rem;
   const learnIds = flowOrder(byStage.get("learn") ?? [], edges);
   const planIds = flowOrder(byStage.get("plan") ?? [], edges);
-  const learnLane: LaneBox = { stage: "learn", x: decide.x, y: 0, w: act.x + act.w - decide.x, h: laneH, count: learnIds.length, captionW };
+  const fuse = columns[2];
+  const learnLane: LaneBox = { stage: "learn", x: fuse.x, y: 0, w: act.x + act.w - fuse.x, h: learnH, count: learnIds.length, captionW };
   const planLane: LaneBox = { stage: "plan", x: 0, y: height - laneH, w: width, h: laneH, count: planIds.length, captionW };
 
   const laneGap = 2 * rem;
@@ -256,7 +281,7 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
     ids.forEach((id, i) => {
       const offset = i * (w + laneGap);
       const nx = fromRight ? lane.x + lane.w - lanePad - w - offset : lane.x + captionW + offset;
-      boxes.set(id, { id, x: nx, y: lane.y + lanePad, w, h: laneNodeH, band: lane.stage, col: -1, sub: 0, row: i });
+      boxes.set(id, { id, x: nx, y: lane.y + lanePad, w, h: lane.h - lanePad * 2, band: lane.stage, col: -1, sub: 0, row: i });
     });
   };
   placeLane(learnLane, learnIds, true);
@@ -268,6 +293,7 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
   const facing = (box: NodeBox): number => (box.band === "learn" ? box.y + box.h : box.y);
   const away = (box: NodeBox): number => (box.band === "learn" ? 1 : -1);
   const cy = (box: NodeBox): number => box.y + box.h / 2;
+  const corridor = (lane: NodeBox): number => (lane.band === "learn" ? learnH + loopGap / 2 : band.y + band.h + loopGap / 2);
 
   const leave = (a: NodeBox, towardY: number): Route => {
     const route = new Route(a.x + a.w, cy(a));
@@ -318,10 +344,20 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
         shape = { d: route.d, arrow: { x: to.x, y: to.y, angle: Math.PI / 2 } };
       }
     } else if (a.band === "main") {
-      const to = { x: b.x + b.w / 2, y: facing(b) };
+      const to = { x: b.x + b.w * 0.62, y: facing(b) };
       const route = leave(a, to.y);
-      route.bend(route.x + gutter * 0.6, route.y, to.x, to.y + away(b) * 2.5 * rem, to.x, to.y + away(b) * TIP);
+      const gx = right(a.col) + gutter / 2;
+      route.elbow(gx, corridor(b), gx + (Math.sign(to.x - gx) || 1) * 8).turn(to.x, to.y + away(b) * TIP);
       shape = { d: route.d, arrow: { x: to.x, y: to.y, angle: (-away(b) * Math.PI) / 2 } };
+    } else if (b.band === "main" && b.col > 0) {
+      const from = { x: a.x + a.w * 0.38, y: facing(a) };
+      const gx = columns[b.col].x - gutter / 2;
+      const route = new Route(from.x, from.y).rise(corridor(a), gx);
+      if (b.sub > 0) {
+        const channel = gapY(b.col, route.y < cy(b) ? b.row : b.row + 1);
+        route.elbow(gx, channel, columns[b.col].x - pad).elbow(b.x - subGap / 2, cy(b), b.x - TIP);
+      } else route.elbow(gx, cy(b), b.x - TIP);
+      shape = { d: route.d, arrow: { x: b.x, y: cy(b), angle: 0 } };
     } else if (b.band === "main") {
       const from = { x: a.x + a.w / 2, y: facing(a) };
       const route = new Route(from.x, from.y);
@@ -386,8 +422,8 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
     });
   };
   const bandBottom = band.y + band.h + 2;
-  vertical("loop:act-learn", act.x + act.w * 0.72, header.y - 2, laneH + 2);
-  vertical("loop:learn-decide", decide.x + decide.w * 0.5, laneH + 2, header.y - 2);
+  vertical("loop:act-learn", act.x + act.w * 0.85, header.y - 2, learnH + 2);
+  vertical("loop:learn-decide", decide.x + decide.w * 0.12, learnH + 2, header.y - 2);
   vertical("loop:sense-plan", sense.x + captionW * 0.5, bandBottom, planLane.y - 2);
   vertical("loop:plan-act", act.x + act.w * 0.5, planLane.y - 2, bandBottom);
 
@@ -421,6 +457,6 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
     edges: paths,
     header,
     band,
-    legend: { x: 0, y: 0, w: Math.max(0, decide.x - gutter * 0.5), h: laneH },
+    legend: { x: 0, y: 0, w: Math.max(0, fuse.x - gutter * 0.5), h: learnH },
   };
 }

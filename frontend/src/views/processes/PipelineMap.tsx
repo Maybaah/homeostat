@@ -14,7 +14,7 @@ const SAMPLES = 28;
 const MAX_MARKS = 90;
 
 const LANE_COPY: Record<LaneStage, { path: string; empty: string }> = {
-  learn: { path: "feedback to preferences", empty: "No module has reported a learning step yet. Send chat feedback to see one." },
+  learn: { path: "feedback to preferences", empty: "No learning step in the trace yet. Tell the home you are too cold to see one." },
   plan: { path: "forecast, optimise, apply", empty: "No module has reported a planning step yet." },
 };
 
@@ -323,8 +323,8 @@ export function PipelineMap({
                 key={box.id}
                 node={node}
                 box={box}
-                dense={layout.dense}
-                selected={box.id === selectedId}
+                oneLine={box.h < layout.rem * 3.2}
+                selected={(node.echoOf ?? box.id) === selectedId}
                 dimmed={!!related && !related.has(box.id)}
                 onSelect={onSelect}
                 onHover={setHovered}

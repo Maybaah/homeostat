@@ -24,6 +24,7 @@ const chain = useCausalChain(traceId);    // { root, nodes, links, reachesSense,
 | --- | --- | --- |
 | `traceId` | required | Root event id (`TraceEvent.id`, `RoomOutput.reasonTraceId`, `ComfortDecision.traceId`, ...). `null` shows a hint. |
 | `density` | `"full"` | `"compact"` uses smaller cards (12.5 x 4.75 rem) for side panels. |
+| `fit` | `false` | Size the cards so up to six steps fit the container width. |
 | `effects` | `true` | Also draw what the event caused (forward links found in the buffer). |
 | `selectedId` | | Highlights one step. |
 | `onSelect` | opens the explorer | Called with the clicked `TraceEvent`. |
@@ -36,6 +37,7 @@ of earlier updates. Events that left the buffer are fetched from `GET /engine/tr
 
 ## Other exports
 
+- `<TraceExplorer selectedId onSelect onOpenModule />`: the filterable live list with the chain and a step inspector (used by Processes).
 - `moduleHref(moduleId)`: `/processes?module=<id>` opens that module's card on the pipeline map.
 - `useTraceBuffer()`: the last 4000 trace events, oldest first, updated at most 5 times a second (the store keeps 400).
 - `getTraceEvent(id)`, `onTraceArrival(fn)` (called for each batch of live events), `traceTotals()`.
