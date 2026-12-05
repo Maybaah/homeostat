@@ -1,8 +1,10 @@
 import { bisector, extent } from "d3-array";
 import { scaleLinear } from "d3-scale";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { prefersReducedMotion } from "@/app/settings";
 import { formatClock, formatClockShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import type { TimeCursor } from "./timeCursor";
 import { useCanvas, type CanvasFrame } from "./useCanvas";
 
 export type TimeSeriesPoint = { t: number; v: number };
@@ -28,7 +30,14 @@ export type TimeSeriesProps = {
   format?: (value: number) => string;
   label: string;
   className?: string;
+  /** Shares the hovered instant with other plots on the same clock. */
+  cursor?: TimeCursor;
+  /** Changing it redraws the lines from the left, as on first paint (a different entity is plotted). */
+  seriesKey?: string;
 };
+
+const ENTER_MS = 480;
+const RESCALE_MS = 110;
 
 const bisect = bisector<TimeSeriesPoint, number>((p) => p.t).center;
 
@@ -76,8 +85,47 @@ export function TimeSeries({
   format,
   label,
   className,
+  cursor,
+  seriesKey = "",
 }: TimeSeriesProps) {
-  const [hover, setHover] = useState<{ x: number; t: number } | null>(null);
+  const origin = useId();
+  const [hover, setHover] = useState<{ x: number; t: number; shared?: boolean } | null>(null);
+  const [entering, setEntering] = useState(true);
+  const enterRef = useRef(0);
+  const domainRef = useRef<{ lo: number; hi: number; at: number } | null>(null);
+  const hasData = series.some((s) => s.points.length > 1);
+  const enterKey = `${seriesKey}|${hasData}`;
+  const enterSeen = useRef("");
+  if (enterSeen.current !== enterKey) {
+    enterSeen.current = enterKey;
+    enterRef.current = hasData && !prefersReducedMotion() ? performance.now() : 0;
+  }
+
+  useEffect(() => {
+    if (enterRef.current === 0) {
+      setEntering(false);
+      return;
+    }
+    setEntering(true);
+    const timer = window.setTimeout(() => setEntering(false), ENTER_MS + 60);
+    return () => window.clearTimeout(timer);
+  }, [enterKey]);
+
+  useEffect(() => {
+    if (!cursor) return;
+    return cursor.subscribe(() => {
+      const value = cursor.get();
+      if (value?.origin === origin) return;
+      const g = geometryRef.current;
+      if (!value || !g || value.t < g.t0 || value.t > g.t1 + (g.t1 - g.t0)) {
+        setHover((prev) => (prev?.shared ? null : prev));
+        return;
+      }
+      const t = Math.min(g.t1, value.t);
+      setHover({ x: g.x0 + ((t - g.t0) / (g.t1 - g.t0)) * (g.x1 - g.x0), t, shared: true });
+    });
+  }, [cursor, origin]);
+
   const clockRef = useRef({ lastT: 0, prevT: 0, lastWall: 0, prevWall: 0 });
   const geometryRef = useRef<{ x0: number; x1: number; t0: number; t1: number } | null>(null);
   const spanRef = useRef(1);
@@ -121,6 +169,16 @@ export function TimeSeries({
       if (!yDomain) {
         y.nice(yTicks);
         if (lo === 0) y.domain([0, y.domain()[1]]);
+        const [goalLo, goalHi] = y.domain();
+        const now = performance.now();
+        const shown = domainRef.current;
+        if (!shown || !live || prefersReducedMotion()) domainRef.current = { lo: goalLo, hi: goalHi, at: now };
+        else {
+          const k = 1 - Math.exp(-Math.min(100, now - shown.at) / RESCALE_MS);
+          const settle = (from: number, to: number) => (Math.abs(to - from) < Math.abs(to) * 0.002 + 1e-6 ? to : from + (to - from) * k);
+          domainRef.current = { lo: settle(shown.lo, goalLo), hi: settle(shown.hi, goalHi), at: now };
+        }
+        y.domain([domainRef.current.lo, domainRef.current.hi]);
       }
       const span = y.domain()[1] - y.domain()[0];
       const fmt = format ?? ((v: number) => defaultFormat(v, span));
@@ -166,7 +224,9 @@ export function TimeSeries({
 
       ctx.save();
       ctx.beginPath();
-      ctx.rect(padLeft, 0, width - padLeft - padRight, height - padBottom + 1);
+      const entered = enterRef.current === 0 ? 1 : Math.min(1, (performance.now() - enterRef.current) / ENTER_MS);
+      const wipe = 1 - (1 - entered) ** 3;
+      ctx.rect(padLeft, 0, (width - padLeft - padRight) * wipe, height - padBottom + 1);
       ctx.clip();
       for (const s of series) {
         if (s.points.length === 0) continue;
@@ -241,7 +301,7 @@ export function TimeSeries({
     [series, windowMs, yDomain, yTicks, live, format, hover, clock],
   );
 
-  const canvasRef = useCanvas(draw, live);
+  const canvasRef = useCanvas(draw, live || entering);
 
   const hoverValues = useMemo(() => {
     if (!hover) return null;
@@ -282,13 +342,19 @@ export function TimeSeries({
             if (!g) return;
             const rect = event.currentTarget.getBoundingClientRect();
             const px = Math.min(g.x1, Math.max(g.x0, event.clientX - rect.left));
-            setHover({ x: px, t: g.t0 + ((px - g.x0) / (g.x1 - g.x0)) * (g.t1 - g.t0) });
+            const t = g.t0 + ((px - g.x0) / (g.x1 - g.x0)) * (g.t1 - g.t0);
+            setHover({ x: px, t });
+            cursor?.set(t, origin);
           }}
-          onPointerLeave={() => setHover(null)}
+          onPointerLeave={() => {
+            setHover(null);
+            cursor?.set(null, origin);
+          }}
         />
         {hover && hoverValues && hoverValues.length > 0 && (
           <div
-            className="pointer-events-none absolute top-1 z-10 rounded-panel border border-line-strong bg-raised px-2.5 py-1.5 text-meta shadow-float"
+            data-chart-tip={hover.shared ? "shared" : "own"}
+            className="pointer-events-none absolute top-1 z-10 rounded-panel border border-line-strong bg-raised px-3 py-2 text-meta text-ink shadow-float"
             style={
               hover.x > (geometryRef.current?.x1 ?? 0) * 0.6
                 ? { right: `calc(100% - ${hover.x - 10}px)` }

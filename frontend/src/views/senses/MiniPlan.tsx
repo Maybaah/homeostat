@@ -32,6 +32,7 @@ export function MiniPlan({ person, onError }: { person: string | null; onError: 
   const inputs = useInputs();
   const setPerson = useSenses((s) => s.setPerson);
   const setCsiRoom = useSenses((s) => s.setCsiRoom);
+  const viewMethod = useSenses((s) => s.viewMethod);
   const canMove = useSupports("POST", "/twin/move");
   const [drag, setDrag] = useState<Drag | null>(null);
   const origin = useRef<{ x: number; y: number } | null>(null);
@@ -46,7 +47,8 @@ export function MiniPlan({ person, onError }: { person: string | null; onError: 
   const naturalWidth = ((PLAN_REM * width) / height) * floors.length + 0.75 * Math.max(0, floors.length - 1);
   const planHeight = PLAN_REM * Math.min(1, MAX_WIDTH_REM / naturalWidth);
   const selected = people.find((p) => p.id === person);
-  const probs = person ? beliefs[person]?.probs : undefined;
+  const belief = person ? beliefs[person] : undefined;
+  const probs = viewMethod ? belief?.perMethod[viewMethod]?.probs : belief?.probs;
 
   const move = async (who: string, room: string) => {
     if (!canMove) return;
@@ -88,7 +90,7 @@ export function MiniPlan({ person, onError }: { person: string | null; onError: 
   const dragged = drag ? people.find((p) => p.id === drag.person) : undefined;
 
   return (
-    <div className="flex gap-3" title={canMove ? undefined : REPLAY_REASON}>
+    <div className="flex gap-3" data-view-method={viewMethod ?? "fused"} title={canMove ? undefined : REPLAY_REASON}>
       {floors.map(([floor, floorRooms]) => (
         <div key={floor} className="flex flex-col gap-1">
           <div className="relative" style={{ height: `${planHeight}rem`, width: `${(planHeight * width) / height}rem` }}>
@@ -105,7 +107,7 @@ export function MiniPlan({ person, onError }: { person: string | null; onError: 
                   onClick={() => selected && void move(selected.id, room.id)}
                   aria-label={selected ? `Move ${selected.name} to ${room.name}` : room.name}
                   className={cn(
-                    "absolute overflow-hidden border border-line-strong text-left transition-colors duration-200 disabled:cursor-default",
+                    "absolute overflow-hidden border border-line-strong text-left transition-colors duration-[480ms] ease-instrument disabled:cursor-default",
                     canMove && "hover:border-ink",
                   )}
                   style={{

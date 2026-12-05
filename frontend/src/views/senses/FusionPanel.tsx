@@ -1,5 +1,6 @@
 import type { PresenceCard, SensingMethod } from "@hackathon418/shared";
 import { SENSING_METHODS } from "@hackathon418/shared";
+import { Eye } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { engine, useBelief, useBeliefs, useConnection, useMethods, useModules, usePeople, useRooms } from "@/data";
@@ -34,6 +35,8 @@ function PosteriorMatrix({ person }: { person: string }) {
   const canToggle = useSupports("PATCH", "/presence/methods");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<SensingMethod | null>(null);
+  const viewMethod = useSenses((s) => s.viewMethod);
+  const setViewMethod = useSenses((s) => s.setViewMethod);
   const who = people.find((p) => p.id === person);
   const color = who ? personColor(who) : "var(--chart-neutral)";
   const columns = useMemo(() => [...rooms.map((r) => ({ id: r.id, short: r.name.slice(0, 3), name: r.name })), { id: "away", short: "Out", name: "Away from home" }], [rooms]);
@@ -60,7 +63,9 @@ function PosteriorMatrix({ person }: { person: string }) {
   return (
     <div data-tour="senses-posteriors" className="flex flex-col gap-1">
       <div className="grid items-end gap-x-0.5" style={template}>
-        <span className="text-meta text-ink-3">belief by room</span>
+        <span className={cn("truncate text-meta", viewMethod ? "font-semibold text-ink" : "text-ink-3")}>
+          {viewMethod ? `plan shows ${SHORT_LABEL[viewMethod]}` : "belief by room"}
+        </span>
         {columns.map((column) => (
           <span
             key={column.id}
@@ -72,16 +77,35 @@ function PosteriorMatrix({ person }: { person: string }) {
           </span>
         ))}
       </div>
-      <div className="grid items-center gap-x-0.5 border-b border-line pb-1.5" style={template} title={`Fused: ${describe(belief?.probs)}`}>
-        <span className="truncate text-label font-semibold text-ink">Fused</span>
+      <div
+        className={cn("grid items-center gap-x-0.5 border-b border-line pb-1.5", viewMethod && "cursor-pointer")}
+        style={template}
+        title={viewMethod ? "Show the fused belief on the plan again" : `Fused: ${describe(belief?.probs)}`}
+        onClick={() => setViewMethod(null)}
+      >
+        <span className="flex min-w-0 items-center gap-1.5 text-label font-semibold text-ink">
+          <span className="truncate">Fused</span>
+          {!viewMethod && <Eye className="size-3.5 shrink-0 text-ink-3" aria-label="shown on the plan" />}
+        </span>
         <Cells probs={belief?.probs} columns={columns} color={color} tall />
       </div>
       {SENSING_METHODS.map((method) => {
         const posterior = belief?.perMethod[method];
         const on = methods?.[method] ?? posterior?.enabled ?? false;
         return (
-          <div key={method} className="grid items-center gap-x-0.5" style={template} title={`${METHOD_LABEL[method]}: ${describe(posterior?.probs)}${posterior ? `, weight ${posterior.weight}` : ""}`}>
-            <label className="flex min-w-0 items-center gap-2">
+          <div
+            key={method}
+            data-method-row={method}
+            data-viewing={viewMethod === method || undefined}
+            className={cn(
+              "pressable -mx-1 grid cursor-pointer items-center gap-x-0.5 rounded-tag px-1 hover:bg-hover active:scale-100",
+              viewMethod === method && "bg-hover outline-1 outline-line-strong",
+            )}
+            style={template}
+            title={`${METHOD_LABEL[method]}: ${describe(posterior?.probs)}${posterior ? `, weight ${posterior.weight}` : ""}. Click to ${viewMethod === method ? "return to the fused belief" : "see only this method on the plan"}.`}
+            onClick={() => setViewMethod(viewMethod === method ? null : method)}
+          >
+            <span className="flex min-w-0 items-center gap-2" onClick={(event) => event.stopPropagation()}>
               <Switch
                 checked={on}
                 disabled={!canToggle || pending === method || !methods}
@@ -91,8 +115,17 @@ function PosteriorMatrix({ person }: { person: string }) {
                 data-tour={`senses-method-${method}`}
                 className="scale-90"
               />
-              <span className={cn("truncate text-label", on ? "text-ink" : "text-ink-3 line-through")}>{SHORT_LABEL[method]}</span>
-            </label>
+              <button
+                type="button"
+                aria-pressed={viewMethod === method}
+                aria-label={`${METHOD_LABEL[method]}: ${viewMethod === method ? "viewing on the plan, press to return to fused" : "show only this method on the plan"}`}
+                onClick={() => setViewMethod(viewMethod === method ? null : method)}
+                className={cn("flex min-w-0 items-center gap-1 rounded-tag text-label", on ? "text-ink" : "text-ink-3 line-through", viewMethod === method && "font-semibold")}
+              >
+                <span className="truncate">{SHORT_LABEL[method]}</span>
+                {viewMethod === method && <Eye className="size-3.5 shrink-0" aria-hidden />}
+              </button>
+            </span>
             <Cells probs={posterior?.probs} columns={columns} color={color} dim={!on} />
           </div>
         );
@@ -188,6 +221,7 @@ export function FusionPanel() {
   const modules = useModules();
   const person = useSenses((s) => s.person);
   const setPerson = useSenses((s) => s.setPerson);
+  const viewMethod = useSenses((s) => s.viewMethod);
   const [moveError, setMoveError] = useState<string | null>(null);
   const fusion = modules.find((m) => m.id === "presence.fusion") ?? modules.find((m) => m.area === "presence");
 
@@ -227,7 +261,9 @@ export function FusionPanel() {
               );
             })}
           </div>
-          <p className={cn("truncate text-meta", moveError ? "text-crit" : "text-ink-3")}>{moveError ?? "Drag someone into a room"}</p>
+          <p data-plan-note className={cn("truncate text-meta", moveError ? "text-crit" : viewMethod ? "text-ink" : "text-ink-3")}>
+            {moveError ?? (viewMethod ? `Viewing ${SHORT_LABEL[viewMethod]} alone` : "Drag someone into a room")}
+          </p>
         </div>
         <div data-tour="senses-plan" className="min-h-0 shrink-0">
           <MiniPlan person={person} onError={setMoveError} />

@@ -11,5 +11,6 @@ export { SourceBadge, type SourceBadgeProps } from "./SourceBadge";
 export { Sparkline, type SparklineProps } from "./Sparkline";
 export { StatStrip, StatTile, type StatTileProps } from "./StatTile";
 export { TimeSeries, type TimeSeriesLine, type TimeSeriesPoint, type TimeSeriesProps } from "./TimeSeries";
+export { createTimeCursor, type TimeCursor, type TimeCursorValue } from "./timeCursor";
 export { CausalChain, StageMark, TraceItem, type CausalChainProps, type TraceItemProps } from "./Trace";
 export { useCanvas, type CanvasDraw, type CanvasFrame } from "./useCanvas";

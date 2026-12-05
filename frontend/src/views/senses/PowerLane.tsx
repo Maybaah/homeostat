@@ -7,7 +7,7 @@ import { Roll } from "@/motion";
 import { cn } from "@/lib/utils";
 import { TimeSeries, type TimeSeriesLine } from "@/primitives";
 import { Lane, Meaning, ModelChip, Stage } from "./Lane";
-import { pretty, useSenses } from "./state";
+import { pretty, sensesCursor, useSenses } from "./state";
 
 const SHORT: Record<string, string> = { washing_machine: "Washer" };
 const MAX_LISTED = 4;
@@ -114,7 +114,7 @@ export function PowerLane() {
       raw={
         <Stage tour="senses-mains" caption={`Mains, ${windowLabel}`} source={frame?.source}>
           {frame ? (
-            <TimeSeries series={mainsSeries} unit="W" windowMs={windowMs} yTicks={3} label="Mains power" />
+            <TimeSeries series={mainsSeries} unit="W" windowMs={windowMs} yTicks={3} label="Mains power" cursor={sensesCursor} />
           ) : (
             <p className="grid h-full place-items-center rounded-[3px] border border-dashed border-line px-3 text-center text-label text-ink-2">Waiting for the first mains reading.</p>
           )}
@@ -136,9 +136,10 @@ export function PowerLane() {
                     role="radio"
                     aria-checked={a.id === selected.id}
                     onClick={() => setAppliance(a.id)}
+                    data-appliance={a.id}
                     title={`${a.label}: ${Math.round(a.estimateW)} W estimated${a.truthW !== undefined ? `, ${Math.round(a.truthW)} W actual` : ""}`}
                     className={cn(
-                      "flex h-6 items-center gap-1.5 border-l-2 pr-1 pl-1.5 text-meta transition-colors duration-100 hover:bg-hover",
+                      "pressable flex h-6 items-center gap-1.5 border-l-2 pr-1 pl-1.5 text-meta hover:bg-hover",
                       a.id === selected.id ? "border-ink text-ink" : "border-transparent text-ink-2",
                       a.on && "font-semibold text-ink",
                     )}
@@ -150,7 +151,15 @@ export function PowerLane() {
                 ))}
                 {appliances.length > listed.length && <span className="pl-2 text-meta text-ink-3">+{appliances.length - listed.length} more, off</span>}
               </div>
-              <TimeSeries series={splitSeries} unit="W" windowMs={windowMs} yTicks={3} label={`${selected.label}: estimate against twin truth`} />
+              <TimeSeries
+                series={splitSeries}
+                unit="W"
+                windowMs={windowMs}
+                yTicks={3}
+                label={`${selected.label}: estimate against twin truth`}
+                cursor={sensesCursor}
+                seriesKey={selected.id}
+              />
             </div>
           ) : (
             <p className="text-label text-ink-2">No appliance estimate yet.</p>
