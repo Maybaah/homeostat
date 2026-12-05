@@ -72,8 +72,8 @@ export function MelSpectrogram({ seconds = 8, axis = true, className }: { second
         <canvas ref={canvasRef} className="absolute inset-0 size-full" />
         {axis && (
           <>
-            <span className="readout absolute top-1 left-1.5 text-meta text-ink-2">7.5 kHz</span>
-            <span className="readout absolute bottom-1 left-1.5 text-meta text-ink-2">125 Hz</span>
+            <span className="readout absolute top-1 left-1 rounded-[2px] bg-well/80 px-1 text-meta text-ink-2">7.5 kHz</span>
+            <span className="readout absolute bottom-1 left-1 rounded-[2px] bg-well/80 px-1 text-meta text-ink-2">125 Hz</span>
           </>
         )}
       </div>

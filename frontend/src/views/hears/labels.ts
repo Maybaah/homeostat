@@ -30,16 +30,16 @@ export type ReplacedSensor = { id: string; label: string; events: (HomeEventKind
 
 export const REPLACED_SENSORS: ReplacedSensor[] = [
   { id: "leak", label: "Leak sensor", events: ["leak"], icon: Droplets },
-  { id: "drip", label: "Dripping-tap sensor", events: ["drip"], icon: Droplet },
+  { id: "drip", label: "Drip sensor", events: ["drip"], icon: Droplet },
   { id: "door", label: "Door contact", events: ["door"], icon: DoorClosed },
   { id: "fall", label: "Fall detector", events: ["fall"], icon: PersonStanding },
   { id: "glass", label: "Glass-break sensor", events: ["glass"], icon: GlassWater },
-  { id: "smoke", label: "Smoke-alarm listener", events: ["smoke"], icon: Siren },
+  { id: "smoke", label: "Smoke listener", events: ["smoke"], icon: Siren },
   { id: "kettle", label: "Kettle status", events: ["kettle"], icon: Coffee },
-  { id: "washing", label: "Washing-machine status", events: ["washing"], icon: WashingMachine },
-  { id: "washing_done", label: "Cycle-finished alert", events: ["washing_done"], icon: Timer },
-  { id: "fridge", label: "Fridge health monitor", events: ["fridge", "fridge_anomaly"], icon: Refrigerator },
-  { id: "custom", label: "Anything you teach it", events: ["custom"], icon: BellRing },
+  { id: "washing", label: "Washer status", events: ["washing"], icon: WashingMachine },
+  { id: "washing_done", label: "Cycle-done alert", events: ["washing_done"], icon: Timer },
+  { id: "fridge", label: "Fridge monitor", events: ["fridge", "fridge_anomaly"], icon: Refrigerator },
+  { id: "custom", label: "Your own sounds", events: ["custom"], icon: BellRing },
 ];
 
 export const SEVERITY_WORD: Record<Severity, string> = { info: "Noted", warning: "Warning", alert: "Alert" };

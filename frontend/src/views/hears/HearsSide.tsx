@@ -149,7 +149,7 @@ export function TeachSound() {
   };
 
   return (
-    <Panel title="Teach a sound" note={`${EXAMPLES} examples, 3 s each`} source={BROWSER_SOURCE} className="shrink-0" bodyClassName="flex flex-col gap-2">
+    <Panel title="Teach a sound" note={`${EXAMPLES} examples`} source={BROWSER_SOURCE} className="shrink-0" bodyClassName="flex flex-col gap-2">
       <div data-tour="hears-teach" className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <input

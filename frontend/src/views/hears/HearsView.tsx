@@ -43,7 +43,7 @@ function ListenPanel() {
   return (
     <Panel
       title="Live spectrogram"
-      note={listening ? "this laptop's microphone, 16 kHz" : playing ? `playing ${playing}` : undefined}
+      note={playing ? `playing ${playing}` : undefined}
       source={melSource(mel)}
       actions={
         listening && (
@@ -128,7 +128,8 @@ function DetectionCard() {
   const playing = useAudioSession((s) => s.playing);
   const now = useNow(1000);
   const roomName = (id: string | null) => (id ? (rooms.find((r) => r.id === id)?.name ?? id) : "this room");
-  const current = latest && now - Date.parse(latest.at) < CURRENT_MS ? latest : null;
+  const age = latest ? now - Date.parse(latest.at) : Infinity;
+  const current = latest && age < CURRENT_MS && !(frame?.speech && age > 2500) ? latest : null;
   const active = listening || !!playing;
 
   let body;
@@ -143,7 +144,7 @@ function DetectionCard() {
           {current.fewShot ? "A sound you taught" : SEVERITY_WORD[severity]}
           {current.experimental && " (experimental)"}
         </p>
-        <p className="text-readout leading-tight font-semibold text-ink [overflow-wrap:anywhere]">{headline}</p>
+        <p className="text-readout-lg leading-none font-semibold text-ink [overflow-wrap:anywhere]">{headline}</p>
         <p className="readout text-readout-sm text-ink">
           <span className="font-sans">{roomName(current.room)}</span> · {current.confidence.toFixed(2)}
         </p>
@@ -319,7 +320,7 @@ export function HearsView() {
     >
       <div className="flex min-h-0 min-w-0 flex-col gap-3">
         <ListenPanel />
-        <div className="grid h-44 shrink-0 grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3">
+        <div className="grid h-48 shrink-0 grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3">
           <DetectionCard />
           <TopK />
         </div>

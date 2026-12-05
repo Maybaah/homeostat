@@ -152,7 +152,8 @@ async function report(detection: AudioDetection, via: Heard["via"]) {
 
 function getAudio(): AudioEngine {
   if (audio) return audio;
-  const created = createAudioEngine({ modelBaseUrl: MODEL_BASE, wasmPaths: `${MODEL_BASE}ort/`, fetchBytes });
+  // An absolute URL: Vite's dev server rewrites root-relative dynamic imports to "?import" and answers 500 for files in public/.
+  const created = createAudioEngine({ modelBaseUrl: MODEL_BASE, wasmPaths: new URL(`${MODEL_BASE}ort/`, window.location.origin).href, fetchBytes });
   created.on("logmel", ({ frame }) => {
     if (get().mel?.kind !== "example") melBus.emit(frame);
   });
