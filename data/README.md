@@ -114,3 +114,18 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 - **Photos:** 10 CC BY / BY-SA / CC0 fridge-interior photos from Flickr found through the Openverse API, committed in
   `tools/sim-devices/assets/fridge/` (1.8 MB) with credits in `tools/sim-devices/assets/LICENSES.md`. Wikimedia Commons
   was the first choice but its API answered 403 (robot policy) to this client.
+
+## Wi-Fi CSI (owner: csi agent)
+
+| Dataset | Source | Licence | Size | Checksum | Local path |
+| --- | --- | --- | --- | --- | --- |
+| NTU-Fi HAR | SenseFi benchmark Google Drive folder `1R0R8SlVbLI1iUFQCzh_mH90H_4CW2iwt` (github.com/xyanchen/WiFi-CSI-Sensing-Benchmark), file `NTU-Fi_HAR.zip` | research use (SenseFi distribution) | 4,740,430,217 B | sha256 44d86a415054f746b490d8673c3b4eddd284e409d8cfbb18c388fb906fac45d2 | `data/raw/ntu-fi/` |
+| UT-HAR | same folder, `UT_HAR.zip` (npy arrays named .csv, loaded with `allow_pickle=False`) | research use (SenseFi distribution of Yousefi et al. 2017) | 383,128,602 B | sha256 5a0adaf244f5fa656e32250c5ac8fd53a4d1fdae8005739b4bbd336dcf1aae94 | `data/raw/ut-har/` |
+| Wallhack1.8k | Zenodo 13950918, `wallhack1.8k.zip` | CC BY 4.0 | 135,133,863 B | md5 57a0b9baa3532e1172b25d756536071a | `data/raw/wallhack1.8k/` |
+| Intel Wi-Fi CSI Respiratory Sensing Dataset | Zenodo 20122379, the seven `CSI_complex1_aligned_fixedPiOffset_20MHz_*.csv` files | CC BY 4.0 | 49.1 MB total | md5 per file in the Zenodo record | `data/raw/intel-resp/` |
+| ESP32 through-wall presence (DP_LOS, DP_NLOS) | Zenodo 8021099 | CC BY 4.0 | 7.4 MB | md5 1dc93fae1800f93598eab74a4ebdd39e, f9b318d0e9b1531caf6938cffe961293 | `data/raw/esp32-dp/` (downloaded, not used) |
+| MM-Fi | Google Drive `1zDbhfH3BV-xCZVUHmK65EgVV1HMDEYcz` (E01-E04 zips, 19-22 GB each) | CC BY-NC 4.0 | not obtained (Drive quota exceeded, see docs/blockers/csi.md) | | `data/raw/mm-fi/` (index attempts only) |
+
+NTU-Fi Human-ID (2.8 GB) was skipped. Total CSI download about 5.3 GB in about 5 minutes of transfer, plus about
+20 minutes of failed MM-Fi range requests. `.mat` files are read with `scipy.io.loadmat` (v5 only, object arrays
+dropped); no pickle is loaded anywhere. Prepared arrays: `data/raw/_csi_work/` (`ml/csi/prep_*.py`).

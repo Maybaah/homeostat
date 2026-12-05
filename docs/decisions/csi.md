@@ -10,3 +10,13 @@
 - Presence normalisation is relative to the mean amplitude (not the window std) so the fluctuation magnitude, which is what separates empty from occupied, survives.
 - Breathing: Intel Wi-Fi CSI Respiratory Sensing Dataset (Zenodo 20122379, CC BY 4.0) gives real 60-90 s recordings of an empty room and a seated person; it has no reference respiration rate, so the bpm error figure comes from a modelled chest-motion signal added to the real empty-room recording, labelled synthetic.
 - MM-Fi zips are 19-22 GB each; fetch only wifi-csi frames and ground_truth.npy by HTTP range requests into the zip (ml/csi/httpzip.py) instead of downloading a part.
+
+- Runtime splicing: every CSI room's link gets a real held-out clip chosen from the twin truth (mapping in `engine/homeostat/csi/mapping.py`); classes without a home equivalent use the nearest available class and the splice trace says so.
+- Presence for a moving person is measured on a Wallhack ESP32 clip of the same state, because no dataset has both rich activities and empty rooms on one link; the window's `sources.presence` says which clip was used.
+- Still persons: presence = max(motion presence model, breathing confidence). The Wallhack model does not transfer to the Intel link (all Intel windows ~0.03), and breathing confidence is weak on real data (AUC 0.56), so a still person is often reported as empty: shown as is, fusion has other methods.
+- Inference for the focused room runs live every second; other CSI rooms re-run only when their clip changes (same clip gives the same output), except breathing which slides every second.
+- Pose = synthetic per-activity prior with 12 keyframes (`csi.pose_prior`, status degraded), since MM-Fi was blocked.
+- UT-HAR clips are displayed at a nominal 50 Hz because the distribution does not document the time base; the source note says so.
+- `csi.hint` payload reuses the field names the presence plugin already reads (`presenceProb`, `activity`, `confidence`).
+- Library clips are a seeded random draw from each test split, not filtered by correctness: 34 of 39 activity clips are classified correctly, so the UI will sometimes be wrong.
+- In hardware mode the plugin publishes nothing; wiring live ESP32 CSI ingest to the presence model is left out.
