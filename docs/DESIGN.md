@@ -142,7 +142,7 @@ Follows the dataviz skill. In short:
 The Home view's 3D mode follows the same rules as a chart.
 
 - **Materials** are matte and neutral: floors, walls, furniture and the base plate are mixes of `--raised`, `--well`, `--ground` and `--ink`, re-read on theme change. Wall tops are a lighter cut line so the plan reads from above. No textures, no gloss, no post-processing.
-- **Light is data.** The sun's direction and colour and the background follow the twin clock (night blue, warm dawn and dusk, neutral noon). A warm-white wash, bulb and point light mean a light output is on, scaled by its level; it is the one non-token colour.
+- **Light is data.** The sun's direction and colour follow the twin clock: night 00-05 and evening 20-23 are deep blue with a moon fill, dawn 06-08 runs cool to warm and is clearly brighter than night, day 09-16 is bright and neutral, dusk 17-19 has a warm low sun. The canvas background follows with a quiet vertical tone shift (one tone at the top, one at the bottom, per keyframe). This is the one permitted gradient in the product, because it encodes the hour; it is never used as decoration. A warm-white wash, bulb and point light mean a light output is on, scaled by its level; it is the one non-token colour.
 - **Hue is data.** Person hues on figures and chips, heat on radiators and the temperature bar, radio on Wi-Fi links, sound on event rings, water on droplets, electricity on appliance markers, `--crit` on an alert frame (always with an icon and a word). Selection, hover and drop targets are ink lines.
 - **Belief is solid, truth is hollow**: a filled figure with a probability ring against an ink wireframe figure.
 - **Text is HTML** over the canvas at `text-meta` or larger, in square tags, never drawn in WebGL.
