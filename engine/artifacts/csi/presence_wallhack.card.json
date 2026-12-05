@@ -1,0 +1,54 @@
+{
+  "id": "csi.presence_wallhack",
+  "task": "room presence (empty vs occupied) from Wi-Fi CSI amplitude",
+  "architecture": "relative-amplitude normalisation -> 3x Conv1d(52->48, stride 2) + BN + ReLU -> GRU(32) -> linear; input [batch, 52, 400] raw amplitude (52 L-LTF subcarriers, 4 s at 100 Hz)",
+  "params": 48978,
+  "input": {
+    "name": "csi",
+    "shape": [
+      null,
+      52,
+      400
+    ],
+    "dtype": "float32",
+    "layout": "subcarriers x time, raw amplitude"
+  },
+  "output": {
+    "name": "logits",
+    "classes": [
+      "empty",
+      "occupied"
+    ]
+  },
+  "trainedOn": "Wallhack1.8k raw ESP32-S3 CSI packet series (Strohmayer & Kampel, CC BY 4.0): 'no presence' recordings vs 'walking' and 'walking + arm-waving' recordings, LoS and through-wall, BQ and PIFA antennas",
+  "split": "occupied: split by recording in each of the 4 setups (w1-3/ww1-3 train, w4/ww4 val, w5/ww5 test); empty: each setup has a single 10-minute recording, split into disjoint time blocks (0-70% train, 72-84% val, 86-100% test). Non-overlapping 4 s test windows.",
+  "limitations": "occupied examples are a walking person; a person sitting still is not in the training data (breathing confidence covers that case at runtime)",
+  "metrics": {
+    "accuracy": 1.0,
+    "macroF1": 1.0,
+    "valMacroF1": 0.9953,
+    "testN": 330
+  },
+  "confusion": {
+    "labels": [
+      "empty",
+      "occupied"
+    ],
+    "matrix": [
+      [
+        80,
+        0
+      ],
+      [
+        0,
+        250
+      ]
+    ]
+  },
+  "onnxMaxProbDiff": 4.470348358154297e-08,
+  "artifact": "engine/artifacts/csi/presence_wallhack.onnx",
+  "script": "ml/csi/train_presence.py",
+  "seed": 11,
+  "date": "2026-12-05",
+  "device": "cuda"
+}
