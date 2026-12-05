@@ -3,6 +3,7 @@ import { HardwareView, HearsView, HomeView, MetabolismView, PeopleView, Processe
 import { AppShell } from "./AppShell";
 
 export const router = createBrowserRouter([
+  { path: "/node", lazy: async () => ({ Component: (await import("@/views/node/NodeView")).NodeView }) },
   {
     element: <AppShell />,
     children: [
