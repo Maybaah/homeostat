@@ -174,6 +174,122 @@
       },
       "recordingsHeldOut": 84,
       "recordingsTune": 28
+    },
+    "phaseDifferenceAttempt": {
+      "dataset": "NIST BreatheSmart v2 (data.nist.gov mds2-2963, NIST open licence): anatomically correct breathing manikin, programmed rate 3-30 bpm, 60 s per recording at 3-10 CSI frames/s, 802.11n, 3 rx x 2 tx, 56 subcarriers",
+      "method": "antenna phase difference (conjugate multiplication), timestamp resampling to 10 Hz, Hampel, detrend, periodicity-ranked top-k spectra, parabolic peak, half-frequency harmonic check, band 0.05-0.7 Hz",
+      "split": {
+        "file": "ml/csi/reports/breathing_nist_split.json",
+        "seed": 418,
+        "dev": 109,
+        "heldOut": 73
+      },
+      "devGrid": [
+        {
+          "winS": 32.0,
+          "topK": 10,
+          "harmonicRatio": 0.0,
+          "windows": 1064,
+          "maeBpm": 6.621,
+          "medianAbsErrBpm": 0.857,
+          "within2BpmPct": 54.1,
+          "within1BpmPct": 51.6
+        },
+        {
+          "winS": 32.0,
+          "topK": 10,
+          "harmonicRatio": 0.5,
+          "windows": 1064,
+          "maeBpm": 7.336,
+          "medianAbsErrBpm": 3.861,
+          "within2BpmPct": 48.4,
+          "within1BpmPct": 45.7
+        },
+        {
+          "winS": 45.0,
+          "topK": 10,
+          "harmonicRatio": 0.0,
+          "windows": 736,
+          "maeBpm": 6.049,
+          "medianAbsErrBpm": 0.301,
+          "within2BpmPct": 59.1,
+          "within1BpmPct": 57.9
+        },
+        {
+          "winS": 45.0,
+          "topK": 10,
+          "harmonicRatio": 0.5,
+          "windows": 736,
+          "maeBpm": 6.514,
+          "medianAbsErrBpm": 0.347,
+          "within2BpmPct": 55.3,
+          "within1BpmPct": 54.3
+        },
+        {
+          "winS": 60.0,
+          "topK": 10,
+          "harmonicRatio": 0.0,
+          "windows": 301,
+          "maeBpm": 2.814,
+          "medianAbsErrBpm": 0.071,
+          "within2BpmPct": 80.7,
+          "within1BpmPct": 80.4
+        },
+        {
+          "winS": 60.0,
+          "topK": 10,
+          "harmonicRatio": 0.5,
+          "windows": 301,
+          "maeBpm": 3.094,
+          "medianAbsErrBpm": 0.071,
+          "within2BpmPct": 78.1,
+          "within1BpmPct": 77.4
+        }
+      ],
+      "chosen": {
+        "winS": 60.0,
+        "stepS": 4.0,
+        "top_k": 10,
+        "harmonic_ratio": 0.0,
+        "confidenceThreshold": 0.6,
+        "rule": "lowest dev MAE; threshold = lowest with dev covered MAE <= 1.5 bpm"
+      },
+      "dev": {
+        "windows": 301,
+        "maeBpm": 2.814,
+        "medianAbsErrBpm": 0.071,
+        "within2BpmPct": 80.7,
+        "within1BpmPct": 80.4,
+        "confidenceThreshold": 0.6,
+        "coveragePct": 18.3,
+        "coveredMaeBpm": 3.568,
+        "coveredMedianAbsErrBpm": 0.042,
+        "coveredWithin2BpmPct": 72.7
+      },
+      "heldOut": {
+        "windows": 168,
+        "maeBpm": 9.609,
+        "medianAbsErrBpm": 11.997,
+        "within2BpmPct": 24.4,
+        "within1BpmPct": 23.8,
+        "confidenceThreshold": 0.6,
+        "coveragePct": 9.5,
+        "coveredMaeBpm": 9.497,
+        "coveredMedianAbsErrBpm": 8.377,
+        "coveredWithin2BpmPct": 31.2
+      },
+      "heldOutLegacy": {
+        "windows": 671,
+        "maeBpm": 7.666,
+        "medianAbsErrBpm": 6.826,
+        "within2BpmPct": 15.8,
+        "within1BpmPct": 7.9,
+        "confidenceThreshold": 0.5,
+        "coveragePct": 36.5,
+        "coveredMaeBpm": 7.922,
+        "coveredMedianAbsErrBpm": 7.052,
+        "coveredWithin2BpmPct": 17.1
+      }
     }
   },
   "script": "ml/csi/validate_breathing.py",
@@ -182,5 +298,6 @@
   "scripts": [
     "ml/csi/validate_breathing.py",
     "ml/csi/validate_breathing_nist.py"
-  ]
+  ],
+  "phaseDifferenceAttemptNote": "Antenna phase difference estimator (estimate_rate / estimate_csi) not shipped: on 73 held-out recordings MAE 9.609 bpm, 24.4% within 2 bpm, 9.5% coverage at confidence 0.6 with MAE 9.497 bpm there, against the first estimator's MAE 7.666 bpm, 15.8% within 2 bpm on the same split; on the 109 dev recordings it scored MAE 2.814 bpm, 80.7% within 2 bpm, so the dev result did not generalise and its confidence does not separate right from wrong windows."
 }
