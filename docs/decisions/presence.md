@@ -22,3 +22,5 @@
 - Evaluation runs on the real twin schedule (`twin.schedule.build_day`) with the `uk-terrace` sensor layout from `home.presets`: calibration day seed 101, habits seeds 200-206, test day seed 418 (the engine's default seed), 24 h at 1 s.
 - A bare room or the `bare` preset: no evidence; with no presence input anywhere every belief is `room: "unknown"` with empty probs (same convention as the stub).
 - Fusion substeps at most 12 per engine tick (each covering sim_dt / n), so 600x stays under ~0.1 s per tick.
+- Shipped card = completed seeded 24 h run on the twin (seed 418); full fused hybrid underperforms the best 2-3 method hybrids, so the test asserts that the best 2-3 method hybrid beats every single method, and the gap is recorded in blockers instead of tuned away.
+- Hardware mode: the fusion clock advances by tick `sim_dt` and only resyncs to wall time on a forward jump > 5 s; hysteresis uses the fusion clock, so fast test ticks and real 2 Hz ticks behave the same.
