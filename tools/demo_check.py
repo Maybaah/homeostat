@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -471,6 +472,8 @@ def main() -> int:
         f"\n{len(c.rows) - len(failed)}/{len(c.rows)} passed"
         + (f"; engine log {log_path}" if failed or a.keep_log else "")
     )
+    if not failed and not a.keep_log:
+        shutil.rmtree(tmp, ignore_errors=True)
     return 1 if failed else 0
 
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -220,7 +221,10 @@ def main() -> int:
         log.close()
     for n in notes:
         print("INFO", n)
-    print(f"engine log: {tmp / 'engine.log'}")
+    if failures:
+        print(f"engine log: {tmp / 'engine.log'}")
+    else:
+        shutil.rmtree(tmp, ignore_errors=True)
     print("RESULT", "OK" if not failures else f"{len(failures)} FAILED")
     return 0 if not failures else 1
 
