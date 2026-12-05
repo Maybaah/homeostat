@@ -12,10 +12,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import features as F
 import numpy as np
 import onnxruntime as ort
-
-import features as F
 import room
 from dataset import CLASSES, all_clips, extra_clips
 from embed import BG_CATEGORIES, augment, patch_rms_db
@@ -42,7 +41,6 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--part", choices=("base", "extra"), required=True)
     args = ap.parse_args()
-    rng = np.random.default_rng(4181)
     base = all_clips()
     extra = extra_clips()
     clips = base + extra
