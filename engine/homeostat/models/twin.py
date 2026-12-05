@@ -79,3 +79,26 @@ class TwinStateResponse(Model):
     appliances: list[TwinAppliance]
     scenarios: list[ScenarioInfo]
     source: DataSource
+
+
+class ScheduleSegment(Model):
+    start: str
+    end: str
+    room: str
+    activity: str
+    posture: Posture
+
+
+class PersonSchedule(Model):
+    person: str
+    segments: list[ScheduleSegment]
+
+
+class TwinScheduleResponse(Model):
+    day: str
+    seed: int
+    people: list[PersonSchedule]
+
+
+class ScenariosResponse(Model):
+    scenarios: list[ScenarioInfo]

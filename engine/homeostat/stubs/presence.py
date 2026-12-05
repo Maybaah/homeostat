@@ -9,6 +9,7 @@ from ..models.presence import (
     PatchMethodsRequest,
     PresenceBelief,
 )
+from ..twin.house import AWAY
 from ._common import register_stub, rng_for
 
 AREA = "presence"
@@ -50,7 +51,7 @@ def setup(engine: Engine) -> None:
         if ev.n % 2 or not engine.state.rooms:
             return
         with engine.modules.timed(MODULE):
-            rooms = sorted(engine.state.rooms)
+            rooms = [*sorted(engine.state.rooms), AWAY]
             sensors = method_rooms(engine)
             twin = engine.service("twin")
             beliefs: list[PresenceBelief] = []
@@ -65,7 +66,7 @@ def setup(engine: Engine) -> None:
                         peak = min(0.97, max(0.3, PEAK[m] + rng.normal(0, 0.08)))
                         probs = {r: (peak if r == truth.room else (1 - peak) / max(1, len(rooms) - 1)) for r in rooms}
                     else:
-                        free = [r for r in rooms if r not in covered] or rooms
+                        free = [r for r in rooms if r not in covered]
                         probs = {
                             r: (0.9 / len(free) if r in free else 0.1 / max(1, len(rooms) - len(free))) for r in rooms
                         }
@@ -81,7 +82,7 @@ def setup(engine: Engine) -> None:
                 best = max(probs, key=lambda r: probs[r])
                 room = best if any(p.enabled for p in per.values()) else "unknown"
                 heading = None
-                if twin is not None and engine.state.edges and room != "unknown":
+                if twin is not None and engine.state.edges and room not in ("unknown", AWAY):
                     nxt = twin.next_room(pid)
                     if nxt and nxt[0] != room:
                         heading = HeadingTo(room=nxt[0], prob=0.6, eta_s=round(nxt[1], 1))

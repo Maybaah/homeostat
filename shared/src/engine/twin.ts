@@ -59,3 +59,8 @@ export type TwinStateResponse = {
   scenarios: ScenarioInfo[];
   source: DataSource;
 };
+
+export type ScheduleSegment = { start: string; end: string; room: string; activity: string; posture: Posture };
+export type PersonSchedule = { person: string; segments: ScheduleSegment[] };
+export type TwinScheduleResponse = { day: string; seed: number; people: PersonSchedule[] };
+export type ScenariosResponse = { scenarios: ScenarioInfo[] };
