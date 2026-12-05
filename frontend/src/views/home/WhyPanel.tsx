@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { engine, traceChain, useRoomOutputs, useTraceIndex } from "@/data";
 import { STAGES } from "@/design/tokens";
-import { formatClock } from "@/lib/format";
+import { formatClock, parseTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SourceBadge, StageMark } from "@/primitives";
 import { useOpenTrace } from "@/trace/navigation";
@@ -52,7 +52,7 @@ export function WhyPanel({ room }: { room: Room }) {
   }, [traceId, fetched, index]);
 
   const steps = useMemo(
-    () => [...events].sort((x, y) => STAGES.indexOf(x.stage) - STAGES.indexOf(y.stage) || Date.parse(x.t) - Date.parse(y.t)).slice(-4),
+    () => [...events].sort((x, y) => STAGES.indexOf(x.stage) - STAGES.indexOf(y.stage) || parseTime(x.t) - parseTime(y.t)).slice(-4),
     [events],
   );
 

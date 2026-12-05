@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useEngine } from "@/data";
 import { SOURCE_KINDS } from "@/design/tokens";
 import { getTraceBuffer, getTraceEvent, nearestSense, onTraceArrival, traceTotals } from "@/trace";
+import { parseTime } from "@/lib/format";
 
 export const MAIN_STAGES: readonly TraceStage[] = ["sense", "infer", "fuse", "decide", "act"];
 
@@ -227,7 +228,7 @@ export function computeModel(modules: ModuleInfo[], buffer: TraceEvent[]): Proce
   for (const act of acts.slice(-300)) {
     const sense = nearestSense(act, getTraceEvent);
     if (!sense) continue;
-    const delta = Date.parse(act.t) - Date.parse(sense.t);
+    const delta = parseTime(act.t) - parseTime(sense.t);
     if (delta >= 0) deltas.push(delta);
   }
 

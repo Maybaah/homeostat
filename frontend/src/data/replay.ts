@@ -21,6 +21,7 @@ import {
   type TimeRange,
 } from "./client";
 import { REPLAY_BASE, REPLAY_MANIFEST, stableJson, type ReplayFrame, type ReplayManifest } from "./replay-format";
+import { parseTime } from "@/lib/format";
 
 const STEP_MS = 100;
 const HEARTBEAT_MS = 500;
@@ -124,7 +125,7 @@ export class ReplayEngineClient implements EngineClient {
         this.speed = Math.max(0.25, request.speed);
         break;
       case "seek":
-        this.seek((Date.parse(request.t) - this.startMs()) / 1000);
+        this.seek((parseTime(request.t) - this.startMs()) / 1000);
         break;
       case "reset":
         this.seek(0);
@@ -170,7 +171,7 @@ export class ReplayEngineClient implements EngineClient {
   }
 
   private startMs(): number {
-    return this.manifest ? Date.parse(this.manifest.start) : 0;
+    return this.manifest ? parseTime(this.manifest.start) : 0;
   }
 
   private timeAt(position: number): string {

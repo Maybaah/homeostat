@@ -3,6 +3,7 @@ import type { ClientKind, EngineClient, HttpMethod } from "./client";
 import { engineIsUp, LiveEngineClient } from "./live";
 import { ReplayEngineClient } from "./replay";
 import { useEngine } from "./store";
+import { parseTime } from "@/lib/format";
 
 const PROBE_MS = 10000;
 const TRACE_BACKFILL = 200;
@@ -40,7 +41,7 @@ async function backfillTrace(source: EngineClient): Promise<void> {
   try {
     const { events } = await source.request<TraceResponse>("GET", `/trace?limit=${TRACE_BACKFILL}`);
     if (client !== source) return;
-    const ordered = [...events].sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+    const ordered = [...events].sort((a, b) => parseTime(a.t) - parseTime(b.t));
     for (const event of ordered) useEngine.getState().reduce({ type: "trace", event });
   } catch {}
 }

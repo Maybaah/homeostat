@@ -4,9 +4,21 @@ const DAY = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short"
 
 type TimeInput = string | number | Date;
 
-export const formatClock = (t: TimeInput): string => TIME.format(new Date(t));
-export const formatClockShort = (t: TimeInput): string => TIME_SHORT.format(new Date(t));
-export const formatDay = (t: TimeInput): string => DAY.format(new Date(t));
+const HAS_ZONE = /(Z|[+-]\d{2}:?\d{2})$/i;
+
+// The engine sends twin time as a naive ISO string (the demo day's wall clock). Reading it as UTC and
+// formatting in UTC shows those digits unchanged, whatever zone the browser is in.
+export function parseTime(t: TimeInput): number {
+  if (typeof t === "number") return t;
+  if (t instanceof Date) return t.getTime();
+  return Date.parse(t.includes("T") && !HAS_ZONE.test(t) ? `${t}Z` : t);
+}
+
+export const toEngineTime = (ms: number): string => new Date(ms).toISOString().slice(0, 19);
+
+export const formatClock = (t: TimeInput): string => TIME.format(parseTime(t));
+export const formatClockShort = (t: TimeInput): string => TIME_SHORT.format(parseTime(t));
+export const formatDay = (t: TimeInput): string => DAY.format(parseTime(t));
 
 export function formatNumber(value: number, digits = 0): string {
   return value.toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });

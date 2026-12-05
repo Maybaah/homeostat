@@ -1,6 +1,6 @@
 import type { TraceEvent, TraceStage } from "@hackathon418/shared";
 import { STAGE_LABEL, STAGES } from "@/design/tokens";
-import { formatClock, formatLatency } from "@/lib/format";
+import { formatClock, formatLatency, parseTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SourceBadge } from "./SourceBadge";
 
@@ -83,7 +83,7 @@ export type CausalChainProps = {
 
 export function CausalChain({ events, selectedId, onSelect, className }: CausalChainProps) {
   const ordered = [...events].sort(
-    (a, b) => STAGES.indexOf(b.stage) - STAGES.indexOf(a.stage) || Date.parse(b.t) - Date.parse(a.t),
+    (a, b) => STAGES.indexOf(b.stage) - STAGES.indexOf(a.stage) || parseTime(b.t) - parseTime(a.t),
   );
   return (
     <ol className={cn("relative flex flex-col", className)}>

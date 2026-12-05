@@ -6,7 +6,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip } from "@/components/ui/tooltip";
 import { engine, useClock, useConnection, useMode, type ConnectionStatus, type DisplayMode } from "@/data";
 import { useTheme } from "@/design/theme";
-import { formatClock, formatClockShort, formatDay } from "@/lib/format";
+import { formatClock, formatClockShort, formatDay, parseTime, toEngineTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useTour } from "@/tour/store";
 
@@ -64,13 +64,13 @@ function DayScrubber({ className }: { className?: string }) {
   const [dragging, setDragging] = useState<number | null>(null);
 
   const [start, end] = useMemo<[number, number]>(() => {
-    if (range) return [Date.parse(range.start), Date.parse(range.end)];
-    const day = clock?.day ? Date.parse(`${clock.day}T00:00:00.000Z`) : NaN;
+    if (range) return [parseTime(range.start), parseTime(range.end)];
+    const day = clock?.day ? parseTime(`${clock.day}T00:00:00.000Z`) : NaN;
     const base = Number.isFinite(day) ? day : Math.floor(Date.now() / DAY_MS) * DAY_MS;
     return [base, base + DAY_MS];
   }, [range, clock?.day]);
 
-  const now = clock ? Math.min(end, Math.max(start, Date.parse(clock.t))) : start;
+  const now = clock ? Math.min(end, Math.max(start, parseTime(clock.t))) : start;
   const fullDay = end - start === DAY_MS;
   const labels = useMemo(
     () =>
@@ -94,7 +94,7 @@ function DayScrubber({ className }: { className?: string }) {
         onValueChange={([value]) => setDragging(value)}
         onValueCommit={([value]) => {
           setDragging(null);
-          void engine.seek(new Date(value).toISOString()).catch(() => {});
+          void engine.seek(toEngineTime(value)).catch(() => {});
         }}
       />
       <div className="readout flex justify-between text-meta leading-4 text-ink-3" aria-hidden>

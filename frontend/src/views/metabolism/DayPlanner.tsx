@@ -4,6 +4,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useClock, useRooms } from "@/data";
 import { cn } from "@/lib/utils";
 import { SourceBadge } from "@/primitives";
+import { parseTime } from "@/lib/format";
 
 const SLOT_MS = 1_800_000;
 const GUTTER = "10.5rem";
@@ -11,7 +12,7 @@ const TICKS = "2.25rem";
 const GLIDE: CSSProperties = { transitionDuration: "480ms", transitionTimingFunction: "var(--ease-instrument)" };
 
 function slotOf(iso: string, base: string): number {
-  return (Date.parse(iso) - Date.parse(base)) / SLOT_MS;
+  return (parseTime(iso) - parseTime(base)) / SLOT_MS;
 }
 
 function slotLabel(slot: number): string {

@@ -25,6 +25,7 @@ import type {
 } from "@hackathon418/shared";
 import { create } from "zustand";
 import type { ClientKind, ConnectionStatus, TimeRange } from "./client";
+import { parseTime } from "@/lib/format";
 
 export const LIMITS = {
   trace: 400,
@@ -156,7 +157,7 @@ export function reduceMessage(state: EngineState, message: EngineMessage): Parti
         ? { ...state.clock, t: tick.t, speed: tick.speed, playing: tick.playing }
         : null;
       const last = state.ticks[state.ticks.length - 1];
-      const rewound = last !== undefined && Date.parse(tick.t) < Date.parse(last.t) - 1000;
+      const rewound = last !== undefined && parseTime(tick.t) < parseTime(last.t) - 1000;
       return {
         ...(rewound ? { ...emptyStreams, flows: null } : {}),
         clock,

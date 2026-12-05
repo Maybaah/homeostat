@@ -24,6 +24,7 @@ import type {
 } from "@hackathon418/shared";
 import { useMemo } from "react";
 import { comfortKey, useEngine, type Connection } from "./store";
+import { parseTime } from "@/lib/format";
 
 export type DisplayMode = "twin" | "hardware" | "replay";
 
@@ -158,7 +159,7 @@ export function useRoomSeries(room: string, key: Exclude<keyof RoomDynamics, "ro
     const points: SeriesPoint[] = [];
     for (const tick of ticks) {
       const dynamics = tick.rooms.find((d) => d.room === room);
-      if (dynamics) points.push({ t: Date.parse(tick.t), v: dynamics[key] });
+      if (dynamics) points.push({ t: parseTime(tick.t), v: dynamics[key] });
     }
     return points;
   }, [ticks, room, key]);
@@ -166,7 +167,7 @@ export function useRoomSeries(room: string, key: Exclude<keyof RoomDynamics, "ro
 
 export function usePowerSeries(): SeriesPoint[] {
   const frames = usePowerFrames();
-  return useMemo(() => frames.map((frame) => ({ t: Date.parse(frame.t), v: frame.aggregateW })), [frames]);
+  return useMemo(() => frames.map((frame) => ({ t: parseTime(frame.t), v: frame.aggregateW })), [frames]);
 }
 
 export function useApplianceSeries(appliance: string, which: "estimate" | "truth" = "estimate"): SeriesPoint[] {
@@ -176,7 +177,7 @@ export function useApplianceSeries(appliance: string, which: "estimate" | "truth
     for (const frame of frames) {
       const item = frame.appliances.find((a) => a.id === appliance);
       const v = which === "estimate" ? item?.estimateW : (item?.truthW ?? frame.truth?.perAppliance[appliance]);
-      if (v !== undefined) points.push({ t: Date.parse(frame.t), v });
+      if (v !== undefined) points.push({ t: parseTime(frame.t), v });
     }
     return points;
   }, [frames, appliance, which]);
