@@ -7,6 +7,7 @@ import { formatClockShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PersonChip, SourceBadge } from "@/primitives";
 import { formatDelta, formatTarget, percent } from "./comfortData";
+import { Tooltip } from "@/components/ui/tooltip";
 import { VectorGlyph } from "./VectorGlyph";
 
 const PHRASES = ["Too cold", "Roasting", "Too bright", "Too dim", "Too loud"];
@@ -115,9 +116,13 @@ export function ChatCalibration({
             data-tour="people-chat-input"
             className="h-10 min-w-0 flex-1 rounded-control border border-line-strong bg-transparent px-4 text-label text-ink placeholder:text-ink-3 disabled:opacity-45"
           />
-          <Button type="submit" variant="primary" size="icon" disabled={blocked !== null || busy || !text.trim()} aria-label="Send" data-tour="people-chat-send">
-            <Send />
-          </Button>
+          <Tooltip content={blocked ?? "Send to the home (Enter)"}>
+            <span className="rounded-control">
+              <Button type="submit" variant="primary" size="icon" disabled={blocked !== null || busy || !text.trim()} aria-label="Send" data-tour="people-chat-send">
+                <Send />
+              </Button>
+            </span>
+          </Tooltip>
         </form>
         <div className="flex flex-wrap gap-1.5">
           {PHRASES.map((phrase) => (
