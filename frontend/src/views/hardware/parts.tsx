@@ -21,7 +21,19 @@ export function CodeBlock({ code, label, className }: { code: string; label?: st
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1600);
     };
-    if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(code).then(done, () => {});
+    const fallback = () => {
+      const area = document.createElement("textarea");
+      area.value = code;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      if (ok) done();
+    };
+    if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(code).then(done, fallback);
+    else fallback();
   };
   return (
     <div className={cn("flex items-start gap-2 rounded-panel border border-line bg-ground", className)}>
@@ -32,8 +44,15 @@ export function CodeBlock({ code, label, className }: { code: string; label?: st
         type="button"
         onClick={copy}
         aria-label={label ? `Copy ${label}` : "Copy"}
-        className="m-1 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control px-2.5 text-meta font-medium text-ink-2 hover:bg-hover hover:text-ink"
+        data-copied={copied || undefined}
+        className={cn(
+          "pressable m-1 inline-flex h-8 min-w-[5.5rem] shrink-0 items-center justify-center gap-1.5 rounded-control px-2.5 text-meta font-medium hover:bg-hover hover:text-ink",
+          copied ? "bg-hover text-ink" : "text-ink-2",
+        )}
       >
+        <span className="sr-only" role="status">
+          {copied ? "Copied to the clipboard" : ""}
+        </span>
         {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
         {copied ? "Copied" : "Copy"}
       </button>

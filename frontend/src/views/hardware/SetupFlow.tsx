@@ -1,9 +1,12 @@
 import type { CalibrationState, HardwareDevice, RegisterDeviceResponse } from "@hackathon418/shared";
 import { Check, Mic, RotateCcw } from "lucide-react";
+import { motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { engine, useHardware, useMode, usePeople, useRooms } from "@/data";
+import { parseTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { layoutTransition } from "@/motion";
 import { PersonChip, SourceBadge } from "@/primitives";
 import { isNodeDevice, KINDS, setupContext, simulatorCommand, type KindInfo, type SetupKind } from "./deviceKinds";
 import { clockOf, CodeBlock, LiveReading, Readout, StatusTag } from "./parts";
@@ -68,7 +71,13 @@ function useMicLevel() {
 
 function Stepper({ step, reached, kind, onStep }: { step: number; reached: number; kind: KindInfo; onStep: (step: number) => void }) {
   return (
-    <ol data-tour="setup-stepper" className="flex shrink-0 items-stretch gap-1 border-b border-line">
+    <ol data-tour="setup-stepper" className="relative flex shrink-0 items-stretch gap-1 border-b border-line">
+      <li
+        aria-hidden
+        data-progress={step}
+        className="pointer-events-none absolute -bottom-px left-0 h-0.5 bg-ink transition-[width] duration-[240ms] ease-instrument"
+        style={{ width: `calc((100% + 0.25rem) * ${(step + 1) / STEPS.length} - 0.25rem)` }}
+      />
       {STEPS.map((label, index) => {
         const skipped = index === 3 && !kind.calibrates;
         const done = index < step && !skipped;
@@ -83,14 +92,14 @@ function Stepper({ step, reached, kind, onStep }: { step: number; reached: numbe
               data-state={current ? "current" : done ? "done" : skipped ? "skipped" : "todo"}
               onClick={() => onStep(index)}
               className={cn(
-                "flex w-full items-center gap-2 border-b-2 px-1 pt-1 pb-2 text-left text-label font-medium disabled:cursor-default",
-                current ? "border-ink text-ink" : "border-transparent text-ink-3",
+                "flex w-full items-center gap-2 border-b-2 border-transparent px-1 pt-1 pb-2 text-left text-label font-medium disabled:cursor-default",
+                current ? "text-ink" : done ? "text-ink-2" : "text-ink-3",
                 !current && index <= reached && !skipped && "hover:text-ink",
               )}
             >
               <span
                 className={cn(
-                  "readout grid size-6 shrink-0 place-items-center rounded-full border text-meta",
+                  "readout grid size-6 shrink-0 place-items-center rounded-full border text-meta transition-colors duration-[240ms] ease-instrument",
                   done ? "border-ink bg-ink text-ink-inverse" : current ? "border-ink text-ink" : "border-line-strong",
                 )}
               >
@@ -126,6 +135,8 @@ export function SetupFlow() {
   const [fit, setFit] = useState<{ samples?: number; fitted?: boolean } | null>(null);
   const snapshot = useRef<Map<string, string> | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
+  const direction = useRef(1);
+  const stepRef = useRef(0);
   const mic = useMicLevel();
 
   const kind = KINDS.find((k) => k.id === kindId)!;
@@ -136,6 +147,8 @@ export function SetupFlow() {
   const go = useCallback((next: number) => {
     body.current?.scrollTo({ top: 0 });
     setError(null);
+    direction.current = next >= stepRef.current ? 1 : -1;
+    stepRef.current = next;
     setStep(next);
     setReached((prev) => Math.max(prev, next));
   }, []);
@@ -143,6 +156,8 @@ export function SetupFlow() {
   const restart = useCallback(
     (next: SetupKind) => {
       setKindId(next);
+      direction.current = -1;
+      stepRef.current = 0;
       setStep(0);
       setReached(0);
       setDeviceId(null);
@@ -194,6 +209,11 @@ export function SetupFlow() {
     }, 1000);
     return () => clearInterval(poll);
   }, [step, calibration?.active]);
+
+  const heartbeat = useMemo(
+    () => candidates.filter((d) => d.lastSeen).sort((a, b) => parseTime(b.lastSeen!) - parseTime(a.lastSeen!))[0] ?? null,
+    [candidates],
+  );
 
   const fail = (cause: unknown) => setError(cause instanceof Error ? cause.message : "The engine refused the request");
 
@@ -275,7 +295,14 @@ export function SetupFlow() {
 
       <Stepper step={step} reached={reached} kind={kind} onStep={go} />
 
-      <div ref={body} className="scroll-quiet min-h-0 flex-1 overflow-y-auto pr-1">
+      <div ref={body} className="scroll-quiet min-h-0 flex-1 overflow-x-hidden overflow-y-auto pr-1">
+        <motion.div
+          key={`${kindId}:${step}`}
+          data-step-body={step}
+          initial={{ opacity: 0, x: direction.current * 16 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={layoutTransition}
+        >
         {step === 0 && (
           <div className="flex flex-col gap-3">
             <ol className="flex flex-col gap-3">
@@ -354,6 +381,17 @@ export function SetupFlow() {
                     NEEDS_ENGINE
                   )}
                 </p>
+                {live && (
+                  <div data-waiting-indicator className="grid grid-cols-3 gap-6 border-y border-line-soft py-3">
+                    <Readout label="Waiting" value={`${Math.floor(waitedS / 60)}:${String(waitedS % 60).padStart(2, "0")}`} unit="min:s" />
+                    <Readout
+                      label="Last heartbeat"
+                      value={heartbeat ? clockOf(heartbeat.lastSeen) : "none"}
+                      unit={heartbeat ? heartbeat.id : "so far"}
+                    />
+                    <Readout label="Known on this route" value={candidates.length} unit={candidates.length === 1 ? "device" : "devices"} />
+                  </div>
+                )}
                 {kind.simulator && live && <CodeBlock code={simulatorCommand(ctx, kind.simulator)} label="simulator command" />}
               </div>
             )}
@@ -556,6 +594,7 @@ export function SetupFlow() {
         )}
 
         {error && <p className="mt-3 text-label text-crit">{error}</p>}
+        </motion.div>
       </div>
     </div>
   );
