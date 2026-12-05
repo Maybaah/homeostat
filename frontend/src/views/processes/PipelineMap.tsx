@@ -290,8 +290,8 @@ export function PipelineMap({
             {layout.edges
               .filter((edge) => edge.kind === "assumed")
               .map((edge) => (
-                <g key={edge.key} className="text-ink-3" opacity={related ? 0.35 : 0.8}>
-                  <path d={edge.d} fill="none" stroke="currentColor" strokeWidth={1.5} strokeDasharray="3 4" />
+                <g key={edge.key} className="text-ink-3" opacity={related ? 0.3 : 0.6}>
+                  <path d={edge.d} fill="none" stroke="currentColor" strokeWidth={1.25} strokeDasharray="2 4" />
                   {edge.arrow && <Arrow arrow={edge.arrow} className="fill-current" />}
                 </g>
               ))}

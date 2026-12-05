@@ -19,6 +19,7 @@ export type ProcessNode = {
   id: string;
   info: ModuleInfo | null;
   label: string;
+  short: string;
   area: string;
   stage: TraceStage;
   stageBasis: "trace" | "description" | "kind";
@@ -159,6 +160,7 @@ export function computeModel(modules: ModuleInfo[], buffer: TraceEvent[]): Proce
       id,
       info,
       label: info?.label ?? id,
+      short: info?.label ?? id,
       area: info?.area ?? id.split(".")[0],
       stage,
       stageBasis,
@@ -166,6 +168,14 @@ export function computeModel(modules: ModuleInfo[], buffer: TraceEvent[]): Proce
       selfLinks: selfLinks.get(id) ?? 0,
     };
   });
+
+  const bare = (label: string): string => label.replace(/\s*\([^)]*\)\s*$/, "").replace(/:\s+/g, " · ");
+  const bareCount = new Map<string, number>();
+  for (const node of nodes) bareCount.set(bare(node.label), (bareCount.get(bare(node.label)) ?? 0) + 1);
+  for (const node of nodes) {
+    const short = bare(node.label);
+    node.short = bareCount.get(short) === 1 && short.length > 0 ? short : node.label.replace(/\s*\(([^)]*)\)\s*$/, " · $1").replace(/:\s+/g, " · ");
+  }
 
   const edges: ProcessEdge[] = [...edgeCounts].map(([key, count]) => {
     const [from, to] = key.split("\u0000");
@@ -197,7 +207,7 @@ export function computeModel(modules: ModuleInfo[], buffer: TraceEvent[]): Proce
   };
 
   const signature = [
-    nodes.map((n) => `${n.id}:${n.stage}`).join(","),
+    nodes.map((n) => `${n.id}:${n.stage}:${n.short}`).join(","),
     edges
       .map((e) => `${e.from}>${e.to}`)
       .sort()

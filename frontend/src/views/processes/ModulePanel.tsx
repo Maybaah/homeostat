@@ -128,7 +128,7 @@ export function ModulePanel({
 
       <Section title="Activity" note={activity.basis === "calls" ? "timed calls, last minute" : "trace events, last minute"}>
         <div className="flex items-center gap-4">
-          <ActivityBars values={activity.spark} className="h-6" />
+          <ActivityBars values={activity.spark} className="h-6" width="4rem" />
           <p className="readout text-readout-sm text-ink">
             {formatRate(activity.perMinute)}
             <span className="ml-1 font-sans text-meta text-ink-3">per minute</span>

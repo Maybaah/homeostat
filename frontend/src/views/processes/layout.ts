@@ -137,14 +137,14 @@ function flowOrder(ids: string[], edges: ProcessEdge[]): string[] {
 }
 
 export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: number, height: number, rem: number): MapLayout {
-  const gy = 0.375 * rem;
+  const gy = 0.3125 * rem;
   const subGap = 1 * rem;
   const pad = 4;
-  const gutter = Math.max(2.25 * rem, Math.min(3.25 * rem, width * 0.035));
+  const gutter = Math.max(1.9 * rem, Math.min(3 * rem, width * 0.028));
   const lanePad = 0.375 * rem;
   const laneNodeH = 2.5 * rem;
   const laneH = laneNodeH + lanePad * 2;
-  const loopGap = 1.25 * rem;
+  const loopGap = 1 * rem;
   const header = { y: laneH + loopGap, h: 1.5 * rem };
   const band = { y: header.y + header.h + 0.25 * rem, h: 0 };
   band.h = Math.max(4 * rem, height - band.y - laneH - loopGap);
@@ -167,8 +167,8 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
     link(e.to, e.from);
   }
 
-  const minH = 2.8 * rem;
-  const maxH = 3.5 * rem;
+  const minH = 3.4 * rem;
+  const maxH = 4.5 * rem;
   const columnIds = MAIN_STAGES.map((stage) => byStage.get(stage) ?? []);
   const rowsFor = (n: number, sub: number): number => Math.max(1, Math.ceil(n / sub));
   const heightFor = (n: number, sub: number): number => {
@@ -177,12 +177,25 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
   };
   const subs = columnIds.map((ids) => {
     let sub = 1;
-    while (sub < 3 && heightFor(ids.length, sub) < minH) sub += 1;
+    while (sub < 4 && heightFor(ids.length, sub) < minH) sub += 1;
     return sub;
   });
   const totalSubs = subs.reduce((a, b) => a + b, 0);
   const innerGaps = subs.reduce((a, s) => a + (s - 1) * subGap, 0);
-  const nodeW = Math.max(6 * rem, (width - gutter * (MAIN_STAGES.length - 1) - innerGaps) / totalSubs);
+  const labelOf = new Map(nodes.map((n) => [n.id, n.short]));
+  const lineNeed = (label: string): number => {
+    const words = label.split(" ");
+    let best = label.length;
+    for (let i = 1; i < words.length; i += 1) {
+      best = Math.min(best, Math.max(words.slice(0, i).join(" ").length, words.slice(i).join(" ").length));
+    }
+    return best;
+  };
+  const needs = columnIds.map((ids) => Math.max(10.2 * rem, ...ids.map((id) => (lineNeed(labelOf.get(id) ?? id) + 1.5) * 0.52 * rem + 1.9 * rem)));
+  const availW = width - gutter * (MAIN_STAGES.length - 1) - innerGaps;
+  const scaleW = availW / Math.max(1, needs.reduce((sum, need, i) => sum + need * subs[i], 0));
+  const colNodeW = needs.map((need) => Math.max(5.5 * rem, need * scaleW));
+  const nodeW = availW / totalSubs;
   const nodeH = Math.min(maxH, ...columnIds.map((ids, i) => heightFor(ids.length, subs[i])));
   const dense = nodeH < minH;
 
@@ -206,14 +219,15 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
   let x = 0;
   columnIds.forEach((ids, c) => {
     const sub = subs[c];
-    const w = sub * nodeW + (sub - 1) * subGap;
+    const own = colNodeW[c];
+    const w = sub * own + (sub - 1) * subGap;
     const rows = rowsFor(ids.length, sub);
     const top = band.y + (band.h - (rows * nodeH + (rows - 1) * gy)) / 2;
     columns.push({ stage: MAIN_STAGES[c], x, w, count: ids.length, subs: sub, rows, top });
     ids.forEach((id, i) => {
       const s = Math.floor(i / rows);
       const row = i % rows;
-      boxes.set(id, { id, x: x + s * (nodeW + subGap), y: top + row * (nodeH + gy), w: nodeW, h: nodeH, band: "main", col: c, sub: s, row });
+      boxes.set(id, { id, x: x + s * (own + subGap), y: top + row * (nodeH + gy), w: own, h: nodeH, band: "main", col: c, sub: s, row });
     });
     x += w + gutter;
   });
@@ -238,7 +252,7 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
   const placeLane = (lane: LaneBox, ids: string[], fromRight: boolean): void => {
     if (ids.length === 0) return;
     const avail = lane.w - captionW - lanePad * 2;
-    const w = Math.min(nodeW * 1.5, 17 * rem, (avail - (ids.length - 1) * laneGap) / ids.length);
+    const w = Math.min(Math.max(nodeW * 1.6, 22 * rem), (avail - (ids.length - 1) * laneGap) / ids.length);
     ids.forEach((id, i) => {
       const offset = i * (w + laneGap);
       const nx = fromRight ? lane.x + lane.w - lanePad - w - offset : lane.x + captionW + offset;

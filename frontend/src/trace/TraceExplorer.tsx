@@ -248,7 +248,7 @@ export function TraceExplorer({ selectedId, onSelect, onOpenModule, className }:
 
   return (
     <div data-tour="trace-explorer" className={cn("flex min-h-0 flex-col gap-3", className)}>
-      <section className="flex min-h-0 min-w-0 flex-[1.15] flex-col rounded-panel border border-line bg-well">
+      <section className="flex min-h-0 min-w-0 flex-[1.3] flex-col rounded-panel border border-line bg-well">
         <header className="flex shrink-0 items-baseline gap-3 px-4 pt-3 pb-2">
           <h2 className="shrink-0 text-title font-semibold text-ink">Why it happened</h2>
           <p className="min-w-0 flex-1 truncate text-label text-ink-2">

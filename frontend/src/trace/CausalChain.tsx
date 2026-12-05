@@ -85,15 +85,17 @@ function StepCard({
     >
       <span className="flex w-full items-center gap-2">
         <StageMark stage={event.stage} />
-        <span className="readout min-w-0 flex-1 truncate text-meta text-ink-3">{formatClock(event.t)}</span>
-        {event.latencyMs !== undefined && <span className="readout shrink-0 text-meta text-ink-2">{formatLatency(event.latencyMs)}</span>}
-        <SourceBadge source={event.source} size="dot" className="h-5 w-5" />
+        <span className="readout shrink-0 text-meta text-ink-3">{formatClock(event.t)}</span>
+        {event.latencyMs !== undefined && <span className="readout ml-auto min-w-0 truncate text-meta text-ink-2">{formatLatency(event.latencyMs)}</span>}
       </span>
       <span className={cn("w-full text-label leading-[1.2] font-medium text-ink", compact ? "truncate" : "line-clamp-2")}>{event.title}</span>
-      <span className="readout mt-auto w-full truncate text-meta text-ink-2">
-        {event.module}
-        {where && <span className="font-sans text-ink-3"> · {where}</span>}
-        {compact && skipped && <span className="font-sans text-ink-3"> · {skipped}</span>}
+      <span className="mt-auto flex w-full min-w-0 items-center gap-1.5">
+        <span className="readout min-w-0 flex-1 truncate text-meta text-ink-2">
+          {event.module}
+          {where && <span className="font-sans text-ink-3"> · {where}</span>}
+          {compact && skipped && <span className="font-sans text-ink-3"> · {skipped}</span>}
+        </span>
+        <SourceBadge source={event.source} size="dot" className="h-[1.125rem] w-[1.125rem] [&_svg]:size-3" />
       </span>
       {!compact && (
         <span className="w-full truncate text-meta text-ink-3">
@@ -203,19 +205,21 @@ export function CausalChain({ traceId, selectedId, onSelect, density = "full", f
             );
           })}
         </svg>
-        {firstCause && (
-          <span className="absolute top-0 text-meta font-semibold whitespace-nowrap text-ink-2" style={{ left: `${firstCause.x}rem` }}>
-            {chain.reachesSense ? "From the raw signal" : "Because"}
+        <div className="sticky top-0 z-10 bg-well" style={{ height: `${size.head - 0.25}rem` }}>
+          {firstCause && (
+            <span className="absolute top-0 text-meta font-semibold whitespace-nowrap text-ink-2" style={{ left: `${firstCause.x}rem` }}>
+              {chain.reachesSense ? "From the raw signal" : "Because"}
+            </span>
+          )}
+          <span className="absolute top-0 text-meta font-semibold whitespace-nowrap text-ink" style={{ left: `${rootX}rem` }}>
+            This event
           </span>
-        )}
-        <span className="absolute top-0 text-meta font-semibold whitespace-nowrap text-ink" style={{ left: `${rootX}rem` }}>
-          This event
-        </span>
-        {firstEffect && (
-          <span className="absolute top-0 text-meta font-semibold whitespace-nowrap text-ink-2" style={{ left: `${firstEffect.x}rem` }}>
-            Which led to
-          </span>
-        )}
+          {firstEffect && (
+            <span className="absolute top-0 text-meta font-semibold whitespace-nowrap text-ink-2" style={{ left: `${firstEffect.x}rem` }}>
+              Which led to
+            </span>
+          )}
+        </div>
         {layout.placed.map(({ node, x, y }) => (
           <div key={node.event.id} className="absolute" style={{ left: `${x}rem`, top: `${y}rem`, width: `${size.w}rem`, height: `${size.h}rem` }}>
             <StepCard node={node} compact={size.compact} selected={node.event.id === selectedId} onSelect={select} />
