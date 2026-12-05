@@ -53,6 +53,7 @@ class EnergyState:
     applied_plan: DayPlan | None = None
     applied_trace: str | None = None
     last_plan: PlanResult | None = None
+    live: PlanResult | None = None
     frame: Any = None
     frame_at: float = 0.0
     beliefs: list = field(default_factory=list)
@@ -422,7 +423,7 @@ def setup(engine: Engine) -> None:
 
     def current_flows() -> dict:
         k = min(SLOTS - 1, int(engine.clock.minute_of_day // 30))
-        res = st.applied or st.last_plan
+        res = st.applied or st.live
         sched = None
         if res is not None:
             sched = res.planned if st.applied is not None else res.baseline
@@ -500,7 +501,8 @@ def setup(engine: Engine) -> None:
                 "currency": cur().wire(),
             },
         )
-        publish(solve(0.5, "gas-boiler"))
+        st.live = solve(0.5, "gas-boiler")
+        publish(st.live)
 
         def precompute() -> None:
             for heat in HEAT_SOURCES:
@@ -526,7 +528,9 @@ def setup(engine: Engine) -> None:
             raise HTTPException(400, f"heat must be one of {HEAT_SOURCES}")
         res = solve(eco, heat)
         applied = st.applied is res
-        plan = publish(res, applied) if st.last_plan is not res else plan_model(res, applied)
+        current = st.applied or st.live
+        same_heat = current is None or current.model.heat_source == heat
+        plan = publish(res, applied) if same_heat and st.last_plan is not res else plan_model(res, applied)
         return PlanResponse(plan=plan).wire()
 
     @r.post("/plan/apply", response_model=None)
