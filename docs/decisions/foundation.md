@@ -19,3 +19,4 @@
 - Manual output changes (`PATCH /home/outputs/{id}`) switch the output to `mode: "manual"`; automation skips it until mode is set back to `auto`.
 - Default preset at startup is `uk-terrace` (`HOMEOSTAT_PRESET`), so the demo is alive on first load.
 - `npm run dev` runs concurrently without `-k`: the page must work with only engine + Vite, so a Worker that exits (no Gemini key) must not take the engine and Vite down.
+- Root `pytest.ini` sets `testpaths = engine/tests` and skips `data/`: `uv run --project engine pytest` runs from the repo root, where pytest would otherwise collect test files inside downloaded datasets (executing downloaded code). Closer `[tool.pytest.ini_options]` in `ml/*` projects still win for their own runs.
