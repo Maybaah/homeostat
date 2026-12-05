@@ -3,7 +3,7 @@ import { CircleDot, Info, Smartphone, Trash2, TriangleAlert } from "lucide-react
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAudioEvents, useMode, useRooms } from "@/data";
-import { formatClock } from "@/lib/format";
+import { formatClock, formatClockShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Panel, SourceBadge } from "@/primitives";
 import { audioSession, useAudioSession } from "./audioSession";
@@ -101,7 +101,7 @@ export function MicNodes() {
   if (nodes.length === 0) return null;
   const roomName = (id: string) => rooms.find((r) => r.id === id)?.name ?? id;
   return (
-    <Panel title="Microphone nodes" note="phones running /node; same sound merged into one event" className="shrink-0">
+    <Panel title="Microphone nodes" note="phones running /node" className="shrink-0">
       <ul data-tour="hears-nodes" className="flex flex-col">
         {nodes.map((n) => (
           <li key={n.nodeId} data-mic-node={n.nodeId} className="flex items-center gap-2 border-t border-line-soft py-1 first:border-t-0">
@@ -111,7 +111,7 @@ export function MicNodes() {
             </span>
             <span className="readout shrink-0 text-meta text-ink-2">{n.levelDb === undefined ? "–" : `${Math.round(n.levelDb)} dBFS`}</span>
             <span className="readout w-40 shrink-0 truncate text-right text-meta text-ink-3">
-              {n.lastLabel ? `${prettyClass(n.lastLabel)} ${formatClock(n.lastHeard ?? n.lastSeen)}` : "nothing heard yet"}
+              {n.lastLabel ? `${prettyClass(n.lastLabel)} ${formatClockShort(n.lastHeard ?? n.lastSeen)}` : "nothing heard yet"}
             </span>
           </li>
         ))}
