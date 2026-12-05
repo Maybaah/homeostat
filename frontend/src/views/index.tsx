@@ -1,8 +1,6 @@
 import {
   useAllComfort,
   useAudioEvents,
-  useBeliefs,
-  useEdges,
   useFlows,
   useHardware,
   useLatestCsi,
@@ -11,30 +9,12 @@ import {
   useModules,
   usePeople,
   usePlan,
-  useRooms,
   useTrace,
 } from "@/data";
 import { formatClock } from "@/lib/format";
 import { Placeholder } from "./Placeholder";
 
-export function HomeView() {
-  const rooms = useRooms();
-  const edges = useEdges();
-  const people = usePeople();
-  const beliefs = useBeliefs();
-  return (
-    <Placeholder
-      view="home"
-      plan="The floor plan that morphs into the room graph, people moving along edges with belief against truth, and each room's pipeline with its skills ladder and IQ."
-      feeds={[
-        { hook: "useRooms()", value: `${rooms.length} rooms` },
-        { hook: "useEdges()", value: `${edges.length} edges` },
-        { hook: "usePeople()", value: people.map((p) => p.name).join(", ") || "none" },
-        { hook: "useBeliefs()", value: Object.values(beliefs).map((b) => `${b.person} in ${b.room}`).join(", ") || "none" },
-      ]}
-    />
-  );
-}
+export { HomeView } from "./home/HomeView";
 
 export function SensesView() {
   const csi = useLatestCsi();

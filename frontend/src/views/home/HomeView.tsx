@@ -1,0 +1,302 @@
+import type { CreateRoomRequest, DataSource, Room, RoomKind } from "@hackathon418/shared";
+import { Plus } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ViewFrame } from "@/app/ViewFrame";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tooltip } from "@/components/ui/tooltip";
+import { engine, useBeliefs, useEngine, useInputs, useModules, usePeople, useRooms, useTruth } from "@/data";
+import { personColor } from "@/design/tokens";
+import { cn } from "@/lib/utils";
+import { EmptyState, PersonChip, SourceBadge } from "@/primitives";
+import { REPLAY_REASON, useEngineAction, useSupports } from "./engineAction";
+import { HouseCanvas } from "./HouseCanvas";
+import { RoomAnatomy } from "./RoomAnatomy";
+import { WhyPanel } from "./WhyPanel";
+
+const FALLBACK_SOURCE: DataSource = { kind: "synthetic", name: "digital twin", note: "Sensor readings are simulated from the twin's ground truth" };
+const KINDS: { id: RoomKind; label: string }[] = [
+  { id: "other", label: "Spare room" },
+  { id: "bedroom", label: "Bedroom" },
+  { id: "study", label: "Study" },
+  { id: "bathroom", label: "Bathroom" },
+  { id: "living", label: "Living room" },
+  { id: "kitchen", label: "Kitchen" },
+];
+const FIELD = "h-10 w-full rounded-control border border-line-strong bg-transparent px-4 text-label text-ink placeholder:text-ink-3";
+
+function placeBeside(rooms: Room[], neighbour: Room): CreateRoomRequest["plan"] {
+  const floor = rooms.filter((r) => r.floor === neighbour.floor);
+  const x = Math.max(...floor.map((r) => r.plan.x + r.plan.w));
+  const w = 2.6;
+  const h = Math.min(3, Math.max(2, neighbour.plan.h));
+  let y = neighbour.plan.y;
+  for (let guard = 0; guard < 8; guard += 1) {
+    const clash = floor.find((r) => r.plan.x < x + w && r.plan.x + r.plan.w > x && r.plan.y < y + h && r.plan.y + r.plan.h > y);
+    if (!clash) break;
+    y = clash.plan.y + clash.plan.h;
+  }
+  return { x, y, w, h };
+}
+
+function AddRoom({ rooms, disabled, onAdded }: { rooms: Room[]; disabled: boolean; onAdded: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("Conservatory");
+  const [kind, setKind] = useState<RoomKind>("other");
+  const [neighbour, setNeighbour] = useState("");
+  const { run, busy, error } = useEngineAction();
+  const next = rooms.find((r) => r.id === neighbour) ?? rooms.find((r) => r.kind === "kitchen") ?? rooms[0];
+  const trigger = (
+    <Button disabled={disabled} data-tour="home-add-room">
+      <Plus />
+      Add room
+    </Button>
+  );
+  if (disabled) {
+    return (
+      <Tooltip content={REPLAY_REASON}>
+        <span tabIndex={0}>{trigger}</span>
+      </Tooltip>
+    );
+  }
+  const submit = () => {
+    if (!next || !name.trim()) return;
+    void run(async () => {
+      const room = await engine.post<Room>("/home/rooms", {
+        name: name.trim(),
+        kind,
+        floor: next.floor,
+        plan: placeBeside(rooms, next),
+        connectTo: [next.id],
+      } satisfies CreateRoomRequest);
+      onAdded(room.id);
+      setOpen(false);
+    });
+  };
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      <PopoverContent align="end" className="w-[22rem]">
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <label className="flex flex-col gap-1 text-meta text-ink-2">
+            Name
+            <input className={FIELD} value={name} onChange={(e) => setName(e.target.value)} maxLength={24} data-tour="home-add-room-name" />
+          </label>
+          <label className="flex flex-col gap-1 text-meta text-ink-2">
+            Kind
+            <Select value={kind} onValueChange={(v) => setKind(v as RoomKind)}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {KINDS.map((k) => (
+                  <SelectItem key={k.id} value={k.id}>
+                    {k.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </label>
+          <label className="flex flex-col gap-1 text-meta text-ink-2">
+            Door to
+            <Select value={next?.id ?? ""} onValueChange={setNeighbour}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {rooms.map((r) => (
+                  <SelectItem key={r.id} value={r.id}>
+                    {r.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </label>
+          <p className="text-meta text-ink-3">It starts bare: no inputs, no outputs, IQ 0.</p>
+          {error && (
+            <p role="alert" className="text-meta text-crit">
+              The engine refused: {error}
+            </p>
+          )}
+          <Button type="submit" variant="primary" disabled={busy || !name.trim()} data-tour="home-add-room-submit">
+            Add {name.trim() || "room"}
+          </Button>
+        </form>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function LegendMark({ kind }: { kind: "belief" | "truth" | "heading" }) {
+  return (
+    <svg viewBox="0 0 28 16" className="h-4 w-7 shrink-0" aria-hidden>
+      {kind === "belief" && <circle cx="14" cy="8" r="6.5" fill="var(--ink-2)" />}
+      {kind === "truth" && <circle cx="14" cy="8" r="5.5" fill="none" stroke="var(--ink-2)" strokeWidth="2" strokeDasharray="3 2.5" />}
+      {kind === "heading" && <path d="M2 8H20M16 4l5 4-5 4" fill="none" stroke="var(--ink-2)" strokeWidth="2" strokeDasharray="5 3" />}
+    </svg>
+  );
+}
+
+export function HomeView() {
+  const rooms = useRooms();
+  const people = usePeople();
+  const beliefs = useBeliefs();
+  const truth = useTruth();
+  const inputs = useInputs();
+  const modules = useModules();
+  const preset = useEngine((s) => s.home?.preset ?? null);
+  const canMove = useSupports("POST", "/twin/move");
+  const canEdit = useSupports("POST", "/home/reset");
+  const { run, error } = useEngineAction();
+  const [graph, setGraph] = useState(false);
+  const [roomId, setRoomId] = useState<string | null>(null);
+  const [personId, setPersonId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const room = rooms.find((r) => r.id === roomId) ?? rooms.find((r) => r.kind === "living") ?? rooms[0];
+  const roomName = useCallback((id: string) => (id === "away" ? "out of the house" : (rooms.find((r) => r.id === id)?.name ?? id)), [rooms]);
+  const source = useMemo(() => modules.find((m) => m.id === "presence.fusion")?.source ?? modules.find((m) => m.area === "presence")?.source ?? FALLBACK_SOURCE, [modules]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 9000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const move = useCallback(
+    (person: string, target: string) => {
+      const who = people.find((p) => p.id === person)?.name ?? person;
+      void run(() => engine.post("/twin/move", { person, room: target })).then((ok) => {
+        if (ok) setNotice(`${who} is now ${target === "away" ? "out of the house" : `in the ${roomName(target).toLowerCase()}`} in the twin. Watch the belief catch up.`);
+      });
+    },
+    [people, roomName, run],
+  );
+
+  const selectPerson = useCallback((id: string) => setPersonId((current) => (current === id ? null : id)), []);
+  const sensing = inputs.some((i) => i.method === "ble" || i.method === "thermal" || i.method === "motion" || i.method === "csi");
+  const selected = people.find((p) => p.id === personId);
+  const hint = error
+    ? `The engine refused: ${error}`
+    : (notice ??
+      (!sensing
+        ? "No sensors anywhere: nobody is located and nothing reacts. Pick a room and add a sensing method."
+        : canMove
+          ? "Drag a person into a room, or pick a person to see where the home thinks they are."
+          : "A recording is playing. Start the engine to drag people between rooms."));
+
+  if (rooms.length === 0 || !room) {
+    return (
+      <ViewFrame view="home">
+        <EmptyState title="Waiting for the house" body="The floor plan appears as soon as the engine or the bundled recording sends its first snapshot." />
+      </ViewFrame>
+    );
+  }
+
+  return (
+    <ViewFrame
+      view="home"
+      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] gap-3"
+      actions={
+        <>
+          <ToggleGroup type="single" value={graph ? "graph" : "plan"} onValueChange={(v) => v && setGraph(v === "graph")} aria-label="Show the house as" data-tour="home-morph">
+            <ToggleGroupItem value="plan">Plan</ToggleGroupItem>
+            <ToggleGroupItem value="graph">Graph</ToggleGroupItem>
+          </ToggleGroup>
+          <Tooltip content={canEdit ? "Bare: rooms and doors only. Equipped: every sensor and output." : REPLAY_REASON}>
+            <span>
+              <ToggleGroup
+                type="single"
+                value={preset === "bare" ? "bare" : preset === "uk-terrace" ? "uk-terrace" : ""}
+                onValueChange={(v) => v && void run(() => engine.post("/home/reset", { preset: v }))}
+                disabled={!canEdit}
+                aria-label="Preset"
+                data-tour="home-presets"
+              >
+                <ToggleGroupItem value="bare">Bare</ToggleGroupItem>
+                <ToggleGroupItem value="uk-terrace">Equipped</ToggleGroupItem>
+              </ToggleGroup>
+            </span>
+          </Tooltip>
+          <AddRoom rooms={rooms} disabled={!canEdit} onAdded={setRoomId} />
+        </>
+      }
+    >
+      <section className="flex min-h-0 min-w-0 flex-col rounded-panel border border-line bg-well">
+        <header className="flex min-h-8 items-center gap-3 px-4 pt-3 pb-1">
+          <h2 className="shrink-0 text-title font-semibold text-ink">Who is where</h2>
+          <p className={cn("min-w-0 flex-1 truncate text-label", error ? "text-crit" : notice ? "text-ink" : "text-ink-2")} role="status" data-tour="home-hint">
+            {hint}
+          </p>
+          <SourceBadge source={source} size="full" className="max-w-[38%]" />
+        </header>
+        <div className="min-h-0 flex-1">
+          <HouseCanvas graph={graph} selectedRoom={room.id} selectedPerson={personId} canMove={canMove} onSelectRoom={setRoomId} onSelectPerson={selectPerson} onMove={move} />
+        </div>
+        <footer className="flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-line-soft px-3 py-2" data-tour="home-people">
+          {people.map((person) => {
+            const belief = beliefs[person.id];
+            const actual = truth[person.id]?.room;
+            const located = belief && belief.room !== "unknown";
+            const prob = located ? (belief.probs[belief.room] ?? 0) : 0;
+            const wrong = actual !== undefined && located && actual !== belief.room;
+            const on = personId === person.id;
+            return (
+              <button
+                key={person.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => selectPerson(person.id)}
+                data-person-button={person.id}
+                className={cn("flex min-w-0 items-center gap-2 rounded-control border py-1 pr-4 pl-1 text-left hover:bg-hover", on ? "border-ink bg-raised" : "border-line-strong")}
+              >
+                <PersonChip
+                  person={person}
+                  detail={
+                    located
+                      ? `${roomName(belief.room)} ${Math.round(prob * 100)}%${wrong ? `, actually ${roomName(actual)}` : ""}`
+                      : actual
+                        ? `not located, actually ${roomName(actual)}`
+                        : "not located"
+                  }
+                />
+              </button>
+            );
+          })}
+          <span className="flex-1" />
+          <span className="flex items-center gap-x-3 text-meta text-ink-2">
+            <span className="flex items-center gap-1">
+              <LegendMark kind="belief" />
+              believed
+            </span>
+            <span className="flex items-center gap-1">
+              <LegendMark kind="truth" />
+              actually (twin)
+            </span>
+            <span className="flex items-center gap-1">
+              <LegendMark kind="heading" />
+              heading to
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-3 rounded-[2px] border border-line-strong" style={{ background: selected ? personColor(selected) : "var(--ink)", opacity: selected ? 0.7 : 0.35 }} />
+              {selected ? `chance ${selected.name} is there` : "light level"}
+            </span>
+          </span>
+        </footer>
+      </section>
+
+      <div className="grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_minmax(0,13.5rem)] gap-3">
+        <RoomAnatomy room={room} onRemoved={() => setRoomId(null)} />
+        <WhyPanel room={room} />
+      </div>
+    </ViewFrame>
+  );
+}
