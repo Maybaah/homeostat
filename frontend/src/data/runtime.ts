@@ -1,0 +1,81 @@
+import type { TwinControlRequest } from "@hackathon418/shared";
+import type { ClientKind, EngineClient, HttpMethod } from "./client";
+import { engineIsUp, LiveEngineClient } from "./live";
+import { ReplayEngineClient } from "./replay";
+import { useEngine } from "./store";
+
+const PROBE_MS = 10000;
+
+let client: EngineClient | null = null;
+let detach: (() => void) | null = null;
+let probe: ReturnType<typeof setInterval> | undefined;
+let started = false;
+
+function forcedKind(): ClientKind | null {
+  const value = new URLSearchParams(location.search).get("source");
+  return value === "live" || value === "replay" ? value : null;
+}
+
+function attach(next: EngineClient): void {
+  detach?.();
+  client?.stop();
+  client = next;
+  const store = useEngine.getState();
+  store.resetAll();
+  store.setConnection({ kind: next.kind, status: "connecting", label: next.label, lastMessageAt: null, messages: 0 });
+  const offMessage = next.subscribe((message) => useEngine.getState().reduce(message));
+  const offStatus = next.onStatus((status) => useEngine.getState().setConnection({ status, label: next.label }));
+  detach = () => {
+    offMessage();
+    offStatus();
+  };
+  next.start();
+}
+
+export async function startEngine(): Promise<void> {
+  if (started) return;
+  started = true;
+  const forced = forcedKind();
+  const live = forced ? forced === "live" : await engineIsUp();
+  attach(live ? new LiveEngineClient() : new ReplayEngineClient());
+  if (forced) return;
+  probe = setInterval(async () => {
+    if (client?.kind !== "replay") return;
+    if (await engineIsUp()) attach(new LiveEngineClient());
+  }, PROBE_MS);
+}
+
+export function stopEngine(): void {
+  clearInterval(probe);
+  detach?.();
+  client?.stop();
+  client = null;
+  started = false;
+}
+
+function current(): EngineClient {
+  if (!client) throw new Error("The engine client has not started yet");
+  return client;
+}
+
+async function control(request: TwinControlRequest): Promise<void> {
+  if (request.action === "seek" || request.action === "reset" || request.action === "scenario") {
+    useEngine.getState().resetStreams();
+  }
+  await current().control(request);
+}
+
+export const engine = {
+  kind: (): ClientKind | null => client?.kind ?? null,
+  supports: (method: HttpMethod, path: string): boolean => client?.supports(method, path) ?? false,
+  get: <T>(path: string): Promise<T> => current().request<T>("GET", path),
+  post: <T>(path: string, body?: unknown): Promise<T> => current().request<T>("POST", path, body ?? {}),
+  patch: <T>(path: string, body: unknown): Promise<T> => current().request<T>("PATCH", path, body),
+  del: <T>(path: string): Promise<T> => current().request<T>("DELETE", path),
+  focusRoom: (room: string | null): void => client?.send({ type: "focus", room }),
+  play: (): Promise<void> => control({ action: "play" }),
+  pause: (): Promise<void> => control({ action: "pause" }),
+  setSpeed: (speed: number): Promise<void> => control({ action: "speed", speed }),
+  seek: (t: string): Promise<void> => control({ action: "seek", t }),
+  control,
+};
