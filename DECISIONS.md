@@ -21,6 +21,7 @@ Taken during the unattended overnight run of 2026-12-05. One line each, with the
 - Screenshots for visual review are taken with headless Playwright instead of the in-app browser pane: the pane was 284 px wide, too small to judge a 1440x900 layout.
 - After the usage limit stopped every agent at about 02:45 (reset 05:40), the ten unfinished agents were resumed from their saved context with a "wrap up, minimum spend" instruction instead of being restarted: their context was already paid for and the working tree held their uncommitted work.
 - The shell agent and the hardware agent were not resumed: their deliverables were committed; the remaining verification is left to the integration pass.
+- The Gemini paths were verified against the team's deployed Worker (hackathon.maybaah.com) with bundled test photos and invented phrases, at most 30 requests: no local key exists and mocks had hidden two real failures.
 
 ## By area
 

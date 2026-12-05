@@ -68,3 +68,50 @@
   numbers are not strictly comparable: the teleport mass added for jump recovery changes every row (singles drop,
   e.g. ble 0.881 -> 0.796, because the filter now accepts non-adjacent moves); the requirement (default >= best
   subset on the held-out day) holds in one consistent run. Attempts used: 1.
+
+## Gemini paths against the deployed Worker
+
+No local Gemini key exists, so both Gemini paths were run against the team's deployed Worker
+(https://hackathon.maybaah.com, `gemini-3.8-flash`, same `/api/json` route as `main`) with invented phrases and the
+bundled CC fridge photos. 10 Worker requests in total: 2 direct diagnostics, then 1 health probe and 7 `/api/json` calls
+from the engine (port 8045). No Worker change or deploy was needed.
+
+Root causes (both hidden by the mocked Worker):
+- Feedback parser: `httpx` timeout of 4 s, while Gemini answered in 2-13 s. The `ReadTimeout` sent the parser into a 60 s
+  back-off and the deterministic parser, and the route dropped the fallback note, so the client only saw "no
+  temperature, light or volume request found".
+- Fridge: a 45 s timeout; a slow answer raised `httpx.ReadTimeout`, whose `str()` is empty, so the note read
+  "Gemini failed ()" and `path=gemini` returned a bare 503 although a local result existed.
+- The request shape matched `JsonRequest`/`Attachment`, and the deployed Worker accepted the old schemas, but neither
+  set `additionalProperties: false` as the contract requires.
+
+Changes: shared `homeostat/worker.py` (health probe cached 300 s when keyed, 30 s when not, 5 s connect timeout for
+https; `describe()` gives exception type, HTTP status and the first 200 chars of the body); parser timeout 30 s, fridge
+90 s; strict schemas; parser answers are validated case-insensitively (`Temperature` -> `temperature`, `more`/`less` or
+`1`/`-1`) and fall back to the deterministic parser when Gemini sees no request, answers outside the enums or reports
+confidence below 0.5; fridge images are downscaled to at most 1024 px JPEG; a Gemini answer with no items falls back;
+`path=gemini` failures return the local result with the note (503 only when no local recogniser exists); the feedback
+response carries `intent.parser` and `parserNote`, and the 4xx detail includes the note.
+
+Feedback (`POST /engine/feedback`), all parsed by Gemini, preference ideals from the learn traces:
+
+| Speaker | Text | Intent | Latency | Ideal change |
+|---|---|---|---|---|
+| ava | my hands are going numb in here, could you sort that out a little? | ava temperature +1 x0.5 | 3.1 s | 18.0 -> 18.3 C |
+| ava | I keep squinting at my screen in here | ava light -1 x1 | 1.9 s | 86.4 -> 71.6 % |
+| ben | I can't hear myself think with that music on | ben volume -1 x2 | 3.3 s | 10.0 -> 2.0 % |
+| ava | cleo looks like she's about to turn into an icicle over there | cleo temperature +1 x2 | 2.0 s | 23.6 -> 24.9 C |
+| ben | it's not exactly toasty in here | ben temperature +1 x1 | 2.7 s | 20.3 -> 21.0 C |
+
+The deterministic parser would have rejected rows 1, 2, 4 and 5 and read row 3 as "volume up" (`can't hear`).
+
+Fridge (`POST /engine/fridge/analyze?path=gemini`):
+- fridge-01.jpg, 10.1 s: jam, hot sauce, sauce, juice, eggs, butter, bread; dishes Classic French Toast, Jam Toast,
+  Spicy Scrambled Eggs.
+- fridge-03.jpg, 9.3 s: strawberries, raspberries, fruit juice, hazelnut spread, lemon; dishes Berry Smoothie Bowl,
+  Strawberry Hazelnut Crepes.
+
+Dead Worker (`HOMEOSTAT_WORKER_URL=http://127.0.0.1:9`): "I'm too cold" -> deterministic, note "Gemini not used: Worker
+unreachable at http://127.0.0.1:9 (ConnectError: All connection attempts failed); used the deterministic parser"; the
+numb-hands phrase -> 400 whose detail carries the same note; fridge-05 `path=gemini` -> 200 `local-clip` (11 items, 5
+dishes) with the same "Gemini not used" note.

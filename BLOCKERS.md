@@ -6,7 +6,7 @@ Things the overnight run could not or was not allowed to finish. Area-level bloc
 
 - **Push / merge to `main`**: all work is committed on the local branch `overnight/homeostat`. To publish: `git checkout main && git merge --no-ff overnight/homeostat && git push`.
 - **Deploy** (`npm run deploy`): not run, publishing is out of scope for the unattended run.
-- **Gemini key**: `backend/.dev.vars` does not exist on this machine, so Gemini paths (chat intent parsing, fridge vision) were built but only their local fallbacks could be exercised live.
+- **Gemini key**: there is still no local key (`backend/.dev.vars` does not exist), but both Gemini paths (chat intent parsing, fridge vision) were verified live against the team's deployed Worker at https://hackathon.maybaah.com (10 requests, bundled photos and invented phrases). Run the engine with `HOMEOSTAT_WORKER_URL=https://hackathon.maybaah.com` to use them; no Worker change or deploy was needed.
 - **Real hardware**: firmware could not be flashed or tested on the ESP32 boards unattended.
 - **Usage limit**: the account's 5-hour limit was reached at about 02:45 with 13 agents running; nothing ran until the reset at 05:40. About three hours of the night were lost, so less polish was possible than planned.
 
@@ -27,7 +27,7 @@ Things the overnight run could not or was not allowed to finish. Area-level bloc
 ### Comfort
 
 - Not built (skipped for time): comfort/eco/away presets with temporary overrides; persistence of preference vectors and the fairness ledger across engine restarts (in memory only); learning from manual output overrides.
-- Worker/Gemini parser path only tested with a mocked Worker; the live Worker was not running during the smoke test, so every live parse used the deterministic parser.
+- Resolved: the Gemini parser path was tested only against a mocked Worker and failed live (4 s timeout against ~2-13 s Gemini latency, silent fallback). Fixed and verified against the deployed Worker; see `docs/decisions/integration.md`, "Gemini paths against the deployed Worker".
 - The shared TypeScript check (`tsc -p shared`) fails on a duplicate `CsiHint` export between presence.ts and csi.ts (not a comfort file); comfort.ts itself type-checks.
 
 ### CSI
@@ -61,7 +61,7 @@ Things the overnight run could not or was not allowed to finish. Area-level bloc
 ### Hardware and fridge
 
 - No board was flashed or run: all three firmware projects only compile (PlatformIO, `espressif32@6.13.0`). Wi-Fi join, camera init, door trigger thresholds, BLE scan rates, CSI frame rate/amplitude scale and HTTP posting from the boards are unverified.
-- Gemini fridge path not exercised against the real API: no `GEMINI_API_KEY` in the environment or `backend/.dev.vars`. It is covered by tests with a mocked Worker client only.
+- Resolved: the Gemini fridge path now runs against the deployed Worker (about 10 s per photo); a 45 s timeout that surfaced as an empty `ReadTimeout` was the live failure. See `docs/decisions/integration.md`.
 - Wikimedia Commons API answered 403 (robot policy) to 3 requests; used Openverse (Flickr CC images) instead.
 - Local fridge recognition is slow on this shared CPU: 3.4 s per photo measured when the machine was quiet, 20 s average (and 57 s once in the e2e) while other agents were training. No GPU execution provider is installed in the engine (kept dependency-light).
 - Local fridge recognition quality is modest: leave-one-out precision 0.52, recall 0.40 on 10 cluttered real fridge photos; bottles and jars of condiments are often confused.
@@ -95,7 +95,7 @@ Things the overnight run could not or was not allowed to finish. Area-level bloc
 - The heat pump plan is dearer than the gas boiler plan on the demo day (+£3.04 at eco 0.5), so the delta next to the toggle is a plus.
 - The kettle reaches the Sankey through NILM, which lags the mains by 30 s of twin time: at 1x that is half a minute after the trigger (about 10 s at 5x).
 - The bundled replay is still the hand-made fixture; its flow graph has another shape (a carrier node, watts) and is drawn by depth instead of the fixed columns. Heat-source toggle, Apply plan, mode switch, device setup and the fridge are disabled in replay with the reason in the tooltip.
-- Gemini fridge path was not exercised: no Worker was running, every analysis came back as `local-clip`.
+- Resolved: the Gemini fridge path was exercised against the deployed Worker (`path=gemini` on fridge-01 and fridge-03 returned items and dishes from gemini-3.8-flash).
 - Firmware has not run on a real board (see `firmware/README.md`), so the setup flow was verified with the simulators only.
 
 ### Frontend Processes

@@ -42,7 +42,7 @@ Every signal carries a data-source badge; anything simulated is hatched and labe
 | Comfort | Thermal model on ASHRAE Global Thermal Comfort Database II with a per-person latent vector; minimax compromise with a fairness ledger; chat feedback as gradient steps on the latent | Sensation MAE 0.837 on held-out buildings (gradient boosting baseline 0.824) |
 | Presence | Per-person HMM over the room graph fusing BLE, thermal, PIR, CSI, NILM and sound hints; heading-to from learned habits | Room accuracy 0.954 hybrid against 0.796 for BLE alone; heading-to top-1 0.90 at 10 s |
 | Energy | Octopus Agile prices and Carbon Intensity API for 2026-12-04, Chronos-Bolt zero-shot forecasts, RC thermal model fitted on IDEAL, MILP with HiGHS | Solve 0.2 s (1,524 variables); gas boiler day: -£0.63, -0.64 kg CO2; heat pump: -£2.05 to -£3.01 |
-| Fridge | Local CLIP zero-shot over a food vocabulary plus recipe matching; Gemini path through the Worker when a key is set | Local precision 0.52, recall 0.40 on 10 photos |
+| Fridge | Local CLIP zero-shot over a food vocabulary plus recipe matching; Gemini path through the Worker, verified live on the deployed Worker (gemini-3.8-flash, about 10 s per photo), local fallback with a note | Local precision 0.52, recall 0.40 on 10 photos |
 | Hardware | Ingest API, device registry, BLE fingerprint calibration, device simulators, three PlatformIO firmware projects that compile | Not run on boards |
 
 Also: the twin of a UK terrace with three housemates and seven named scenarios, the skills ladder and automation with causal traces, a survey of the 12 reference repositories (`docs/research/reference-repos.md`), a rewritten README.
@@ -75,7 +75,7 @@ Details per area are in `BLOCKERS.md`. The gaps that are visible in a demo:
 ## Needs your attention
 
 1. **Review and publish.** `git log main..overnight/homeostat` (about 140 small commits). To publish: `git checkout main; git merge --no-ff overnight/homeostat; git push`. Deploy was not run.
-2. **Gemini key.** Put `GEMINI_API_KEY` in `backend/.dev.vars`; the Gemini paths for chat parsing and fridge vision were only tested against a mocked Worker.
+2. **Gemini key.** No local key exists, so run the engine with `HOMEOSTAT_WORKER_URL=https://hackathon.maybaah.com` to use the team's deployed Worker, where both Gemini paths (chat parsing, fridge vision) were verified live; or put `GEMINI_API_KEY` in `backend/.dev.vars` for a local Worker. Without either, both fall back to local models with a note saying why.
 3. **Real hardware.** Flash the three projects in `firmware/` (the README has the steps for the ESP32-CAM on the CH340 base board) and run the Hardware view's setup flow. Live ESP32 CSI will need recalibration: the models were trained on NTU-Fi and UT-HAR hardware.
 4. **Real microphone on stage.** The microphone path was verified with Chromium's fake-device capture (WATER LEAK · kitchen · 0.92 to 0.94), not with a person pouring water next to a laptop. Rehearse it, and keep `Play a sample` as the fallback.
 5. **Fresh clones** need `uv run --project engine python -m homeostat.fridge.fetch_model` (330 MB of CLIP weights, not in git) for the local fridge path; datasets (`data/`, 14 GB) are only needed to retrain.
