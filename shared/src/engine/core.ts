@@ -3,7 +3,7 @@ import type { ComfortDecision } from "./comfort";
 import type { CsiWindow } from "./csi";
 import type { DayPlan, FlowGraph } from "./energy";
 import type { HardwareDevice } from "./hardware";
-import type { HomeState, RoomDynamics, RoomIntelligence, RoomOutput } from "./home";
+import type { HomeState, RoomDynamics, RoomInput, RoomIntelligence, RoomOutput } from "./home";
 import type { PresenceBelief } from "./presence";
 import type { PowerFrame } from "./power";
 import type { TraceEvent } from "./trace";
@@ -72,6 +72,7 @@ export type Tick = {
   playing: boolean;
   rooms: RoomDynamics[];
   outputs: RoomOutput[];
+  inputs: RoomInput[];
   beliefs: PresenceBelief[];
   truth: PersonTruth[];
 };
