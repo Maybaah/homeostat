@@ -111,7 +111,8 @@ def setup(engine: Engine) -> None:
     def dishes_for(names: set[str]) -> list[DishIdea]:
         t0 = time.perf_counter()
         out = []
-        for m in suggest(names, limit=5):
+        matches = suggest(names, limit=5, min_uses=2) if len(names) >= 2 else []
+        for m in matches or suggest(names, limit=5):
             out.append(DishIdea(
                 name=m.recipe["title"], uses=m.uses, missing=m.missing, minutes=m.recipe.get("minutes"),
                 url=m.recipe.get("url"), steps=m.recipe.get("steps"), coverage=round(m.coverage, 2),

@@ -63,6 +63,8 @@ def setup(engine: Engine) -> None:
     ))
 
     dirty = {"devices": False}
+    emitted: dict[str, int] = {k: 0 for k in READING_KINDS}
+    last_emit: dict[str, str] = {}
 
     def publish() -> None:
         dirty["devices"] = False
@@ -94,6 +96,17 @@ def setup(engine: Engine) -> None:
         engine.bus.emit("hardware.device", {"device": dev.id, "kind": dev.kind, "event": "new"})
 
     r = engine.router("hardware")
+
+    @r.get("/stats")
+    def stats() -> dict[str, Any]:
+        return {
+            "emitted": emitted,
+            "lastAt": last_emit,
+            "devices": len(reg.devices),
+            "online": sum(1 for d in reg.devices.values() if d.status in ("online", "calibrating")),
+            "frames": cam.counter,
+            "keyRequired": bool(key),
+        }
 
     @r.get("/devices", response_model=HardwareDevicesResponse)
     def list_devices() -> HardwareDevicesResponse:
@@ -174,6 +187,8 @@ def setup(engine: Engine) -> None:
             "simulated": bool(dev.simulated),
         }
         engine.bus.emit("hardware.reading", ev)
+        emitted[kind] += 1
+        last_emit[kind] = t
         if kind == "ble":
             calib.observe(dev, payload, engine.clock.iso())
 
