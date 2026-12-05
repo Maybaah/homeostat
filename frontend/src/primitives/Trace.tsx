@@ -4,7 +4,17 @@ import { formatClock, formatLatency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SourceBadge } from "./SourceBadge";
 
-export function StageMark({ stage, showLabel = true, className }: { stage: TraceStage; showLabel?: boolean; className?: string }) {
+export function StageMark({
+  stage,
+  showLabel = true,
+  align = false,
+  className,
+}: {
+  stage: TraceStage;
+  showLabel?: boolean;
+  align?: boolean;
+  className?: string;
+}) {
   const index = STAGES.indexOf(stage);
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-2", className)} title={`Stage ${index + 1} of ${STAGES.length}: ${STAGE_LABEL[stage]}`}>
@@ -16,7 +26,7 @@ export function StageMark({ stage, showLabel = true, className }: { stage: Trace
           />
         ))}
       </span>
-      {showLabel && <span className="w-[3.25rem] text-meta font-semibold text-ink">{STAGE_LABEL[stage]}</span>}
+      {showLabel && <span className={cn("text-meta font-semibold text-ink", align && "w-[3.25rem]")}>{STAGE_LABEL[stage]}</span>}
     </span>
   );
 }
@@ -25,25 +35,25 @@ export type TraceItemProps = {
   event: TraceEvent;
   selected?: boolean;
   dense?: boolean;
+  wrap?: boolean;
   onSelect?: (event: TraceEvent) => void;
   roomName?: string;
   personName?: string;
   className?: string;
 };
 
-export function TraceItem({ event, selected = false, dense = false, onSelect, roomName, personName, className }: TraceItemProps) {
+export function TraceItem({ event, selected = false, dense = false, wrap = false, onSelect, roomName, personName, className }: TraceItemProps) {
   const where = [roomName ?? event.room, personName ?? event.person].filter(Boolean).join(", ");
+  const meta = [wrap ? event.module : null, where, event.detail].filter(Boolean).join(". ");
   const body = (
     <>
-      <StageMark stage={event.stage} />
+      <StageMark stage={event.stage} align />
       <span className="readout shrink-0 text-meta text-ink-3">{formatClock(event.t)}</span>
       <span className="min-w-0 flex-1">
-        <span className={cn("block truncate text-ink", dense ? "text-label" : "text-body")}>{event.title}</span>
-        {!dense && (event.detail || where) && (
-          <span className="block truncate text-meta text-ink-2">{[where, event.detail].filter(Boolean).join(". ")}</span>
-        )}
+        <span className={cn("block text-ink", !wrap && "truncate", dense ? "text-label" : "text-body")}>{event.title}</span>
+        {!dense && meta && <span className={cn("block text-meta text-ink-2", !wrap && "truncate")}>{meta}</span>}
       </span>
-      <span className="readout hidden shrink-0 text-meta text-ink-3 xl:inline">{event.module}</span>
+      {!wrap && <span className="readout hidden shrink-0 text-meta text-ink-3 xl:inline">{event.module}</span>}
       {event.latencyMs !== undefined && (
         <span className="readout w-16 shrink-0 text-right text-meta text-ink-3">{formatLatency(event.latencyMs)}</span>
       )}
@@ -84,7 +94,7 @@ export function CausalChain({ events, selectedId, onSelect, className }: CausalC
             <span className={cn("relative mt-[1.125rem] size-3 rounded-full border-2 border-ink", i === 0 ? "bg-ink" : "bg-well")} />
           </span>
           <div className="min-w-0 flex-1 border-b border-line-soft">
-            <TraceItem event={event} selected={event.id === selectedId} onSelect={onSelect} className="pl-1" />
+            <TraceItem event={event} wrap selected={event.id === selectedId} onSelect={onSelect} className="pl-1" />
             {i < ordered.length - 1 && <p className="pb-1 pl-1 text-meta text-ink-3">because</p>}
           </div>
         </li>

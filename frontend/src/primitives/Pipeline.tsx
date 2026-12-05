@@ -59,9 +59,9 @@ export function Pipeline({ children, className }: { children: ReactNode; classNa
       {stages.map((stage, i) => (
         <Fragment key={i}>
           {i > 0 && (
-            <span className="flex items-center text-ink-3" aria-hidden>
-              <span className="h-px w-3 bg-line-strong" />
-              <ChevronRight className="-ml-2 size-5" />
+            <span className="flex items-center px-1 text-ink-2" aria-hidden>
+              <span className="h-0.5 w-5 bg-ink-3" />
+              <ChevronRight className="-ml-3 size-6" strokeWidth={2} />
             </span>
           )}
           {stage}

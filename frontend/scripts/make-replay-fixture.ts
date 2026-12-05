@@ -382,7 +382,7 @@ function csiWindow(at: number, n: number): CsiWindow {
 
 function powerFrame(at: number) {
   const ramp = Math.min(1, Math.max(0, (at - 12) / 2));
-  const kettle = kettleOn(at) ? 2900 * ramp + noise(20) : 0;
+  const kettle = kettleOn(at) ? Math.max(0, 2900 * ramp + noise(20)) : 0;
   const fridge = Math.sin(at / 9) > 0.2 ? 92 + noise(3) : 3;
   const shower = showerOn(at) ? 0 : 0;
   const base = 148 + noise(6);

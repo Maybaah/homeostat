@@ -48,10 +48,22 @@ function niceDomain(series: TimeSeriesLine[], from: number): [number, number] {
     }
   }
   if (!Number.isFinite(lo)) return [0, 1];
-  if (lo > 0 && lo < (hi - lo) * 2) lo = 0;
+  if (lo < 0 && -lo < hi * 0.05) lo = 0;
+  if (lo >= 0 && lo < (hi - lo) * 2) lo = 0;
   if (hi === lo) hi = lo + 1;
   const pad = (hi - lo) * 0.08;
   return [lo === 0 ? 0 : lo - pad, hi + pad];
+}
+
+const TIME_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600].map((s) => s * 1000);
+
+function timeStep(windowMs: number): number {
+  return TIME_STEPS.find((step) => windowMs / step <= 4) ?? 43_200_000;
+}
+
+function defaultFormat(value: number, span: number): string {
+  if (span >= 20) return Math.round(value).toString();
+  return value.toFixed(span >= 2 ? 1 : 2);
 }
 
 export function TimeSeries({
@@ -61,13 +73,14 @@ export function TimeSeries({
   yDomain,
   yTicks = 4,
   live = true,
-  format = (v) => (Math.abs(v) >= 100 ? Math.round(v).toString() : v.toFixed(1)),
+  format,
   label,
   className,
 }: TimeSeriesProps) {
   const [hover, setHover] = useState<{ x: number; t: number } | null>(null);
   const clockRef = useRef({ lastT: 0, prevT: 0, lastWall: 0, prevWall: 0 });
   const geometryRef = useRef<{ x0: number; x1: number; t0: number; t1: number } | null>(null);
+  const spanRef = useRef(1);
 
   const latest = useMemo(() => {
     let t = 0;
@@ -104,7 +117,14 @@ export function TimeSeries({
       const left = right - windowMs;
       const [lo, hi] = yDomain ?? niceDomain(series, left);
       const x = scaleLinear([left, right], [padLeft, width - padRight]);
-      const y = scaleLinear([lo, hi], [height - padBottom, padTop]).nice(yTicks);
+      const y = scaleLinear([lo, hi], [height - padBottom, padTop]);
+      if (!yDomain) {
+        y.nice(yTicks);
+        if (lo === 0) y.domain([0, y.domain()[1]]);
+      }
+      const span = y.domain()[1] - y.domain()[0];
+      const fmt = format ?? ((v: number) => defaultFormat(v, span));
+      spanRef.current = span;
       geometryRef.current = { x0: padLeft, x1: width - padRight, t0: left, t1: right };
 
       ctx.font = font;
@@ -120,11 +140,11 @@ export function TimeSeries({
         ctx.stroke();
         ctx.fillStyle = tokens.axis;
         ctx.textAlign = "right";
-        ctx.fillText(format(tick), padLeft - 0.5 * rem, py);
+        ctx.fillText(fmt(tick), padLeft - 0.5 * rem, py);
       }
 
       ctx.textBaseline = "alphabetic";
-      const stepMs = windowMs / 4;
+      const stepMs = timeStep(windowMs);
       const first = Math.ceil(left / stepMs) * stepMs;
       for (let t = first; t <= right; t += stepMs) {
         const px = x(t);
@@ -272,7 +292,7 @@ export function TimeSeries({
                 />
                 <span className="text-ink-2">{s.label}</span>
                 <span className="readout ml-auto pl-3 text-ink">
-                  {format(p.v)}
+                  {format ? format(p.v) : defaultFormat(p.v, spanRef.current / 10)}
                   {unit ? ` ${unit}` : ""}
                 </span>
               </div>

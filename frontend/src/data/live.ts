@@ -65,6 +65,10 @@ export class LiveEngineClient implements EngineClient {
     return true;
   }
 
+  timeRange(): null {
+    return null;
+  }
+
   async request<T>(method: HttpMethod, path: string, body?: unknown): Promise<T> {
     const response = await fetch(BASE + path, {
       method,

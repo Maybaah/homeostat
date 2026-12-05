@@ -40,7 +40,7 @@ export function ProbabilityBars({ probs, items, believed, truth, person, color, 
               )}
             </div>
             <span className={cn("readout w-12 text-right text-label", isTop ? "text-ink" : "text-ink-3")}>
-              {p < 0.005 ? "0" : p.toFixed(2)}
+              {p.toFixed(2)}
             </span>
           </div>
         );

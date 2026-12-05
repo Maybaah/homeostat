@@ -38,7 +38,7 @@ export const METHOD_LABEL: Record<SensingMethod, string> = {
 };
 
 const PERSON_VARS: Record<string, string> = { ava: "--ava", ben: "--ben", cleo: "--cleo" };
-const PERSON_DASH: Record<string, number[]> = { ava: [], ben: [8, 5], cleo: [2, 4] };
+const PERSON_DASH: Record<string, number[]> = { ava: [], ben: [8, 5], cleo: [3, 4] };
 
 export function personColor(person: { id: string; color?: string } | string): string {
   const id = typeof person === "string" ? person : person.id;

@@ -128,14 +128,14 @@
   font-family: var(--font-figures);
   font-variant-numeric: tabular-nums slashed-zero;
   font-feature-settings: "zero" 1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 
 @utility hatch {
   background-image: repeating-linear-gradient(
     135deg,
-    transparent 0 3px,
-    color-mix(in oklab, var(--ink-3) 38%, transparent) 3px 4px
+    transparent 0 4px,
+    color-mix(in oklab, var(--ink-3) 26%, transparent) 4px 5px
   );
 }
 

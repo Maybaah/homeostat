@@ -46,8 +46,9 @@ export function ModelCard({ module, className }: { module: ModuleInfo; className
       </header>
       <p className="px-4 pt-2 text-label text-ink-2">{module.description}</p>
       {stub && (
-        <p className="hatch mx-4 mt-2 rounded-tag border border-dashed border-ink-3 px-2 py-1 text-meta text-ink">
-          Placeholder. Its output is synthetic until the real module replaces it.
+        <p className="mx-4 mt-2 flex items-stretch overflow-hidden rounded-tag border border-dashed border-ink-3 text-meta text-ink">
+          <span className="hatch w-5 shrink-0 border-r border-dashed border-ink-3" aria-hidden />
+          <span className="px-2 py-1">Placeholder. Its output is synthetic until the real module replaces it.</span>
         </p>
       )}
       <dl className="mt-3 px-4">

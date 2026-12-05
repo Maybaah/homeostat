@@ -22,9 +22,11 @@ function attach(next: EngineClient): void {
   client = next;
   const store = useEngine.getState();
   store.resetAll();
-  store.setConnection({ kind: next.kind, status: "connecting", label: next.label, lastMessageAt: null, messages: 0 });
+  store.setConnection({ kind: next.kind, status: "connecting", label: next.label, range: null, lastMessageAt: null, messages: 0 });
   const offMessage = next.subscribe((message) => useEngine.getState().reduce(message));
-  const offStatus = next.onStatus((status) => useEngine.getState().setConnection({ status, label: next.label }));
+  const offStatus = next.onStatus((status) =>
+    useEngine.getState().setConnection({ status, label: next.label, range: next.timeRange() }),
+  );
   detach = () => {
     offMessage();
     offStatus();

@@ -24,7 +24,7 @@ import type {
   TraceEvent,
 } from "@hackathon418/shared";
 import { create } from "zustand";
-import type { ClientKind, ConnectionStatus } from "./client";
+import type { ClientKind, ConnectionStatus, TimeRange } from "./client";
 
 export const LIMITS = {
   trace: 400,
@@ -39,6 +39,7 @@ export type Connection = {
   kind: ClientKind | null;
   status: ConnectionStatus;
   label: string;
+  range: TimeRange | null;
   lastMessageAt: number | null;
   messages: number;
 };
@@ -91,7 +92,7 @@ const emptyStreams = {
 };
 
 const initialState: EngineState = {
-  connection: { kind: null, status: "connecting", label: "", lastMessageAt: null, messages: 0 },
+  connection: { kind: null, status: "connecting", label: "", range: null, lastMessageAt: null, messages: 0 },
   clock: null,
   home: null,
   rooms: [],

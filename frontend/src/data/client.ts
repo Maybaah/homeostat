@@ -6,6 +6,7 @@ export type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 
 export type MessageListener = (message: EngineMessage) => void;
 export type StatusListener = (status: ConnectionStatus) => void;
+export type TimeRange = { start: string; end: string };
 
 export interface EngineClient {
   readonly kind: ClientKind;
@@ -15,6 +16,7 @@ export interface EngineClient {
   subscribe(listener: MessageListener): () => void;
   onStatus(listener: StatusListener): () => void;
   send(message: ClientMessage): void;
+  timeRange(): TimeRange | null;
   supports(method: HttpMethod, path: string): boolean;
   request<T>(method: HttpMethod, path: string, body?: unknown): Promise<T>;
   control(request: TwinControlRequest): Promise<TwinControlResponse>;

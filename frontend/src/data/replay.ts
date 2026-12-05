@@ -18,6 +18,7 @@ import {
   type HttpMethod,
   type MessageListener,
   type StatusListener,
+  type TimeRange,
 } from "./client";
 import { REPLAY_BASE, REPLAY_MANIFEST, stableJson, type ReplayFrame, type ReplayManifest } from "./replay-format";
 
@@ -73,6 +74,11 @@ export class ReplayEngineClient implements EngineClient {
   }
 
   send(): void {}
+
+  timeRange(): TimeRange | null {
+    if (!this.manifest) return null;
+    return { start: this.manifest.start, end: this.timeAt(this.manifest.durationS) };
+  }
 
   supports(method: HttpMethod, path: string): boolean {
     if (method === "POST" && path === "/twin/control") return true;
