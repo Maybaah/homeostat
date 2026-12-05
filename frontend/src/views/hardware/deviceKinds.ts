@@ -1,11 +1,11 @@
 import type { HardwareDeviceKind } from "@hackathon418/shared";
-import { Camera, Mic, Plug, Radio, Wifi, type LucideIcon } from "lucide-react";
+import { Camera, Mic, Plug, Radio, Smartphone, Wifi, type LucideIcon } from "lucide-react";
 
-export type SetupKind = "esp32-cam" | "ble-scanner" | "csi-node" | "power-meter" | "microphone";
+export type SetupKind = "esp32-cam" | "ble-scanner" | "csi-node" | "power-meter" | "microphone" | "phone-mic";
 
-export type Instruction = { title: string; body?: string; code?: string };
+export type Instruction = { title: string; body?: string; code?: string; qr?: string };
 
-export type SetupContext = { origin: string; engineUrl: string; local: boolean };
+export type SetupContext = { origin: string; engineUrl: string; local: boolean; nodeUrl: string; lanReady: boolean };
 
 export type KindInfo = {
   id: SetupKind;
@@ -32,11 +32,21 @@ export const KIND_LABEL: Record<HardwareDeviceKind, string> = {
 
 export function setupContext(): SetupContext {
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const hosts = String(import.meta.env.VITE_LAN_HOSTS ?? "").split(",").filter(Boolean);
+  const lanMode = import.meta.env.VITE_LAN_MODE === "1";
+  const port = location.port ? `:${location.port}` : "";
+  const nodeOrigin = !local && location.protocol === "https:" ? location.origin : `https://${hosts[0] ?? "<this laptop's LAN IP>"}${port}`;
   return {
     origin: location.origin,
     engineUrl: local ? "http://<this laptop's LAN IP>:8000" : `http://${location.hostname}:8000`,
     local,
+    nodeUrl: `${nodeOrigin}/node?name=Phone`,
+    lanReady: lanMode || (!local && location.protocol === "https:"),
   };
+}
+
+export function isNodeDevice(device: { kind: string; id: string; firmware?: string }): boolean {
+  return device.kind === "microphone" && (device.firmware === "browser node" || device.id.startsWith("node-"));
 }
 
 const lanNote = (ctx: SetupContext): Instruction => ({
@@ -171,6 +181,31 @@ export const KINDS: KindInfo[] = [
         body: "The microphone is read in this browser tab. Sound is classified here and only the label and its confidence go to the engine. No speech recognition, and the audio never leaves the tab.",
       },
       { title: "Next", body: "Allow the microphone in the next step, then say which room this laptop is in. The Hears view shows the live spectrogram and the events." },
+    ],
+  },
+  {
+    id: "phone-mic",
+    label: "Phone as microphone",
+    short: "Phone as mic",
+    what: "A second microphone in another room",
+    icon: Smartphone,
+    calibrates: false,
+    route: "POST /engine/hardware/register",
+    instructions: (ctx) => [
+      {
+        title: "Open the node page on the phone",
+        body: ctx.lanReady
+          ? "Same Wi-Fi as this laptop. Scan the code or type the address, then accept the certificate warning once (the certificate is self-signed)."
+          : "Phones only get the microphone over https. Start the LAN mode on this laptop first, then scan the code on the phone and accept the certificate warning once.",
+        code: ctx.lanReady ? ctx.nodeUrl : `npm run dev:lan\n${ctx.nodeUrl}`,
+        qr: ctx.nodeUrl,
+      },
+      {
+        title: "Allow the microphone",
+        body: "Pick the room on the phone and tap Start listening; the browser asks once. On iPhone the tap is required and the screen must stay on. Audio never leaves the phone: only a label, a confidence and a loudness figure are sent.",
+      },
+      { title: "Node appears live", body: "The next step completes by itself when the phone registers as a microphone." },
+      { title: "Assign the room", body: "Confirm the room here. When two phones hear the same sound, the home keeps one event in the louder room and lists both." },
     ],
   },
 ];

@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { engine, useHardware, useMode, usePeople, useRooms } from "@/data";
 import { cn } from "@/lib/utils";
 import { PersonChip, SourceBadge } from "@/primitives";
-import { KINDS, setupContext, simulatorCommand, type KindInfo, type SetupKind } from "./deviceKinds";
+import { isNodeDevice, KINDS, setupContext, simulatorCommand, type KindInfo, type SetupKind } from "./deviceKinds";
 import { clockOf, CodeBlock, LiveReading, Readout, StatusTag } from "./parts";
+import { QrCode } from "./QrCode";
 
 const NEEDS_ENGINE = "This needs the engine. The page is showing a recorded replay.";
 const MIC_ID = "laptop-mic";
@@ -16,6 +17,7 @@ const STEPS = ["Prepare", "First contact", "Room", "Calibrate", "Live readings"]
 
 function matchesKind(device: HardwareDevice, kind: SetupKind): boolean {
   if (kind === "power-meter") return device.kind === "power-meter" || device.kind === "smart-plug";
+  if (kind === "phone-mic") return isNodeDevice(device);
   return device.kind === kind;
 }
 
@@ -284,7 +286,14 @@ export function SetupFlow() {
                     <p className="text-label text-ink-2">
                       <span className="font-semibold text-ink">{item.title}.</span> {item.body}
                     </p>
-                    {item.code && <CodeBlock code={item.code} label={item.title.toLowerCase()} />}
+                    {item.qr ? (
+                      <div className="flex items-start gap-3">
+                        <QrCode value={item.qr} />
+                        {item.code && <CodeBlock code={item.code} label={item.title.toLowerCase()} className="min-w-0 flex-1" />}
+                      </div>
+                    ) : (
+                      item.code && <CodeBlock code={item.code} label={item.title.toLowerCase()} />
+                    )}
                   </div>
                 </li>
               ))}
@@ -337,8 +346,9 @@ export function SetupFlow() {
                   {live ? (
                     <>
                       Listening on <span className="readout text-ink">{kind.route}</span> for{" "}
-                      <span className="readout text-ink">{waitedS} s</span>. Power the board now. This step completes by itself when its
-                      first post arrives.
+                      <span className="readout text-ink">{waitedS} s</span>.{" "}
+                      {kindId === "phone-mic" ? "Tap Start listening on the phone now." : "Power the board now."} This step completes by itself
+                      when its first post arrives.
                     </>
                   ) : (
                     NEEDS_ENGINE
