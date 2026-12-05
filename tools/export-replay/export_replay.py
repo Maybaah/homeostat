@@ -31,6 +31,7 @@ from homeostat.models import (
     ModulesResponse,
     PlanResponse,
 )
+from homeostat.models.energy import EnergySettings
 from homeostat.models.messages import ENGINE_MESSAGE
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,6 +65,7 @@ EXTRA_GETS = {
     "/fridge/card": "fridge-card.json",
     "/csi/samples": "csi-samples.json",
     "/energy/model": "energy-model.json",
+    "/energy/settings": "energy-settings.json",
     "/twin/scenarios": "twin-scenarios.json",
     "/twin/schedule": "twin-schedule.json",
     "/home/skills": "home-skills.json",
@@ -292,7 +294,12 @@ def validate(folder: Path, manifest: dict) -> None:
     for name in manifest["timeline"]:
         for f in load(name):
             ENGINE_MESSAGE.validate_python(f["msg"])
-    models = {"/energy/market": MarketResponse, "/energy/plan": PlanResponse, "/modules": ModulesResponse}
+    models = {
+        "/energy/market": MarketResponse,
+        "/energy/plan": PlanResponse,
+        "/energy/settings": EnergySettings,
+        "/modules": ModulesResponse,
+    }
     for key, name in manifest["rest"].items():
         method, path = key.split(" ", 1)
         if method == "POST" and path.startswith("/csi/infer"):
@@ -302,6 +309,10 @@ def validate(folder: Path, manifest: dict) -> None:
         data = load(name)
         if model is not None:
             model.model_validate(data)
+        if path.split("?")[0] in ("/energy/market", "/energy/plan"):
+            body = data.get("plan", data)
+            if not body.get("currency"):
+                raise ValueError(f"{key}: money without its currency")
 
 
 def main() -> int:
