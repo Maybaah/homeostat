@@ -142,5 +142,6 @@ def test_kettle_suppresses_washer_onset_and_min_on_is_per_model():
     assert not any(r[1].on for r in rows)
     assert [r[2].on for r in rows] == [False, False, False, False, True, True]
     kettle.session = _FixedSession(0.0, 0.05)
-    rows = dis.push(np.full(4, 300.0))
+    rows = dis.push(np.full(16, 300.0))
+    assert not rows[3][1].on
     assert rows[-1][1].on and not rows[-1][0].on

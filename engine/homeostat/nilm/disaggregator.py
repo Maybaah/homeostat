@@ -114,6 +114,7 @@ class StreamingDisaggregator:
         capacity: int = 4 * WINDOW,
         min_on_samples: int = 2,
         min_off_samples: int = 2,
+        hold_off_samples: int = 10,
     ):
         self.models = models
         self.lag = lag
@@ -122,8 +123,10 @@ class StreamingDisaggregator:
         self.count = 0
         self.min_on = min_on_samples
         self.min_off = min_off_samples
+        self.hold_off = hold_off_samples
         self.state = {k: False for k in models}
         self._streak = {k: 0 for k in models}
+        self._hold = {k: 0 for k in models}
         self.latency_ms = 0.0
         self.calls = 0
 
@@ -132,6 +135,7 @@ class StreamingDisaggregator:
         self.count = 0
         self.state = {k: False for k in self.models}
         self._streak = {k: 0 for k in self.models}
+        self._hold = {k: 0 for k in self.models}
 
     def push(self, samples_w) -> list[list[Estimate]]:
         """Append 6 s samples; returns one list of estimates (order of self.models) per new sample."""
@@ -163,7 +167,11 @@ class StreamingDisaggregator:
                 m = self.models[k]
                 wi = float(w[i])
                 raw_on = raw[k]
-                if raw_on and not self.state[k] and any(raw.get(s) or self.state.get(s) for s in m.suppressed_by):
+                if (
+                    raw_on
+                    and not self.state[k]
+                    and any(raw.get(s) or self.state.get(s) or self._hold.get(s) for s in m.suppressed_by)
+                ):
                     raw_on = False
                 changed = False
                 if raw_on != self.state[k]:
@@ -180,6 +188,7 @@ class StreamingDisaggregator:
                     conf = round(pi if self.state[k] else 1.0 - pi, 3)
                 else:
                     conf = confidence(wi, m.detect_w, self.state[k])
+                self._hold[k] = self.hold_off if self.state[k] else max(self._hold[k] - 1, 0)
                 row.append(Estimate(k, wi, self.state[k], conf, changed))
             rows.append(row)
         return rows
