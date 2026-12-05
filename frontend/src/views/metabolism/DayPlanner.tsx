@@ -4,12 +4,13 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useClock, useRooms } from "@/data";
 import { cn } from "@/lib/utils";
 import { SourceBadge } from "@/primitives";
-import { currencySourceLine, formatMoney, GBP_TARIFF, parseTime, unitPriceParts } from "@/lib/format";
+import { currencySourceLine, formatMoney, formatUnitPrice, GBP_TARIFF, parseTime, unitPriceParts } from "@/lib/format";
 
 const SLOT_MS = 1_800_000;
 const GUTTER = "10.5rem";
 const TICKS = "2.25rem";
 const GLIDE: CSSProperties = { transitionDuration: "480ms", transitionTimingFunction: "var(--ease-instrument)" };
+const MORPH: CSSProperties = { transition: "d 480ms var(--ease-instrument)" };
 
 function slotOf(iso: string, base: string): number {
   return (parseTime(iso) - parseTime(base)) / SLOT_MS;
@@ -103,6 +104,8 @@ function Plot({ max, min = 0, children, n }: { max: number; min?: number; n: num
         {[0, 50, 100].map((y) => (
           <line key={y} x1={0} x2={n} y1={y} y2={y} stroke="var(--chart-grid)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         ))}
+      </svg>
+      <svg viewBox={`0 0 ${n} 100`} preserveAspectRatio="none" className="wipe-enter absolute inset-0 size-full overflow-visible" aria-hidden>
         {children}
       </svg>
       <span className="readout pointer-events-none absolute top-0 left-full pl-1.5 text-meta leading-4 text-ink-3">{trim(max)}</span>
@@ -289,6 +292,17 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
   const demandForecast = market?.forecasts?.find((f) => f.unit === "kW");
   const flexible = useMemo(() => plan.loads.filter((load) => load.flexible), [plan.loads]);
 
+  const at = hover === null ? null : plan.slots[hover];
+  const running =
+    hover === null
+      ? []
+      : plan.loads.filter((load) => {
+          const start = slotOf(load.plannedStart, base);
+          return hover + 1 > start && hover < start + load.durationMin / 30;
+        });
+  const heated = hover === null ? [] : plan.heating.filter((h) => (h.plannedKw?.[hover] ?? 0) > 0.01);
+  const tankKw = hover === null ? 0 : (plan.hotWater?.plannedKw[hover] ?? 0);
+
   const onMove = (event: React.MouseEvent) => {
     const rect = overlay.current?.getBoundingClientRect();
     if (!rect || rect.width === 0) return;
@@ -336,6 +350,7 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
               strokeWidth={2}
               vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
+              style={MORPH}
             />
           </Plot>
         </Row>
@@ -357,6 +372,7 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
               strokeWidth={2}
               vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
+              style={MORPH}
             />
           </Plot>
         </Row>
@@ -371,7 +387,7 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
         >
           <Plot n={n} max={series.demandMax}>
             {series.p10 && series.p90 && (
-              <path d={bandPath(series.p10, series.p90, scale(0, series.demandMax))} fill="var(--electricity)" opacity={0.2} />
+              <path d={bandPath(series.p10, series.p90, scale(0, series.demandMax))} fill="var(--electricity)" opacity={0.2} style={MORPH} />
             )}
             <path
               d={stepPath(series.baseline, scale(0, series.demandMax))}
@@ -380,6 +396,7 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
               strokeWidth={1.5}
               strokeDasharray="4 3"
               vectorEffect="non-scaling-stroke"
+              style={MORPH}
             />
             <path
               d={stepPath(series.planned, scale(0, series.demandMax))}
@@ -388,7 +405,7 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
               strokeWidth={2}
               vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
-              style={{ transition: "d 480ms var(--ease-instrument)" }}
+              style={MORPH}
             />
           </Plot>
         </Row>
@@ -453,6 +470,52 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
               className="absolute inset-y-0 bg-ink opacity-10"
               style={{ left: `${(hover / n) * 100}%`, width: `${100 / n}%` }}
             />
+          )}
+          {hover !== null && (
+            <span data-planner-crosshair className="absolute inset-y-0 w-px bg-ink-2" style={{ left: `${((hover + 0.5) / n) * 100}%` }} />
+          )}
+          {hover !== null && at && (
+            <div
+              data-planner-readout
+              className="absolute top-9 z-10 w-60 rounded-panel border border-line-strong bg-raised px-3 py-2 text-meta text-ink shadow-float"
+              style={hover / n > 0.55 ? { right: `calc(${100 - (hover / n) * 100}% + 0.5rem)` } : { left: `calc(${((hover + 1) / n) * 100}% + 0.5rem)` }}
+            >
+              <div className="readout font-semibold">
+                {slotLabel(hover)} to {slotLabel(hover + 1)}
+              </div>
+              <dl className="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5">
+                <dt className="text-ink-2">Price</dt>
+                <dd className="readout text-right">{formatUnitPrice(priceOf(at), cur)}</dd>
+                <dt className="text-ink-2">Grid carbon</dt>
+                <dd className="readout text-right">{Math.round(at.carbonG)} g/kWh</dd>
+                <dt className="text-ink-2">Planned</dt>
+                <dd className="readout text-right">{at.plannedKw.toFixed(2)} kW</dd>
+                <dt className="text-ink-2">Usual</dt>
+                <dd className="readout text-right">{at.baselineKw.toFixed(2)} kW</dd>
+              </dl>
+              <div className="mt-1.5 border-t border-line-soft pt-1.5 text-ink-2">
+                {running.length === 0 && heated.length === 0 && tankKw <= 0.01 ? (
+                  "Nothing scheduled in this half-hour."
+                ) : (
+                  <>
+                    {running.length > 0 && (
+                      <div>
+                        <span className="text-ink-3">Running </span>
+                        <span className="text-ink">{running.map((load) => load.label).join(", ")}</span>
+                      </div>
+                    )}
+                    {(heated.length > 0 || tankKw > 0.01) && (
+                      <div>
+                        <span className="text-ink-3">Heating </span>
+                        <span className="text-ink">
+                          {[...heated.map((h) => roomName(h.room)), ...(tankKw > 0.01 ? ["hot water"] : [])].join(", ")}
+                        </span>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
           )}
         </div>
       </div>

@@ -38,6 +38,7 @@ function FlowPanel() {
   const [enabled, setEnabled] = useState<Record<CarrierGroup, boolean>>({ electricity: true, heat: true, water: true });
   const [pxPerKw, setPxPerKw] = useState(0);
   const [fresh, setFresh] = useState<string[]>([]);
+  const [pin, setPin] = useState<{ id: string; label: string } | null>(null);
   const clear = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const onScale = useCallback((value: number) => setPxPerKw((prev) => (Math.abs(prev - value) > 0.5 ? value : prev)), []);
@@ -87,7 +88,18 @@ function FlowPanel() {
             {carrier.label}
           </button>
         ))}
-        {pxPerKw > 0 && (
+        {pin && (
+          <button
+            type="button"
+            data-tour="sankey-pin"
+            onClick={() => setPin(null)}
+            className="pressable fade-enter ml-auto inline-flex h-8 min-w-0 items-center gap-2 rounded-control border border-line-strong px-2.5 text-meta text-ink hover:bg-hover"
+          >
+            <span className="truncate">Tracing {pin.label}</span>
+            <span className="kbd">Esc</span>
+          </button>
+        )}
+        {pxPerKw > 0 && !pin && (
           <span className="ml-auto flex items-center gap-3 text-meta text-ink-3">
             <span className="flex items-center gap-1.5">
               <span aria-hidden className="w-3 bg-ink-3" style={{ height: key(pxPerKw) }} />1 kW
@@ -101,7 +113,7 @@ function FlowPanel() {
 
       <div data-tour="sankey" data-new-nodes={fresh.join(" ")} className="min-h-0 flex-1">
         {flows ? (
-          <Sankey graph={flows} enabled={enabled} onScale={onScale} onNewNodes={onNewNodes} />
+          <Sankey graph={flows} enabled={enabled} onScale={onScale} onNewNodes={onNewNodes} pinned={pin?.id ?? null} onPin={setPin} />
         ) : (
           <EmptyState
             icon={Activity}

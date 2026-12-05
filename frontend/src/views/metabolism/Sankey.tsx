@@ -1,16 +1,21 @@
 import type { FlowGraph } from "@hackathon418/shared";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChartTokens } from "@/design/tokens";
+import { formatMoneyRate, GBP_TARIFF } from "@/lib/format";
+import { useMotionOff } from "@/motion";
 import { useCanvas, type CanvasFrame } from "@/primitives";
 import { layoutFlows, WATER_KW_PER_LPM, type CarrierGroup, type LaidLink, type LaidNode, type Layout } from "./sankeyLayout";
 
 type LiveNode = LaidNode & { bornAt: number; dying: boolean };
 type LiveLink = LaidLink & { dying: boolean; seed: number };
-type Hover = { x: number; y: number; title: string; lines: string[] };
+type Hover = { x: number; y: number; title: string; lines: string[]; hint?: string };
+type TraceSet = { links: Set<string>; nodes: Set<string> };
 
 const NEW_MS = 8000;
 const SETTLE_MS = 150;
 const NEW_MIN_KW = 0.25;
+const TRACE_MS = 50;
+const SHARE_NAME: Record<string, string> = { electricity: "electricity", gas: "gas", heat: "heat", water: "water" };
 
 function formatFlow(value: number, unit: string): string {
   if (unit === "kW") return value >= 10 ? `${value.toFixed(1)} kW` : value >= 1 ? `${value.toFixed(2)} kW` : `${Math.round(value * 1000)} W`;
@@ -41,11 +46,74 @@ function hash(text: string): number {
   return (h >>> 0) / 4294967295;
 }
 
+// Everything that feeds the seed and everything the seed feeds: the flow from its source to the people it reaches.
+function traceFrom(links: LiveLink[], up: string[], down: string[], seed?: LiveLink): TraceSet {
+  const set: TraceSet = { links: new Set(seed ? [seed.key] : []), nodes: new Set([...up, ...down]) };
+  const walk = (start: string[], from: "target" | "source", to: "target" | "source") => {
+    const queue = [...start];
+    const seen = new Set(start);
+    while (queue.length > 0) {
+      const id = queue.pop()!;
+      for (const link of links) {
+        if (link.dying || link[from] !== id) continue;
+        set.links.add(link.key);
+        set.nodes.add(link[to]);
+        if (!seen.has(link[to])) {
+          seen.add(link[to]);
+          queue.push(link[to]);
+        }
+      }
+    }
+  };
+  walk(up, "target", "source");
+  walk(down, "source", "target");
+  return set;
+}
+
+function hitTest(cursor: { x: number; y: number }, liveNodes: LiveNode[], liveLinks: LiveLink[]): { node: LiveNode | null; link: LiveLink | null } {
+  let node: LiveNode | null = null;
+  let link: LiveLink | null = null;
+  for (const n of liveNodes) {
+    if (cursor.x >= n.x0 - 6 && cursor.x <= n.x1 + 6 && cursor.y >= n.y0 - 3 && cursor.y <= n.y1 + 3) node = n;
+  }
+  if (node) return { node, link };
+  for (const l of liveLinks) {
+    if (cursor.x < l.x0 || cursor.x > l.x1) continue;
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 14; i += 1) {
+      const mid = (lo + hi) / 2;
+      if (bezier(l, mid).x < cursor.x) lo = mid;
+      else hi = mid;
+    }
+    if (Math.abs(bezier(l, lo).y - cursor.y) <= Math.max(4, l.width / 2 + 2)) link = l;
+  }
+  return { node, link };
+}
+
+// Cost and share of one link. Electricity is priced at the live unit rate; gas and the heat made from it share what is left of the bill.
+function linkFacts(link: LaidLink, fromSource: boolean, graph: FlowGraph | null): { costPerH: number | null; share: number | null; of: string } {
+  const rates = graph?.rates;
+  const of = link.group === "heat" ? (fromSource ? "gas" : "heat") : link.group;
+  if (!rates) return { costPerH: null, share: null, of };
+  const price = rates.price ?? rates.priceP / 100;
+  const total = of === "electricity" ? rates.electricityKw : of === "gas" ? rates.gasKw : of === "heat" ? rates.heatKw : rates.waterLpm;
+  const share = total > 0.0005 ? Math.min(1, link.value / total) : null;
+  if (link.group === "electricity") return { costPerH: link.value * price, share, of };
+  if (link.group === "heat" && share !== null) {
+    const gasBill = Math.max(0, (rates.costPerH ?? rates.costGbpPerH) - rates.electricityKw * price);
+    return { costPerH: gasBill > 0.00005 ? share * gasBill : null, share, of };
+  }
+  return { costPerH: null, share, of };
+}
+
 export type SankeyProps = {
   graph: FlowGraph | null;
   enabled: Record<CarrierGroup, boolean>;
   onScale?: (pxPerKw: number) => void;
   onNewNodes?: (ids: string[]) => void;
+  pinned?: string | null;
+  onPin?: (pin: { id: string; label: string } | null) => void;
 };
 
 const SHORT_LABELS: [RegExp, string][] = [
@@ -67,7 +135,7 @@ function shortLabel(label: string): string {
   return label;
 }
 
-export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
+export function Sankey({ graph, enabled, onScale, onNewNodes, pinned = null, onPin }: SankeyProps) {
   const nodes = useRef(new Map<string, LiveNode>());
   const links = useRef(new Map<string, LiveLink>());
   const target = useRef<Layout>({ nodes: [], links: [], pxPerKw: 0 });
@@ -78,7 +146,18 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
   const [sizeKey, setSizeKey] = useState("");
-  const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const traced = useRef<TraceSet | null>(null);
+  const traceMix = useRef(0);
+  const reduced = useMotionOff();
+
+  useEffect(() => {
+    if (pinned === null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onPin?.(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pinned, onPin]);
 
   useEffect(() => {
     const { width, height, rem } = size.current;
@@ -193,26 +272,22 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
     const liveLinks = [...links.current.values()];
     const liveNodes = [...nodes.current.values()];
     const cursor = pointer.current;
-    let hoverLink: LiveLink | null = null;
-    let hoverNode: LiveNode | null = null;
-    if (cursor) {
-      for (const node of liveNodes) {
-        if (cursor.x >= node.x0 - 6 && cursor.x <= node.x1 + 6 && cursor.y >= node.y0 - 3 && cursor.y <= node.y1 + 3) hoverNode = node;
-      }
-      if (!hoverNode) {
-        for (const link of liveLinks) {
-          if (cursor.x < link.x0 || cursor.x > link.x1) continue;
-          let lo = 0;
-          let hi = 1;
-          for (let i = 0; i < 14; i += 1) {
-            const mid = (lo + hi) / 2;
-            if (bezier(link, mid).x < cursor.x) lo = mid;
-            else hi = mid;
-          }
-          if (Math.abs(bezier(link, lo).y - cursor.y) <= Math.max(4, link.width / 2 + 2)) hoverLink = link;
-        }
-      }
-    }
+    const hit = cursor ? hitTest(cursor, liveNodes, liveLinks) : { node: null, link: null };
+    const hoverNode = hit.node;
+    const hoverLink = hit.link;
+    const pinNode = pinned ? (nodes.current.get(pinned) ?? null) : null;
+    const focus = hoverLink
+      ? traceFrom(liveLinks, [hoverLink.source], [hoverLink.target], hoverLink)
+      : (hoverNode ?? pinNode)
+        ? traceFrom(liveLinks, [(hoverNode ?? pinNode)!.id], [(hoverNode ?? pinNode)!.id])
+        : null;
+    if (focus) traced.current = focus;
+    const mixGoal = focus ? 1 : 0;
+    traceMix.current += (mixGoal - traceMix.current) * (reduced ? 1 : 1 - Math.exp(-dt / TRACE_MS));
+    if (Math.abs(mixGoal - traceMix.current) < 0.01) traceMix.current = mixGoal;
+    const mix = traceMix.current;
+    const trace = mix > 0 ? traced.current : null;
+    const lerp = (rest: number, on: number, off: number, inTrace: boolean) => rest + ((inTrace ? on : off) - rest) * mix;
 
     for (const link of liveLinks) {
       const mx = (link.x0 + link.x1) / 2;
@@ -220,8 +295,7 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
       ctx.moveTo(link.x0, link.y0);
       ctx.bezierCurveTo(mx, link.y0, mx, link.y1, link.x1, link.y1);
       ctx.strokeStyle = groupColor(tokens, link.group);
-      const related = hoverNode ? link.source === hoverNode.id || link.target === hoverNode.id : link === hoverLink;
-      ctx.globalAlpha = related ? 0.55 : hoverNode || hoverLink ? 0.16 : 0.3;
+      ctx.globalAlpha = lerp(0.3, 0.6, 0.07, trace?.links.has(link.key) ?? false);
       ctx.lineWidth = Math.max(1, link.width);
       ctx.stroke();
     }
@@ -239,7 +313,7 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
         const t = (((now / 1000) * speed) / length + i / count + link.seed) % 1;
         const point = bezier(link, t);
         const offset = (lane - 0.5) * Math.max(0, link.width - 3);
-        ctx.globalAlpha = Math.min(1, Math.min(t, 1 - t) * 8);
+        ctx.globalAlpha = Math.min(1, Math.min(t, 1 - t) * 8) * lerp(1, 1, 0.12, trace?.links.has(link.key) ?? false);
         ctx.beginPath();
         ctx.arc(point.x, point.y + offset, link.width > 6 ? 1.8 : 1.4, 0, Math.PI * 2);
         ctx.fill();
@@ -256,20 +330,24 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
 
     for (const node of liveNodes) {
       const h = Math.max(2, node.y1 - node.y0);
+      ctx.globalAlpha = lerp(1, 1, 0.25, trace?.nodes.has(node.id) ?? false);
       ctx.fillStyle = node.kind === "person" ? tokens.ink : node.kind === "room" ? tokens.ink2 : node.kind === "sink" ? tokens.line : groupColor(tokens, node.group);
       ctx.fillRect(node.x0, node.y0, node.x1 - node.x0, h);
       const fresh = node.bornAt > 0 && now - node.bornAt < NEW_MS;
-      if (fresh || node === hoverNode) {
+      if (fresh || node === hoverNode || node === pinNode) {
+        ctx.globalAlpha = 1;
         ctx.strokeStyle = tokens.ink;
         ctx.lineWidth = 2;
         ctx.strokeRect(node.x0 - 2, node.y0 - 2, node.x1 - node.x0 + 4, h + 4);
       }
     }
 
+    ctx.globalAlpha = 1;
     for (const node of ordered) {
       const h = node.y1 - node.y0;
       const fresh = node.bornAt > 0 && now - node.bornAt < NEW_MS;
-      const forced = fresh || node === hoverNode;
+      const forced = fresh || node === hoverNode || node === pinNode;
+      const fade = lerp(1, 1, 0.3, trace?.nodes.has(node.id) ?? false);
       if (h < 1.5 && !forced) continue;
       const mid = (node.y0 + node.y1) / 2;
       const twoLines = h >= lineHeight * 2 - 2 || forced;
@@ -306,6 +384,7 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
         const r = 0.62 * rem;
         const cx = x + r;
         const cy = box.top + boxHeight / 2;
+        ctx.globalAlpha = fade;
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fillStyle = tokens.person(node.id.replace("person:", ""));
@@ -320,7 +399,7 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
       ctx.fillStyle = tokens.well;
       ctx.globalAlpha = 0.8;
       ctx.fillRect(x - 3, box.top, textWidth + 6, boxHeight);
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = fade;
       const quiet = node.kind === "sink";
       ctx.font = `${fresh || node.kind === "person" ? 700 : quiet ? 400 : 500} ${font}px ${tokens.fontSans}`;
       ctx.fillStyle = quiet ? tokens.ink3 : tokens.ink;
@@ -331,19 +410,47 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
       else ctx.fillText(value, x + nameWidth + 0.45 * rem, box.top + boxHeight / 2);
     }
 
-    const next: Hover | null = hoverNode
-      ? { x: cursor!.x, y: cursor!.y, title: hoverNode.label, lines: [totalsText(hoverNode)] }
-      : hoverLink
-        ? {
-            x: cursor!.x,
-            y: cursor!.y,
-            title: `${hoverLink.sourceLabel} to ${hoverLink.targetLabel}`,
-            lines: [formatFlow(hoverLink.value, hoverLink.unit)],
-          }
-        : null;
-    if ((next?.title ?? "") !== (hover?.title ?? "") || (next && hover && (Math.abs(next.x - hover.x) > 6 || Math.abs(next.y - hover.y) > 6))) {
+    ctx.globalAlpha = 1;
+
+    const cur = graph?.currency ?? GBP_TARIFF;
+    const kinds = new Map(liveNodes.map((node) => [node.id, node.kind]));
+    const factLines = (list: LaidLink[]): string[] => {
+      const facts = list.map((link) => ({ link, ...linkFacts(link, kinds.get(link.source) === "source", graph) }));
+      const cost = facts.reduce((sum, f) => sum + (f.costPerH ?? 0), 0);
+      const lines: string[] = [];
+      if (facts.some((f) => f.costPerH !== null)) lines.push(formatMoneyRate(cost, cur));
+      const names = [...new Set(facts.map((f) => f.of))];
+      if (names.length === 1 && facts.every((f) => f.share !== null)) {
+        const share = Math.min(1, facts.reduce((sum, f) => sum + (f.share ?? 0), 0));
+        lines.push(`${Math.round(share * 100)}% of ${SHARE_NAME[names[0]]} right now`);
+      }
+      return lines;
+    };
+    let next: Hover | null = null;
+    if (hoverNode) {
+      const into = liveLinks.filter((link) => !link.dying && link.target === hoverNode.id);
+      const through = into.length > 0 ? into : liveLinks.filter((link) => !link.dying && link.source === hoverNode.id);
+      next = {
+        x: cursor!.x,
+        y: cursor!.y,
+        title: hoverNode.label,
+        lines: [totalsText(hoverNode), ...factLines(through)],
+        hint: pinned === hoverNode.id ? "Pinned. Click again or press Esc to release" : "Click to pin this trace",
+      };
+    } else if (hoverLink) {
+      next = {
+        x: cursor!.x,
+        y: cursor!.y,
+        title: `${hoverLink.sourceLabel} to ${hoverLink.targetLabel}`,
+        lines: [formatFlow(hoverLink.value, hoverLink.unit), ...factLines([hoverLink])],
+      };
+    }
+    const sign = (h: Hover | null) => (h ? `${h.title}|${h.lines.join("|")}|${h.hint ?? ""}` : "");
+    if (sign(next) !== sign(hover) || (next && hover && (Math.abs(next.x - hover.x) > 6 || Math.abs(next.y - hover.y) > 6))) {
       queueMicrotask(() => setHover(next));
     }
+    const wantCursor = hoverNode ? "pointer" : "";
+    if (ctx.canvas.style.cursor !== wantCursor) ctx.canvas.style.cursor = wantCursor;
   };
 
   const ref = useCanvas(draw, true);
@@ -359,12 +466,22 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
       onMouseLeave={() => {
         pointer.current = null;
       }}
+      onClick={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const { node } = hitTest({ x: event.clientX - rect.left, y: event.clientY - rect.top }, [...nodes.current.values()], []);
+        if (node) onPin?.(pinned === node.id ? null : { id: node.id, label: node.label });
+      }}
+      data-pinned={pinned ?? undefined}
     >
       <canvas ref={ref} className="block size-full" role="img" aria-label="Sankey diagram of electricity, heat and water flowing through the house right now" />
       {hover && (
         <div
-          className="pointer-events-none absolute z-10 max-w-64 rounded-panel border border-line-strong bg-raised px-3 py-2 text-meta text-ink shadow-float"
-          style={{ left: Math.min(hover.x + 14, size.current.width - 200), top: Math.max(0, hover.y - 48) }}
+          data-sankey-tip
+          className="pointer-events-none absolute z-10 max-w-64 rounded-panel border border-line-strong bg-raised px-3 py-2 text-meta whitespace-nowrap text-ink shadow-float"
+          style={{
+            ...(hover.x > size.current.width - 230 ? { right: size.current.width - hover.x + 14 } : { left: hover.x + 14 }),
+            ...(hover.y > size.current.height - 110 ? { bottom: size.current.height - hover.y + 10 } : { top: Math.max(0, hover.y - 20) }),
+          }}
         >
           <span className="block font-semibold">{hover.title}</span>
           {hover.lines.map((line) => (
@@ -372,6 +489,7 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
               {line}
             </span>
           ))}
+          {hover.hint && <span className="mt-1 block text-ink-3">{hover.hint}</span>}
         </div>
       )}
       <div className="sr-only">

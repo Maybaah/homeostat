@@ -183,6 +183,19 @@
   animation: stroke-enter 900ms var(--ease-instrument) backwards;
 }
 
+@keyframes wipe-enter {
+  from {
+    clip-path: inset(-4px 100% -4px -4px);
+  }
+  to {
+    clip-path: inset(-4px);
+  }
+}
+
+@utility wipe-enter {
+  animation: wipe-enter 480ms var(--ease-instrument) backwards;
+}
+
 @keyframes grow-enter {
   from {
     transform: scaleY(0);

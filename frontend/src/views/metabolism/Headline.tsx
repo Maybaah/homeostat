@@ -1,4 +1,4 @@
-import type { PlanSavings } from "@hackathon418/shared";
+import type { CurrencyInfo, PlanSavings } from "@hackathon418/shared";
 import { Check, Coins, Leaf } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -39,9 +39,14 @@ function useCountTo(target: number, ms = 480): number {
   return value;
 }
 
-function signed(value: number, digits: number, prefix = ""): string {
+function local(value: number, digits: number, cur: CurrencyInfo): string {
+  const s = value.toFixed(digits);
+  return cur.code === "PLN" ? s.replace(".", ",") : s;
+}
+
+function signed(value: number, digits: number, cur: CurrencyInfo): string {
   const sign = value > 0 ? "−" : value < 0 ? "+" : "";
-  return `${sign}${prefix}${formatNumber(Math.abs(value), digits)}`;
+  return `${sign}${local(Math.abs(value), digits, cur)}`;
 }
 
 const planned = (s: PlanSavings) => s.plannedCost ?? s.plannedCostGbp;
@@ -98,34 +103,30 @@ export function Headline({ planner }: { planner: Planner }) {
   const heatHint =
     costDelta === null || carbonDelta === null
       ? "What heats the house in this plan"
-      : `The same day with ${otherName}: ${formatMoney(Math.abs(costDelta), cur)} ${costDelta <= 0 ? "cheaper" : "dearer"} and ${Math.abs(carbonDelta).toFixed(1)} kg CO₂ ${carbonDelta <= 0 ? "less" : "more"} than this plan.`;
+      : `The same day with ${otherName}: ${formatMoney(Math.abs(costDelta), cur)} ${costDelta <= 0 ? "cheaper" : "dearer"} and ${local(Math.abs(carbonDelta), 1, cur)} kg CO₂ ${carbonDelta <= 0 ? "less" : "more"} than this plan.`;
 
   return (
     <section
       data-tour="metabolism-headline"
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 rounded-panel border border-line bg-well px-5 py-2.5"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 rounded-panel border border-line bg-well px-5 py-2.5"
     >
       <div className="min-w-0">
-        <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-ink" aria-live="polite">
+        <p className="flex flex-nowrap items-baseline gap-x-4 whitespace-nowrap text-ink" aria-live="polite">
           <span className="text-title font-semibold">Today</span>
           {savings ? (
             <>
               <span data-tour="savings-cost" className="readout text-readout-lg font-medium">
                 {formatMoney(-cost, cur, { signed: true })}
               </span>
-              <span className="text-ink-3">·</span>
               <span data-tour="savings-carbon" className="flex items-baseline gap-1.5">
-                <span className="readout text-readout font-medium">{signed(carbon, 2)}</span>
+                <span className="readout text-readout font-medium">{signed(carbon, 2, cur)}</span>
                 <span className="text-label text-ink-2">kg CO₂</span>
               </span>
               {hasComfort && (
-                <>
-                  <span className="text-ink-3">·</span>
-                  <span data-tour="savings-comfort" className="flex items-baseline gap-1.5">
-                    <span className="text-label text-ink-2">comfort</span>
-                    <span className="readout text-readout font-medium">{Math.round(comfort)}%</span>
-                  </span>
-                </>
+                <span data-tour="savings-comfort" className="flex items-baseline gap-1.5">
+                  <span className="text-label text-ink-2">comfort</span>
+                  <span className="readout text-readout font-medium">{Math.round(comfort)}%</span>
+                </span>
               )}
             </>
           ) : (
@@ -133,22 +134,34 @@ export function Headline({ planner }: { planner: Planner }) {
           )}
         </p>
         {savings && plan && (
-          <div className="mt-1 truncate text-label text-ink-2">
-            Usual routine <span className="readout text-ink">{formatMoney(savings.baselineCost ?? savings.baselineCostGbp, cur)}</span>,{" "}
-            <span className="readout text-ink">{savings.baselineCarbonKg.toFixed(1)} kg</span>
-            {savings.baselineComfort !== undefined && (
-              <>
-                , <span className="readout text-ink">{Math.round(savings.baselineComfort)}%</span> comfort
-              </>
-            )}
-            . This plan <span className="readout text-ink">{formatMoney(planned(savings), cur)}</span>,{" "}
-            <span className="readout text-ink">{savings.plannedCarbonKg.toFixed(1)} kg</span>.
+          <div data-tour="savings-compare" className="mt-1 flex flex-wrap gap-x-1.5 text-label text-ink-2">
+            <span className="whitespace-nowrap">
+              Usual day <span className="readout text-ink">{formatMoney(savings.baselineCost ?? savings.baselineCostGbp, cur)}</span> ·{" "}
+              <span className="readout text-ink">{local(savings.baselineCarbonKg, 1, cur)} kg</span>
+              {savings.baselineComfort !== undefined && (
+                <>
+                  {" "}
+                  · <span className="readout text-ink">{Math.round(savings.baselineComfort)}%</span> comfort
+                </>
+              )}
+              .
+            </span>
+            <span className="whitespace-nowrap">
+              Planned <span className="readout text-ink">{formatMoney(planned(savings), cur)}</span> ·{" "}
+              <span className="readout text-ink">{local(savings.plannedCarbonKg, 1, cur)} kg</span>
+              {savings.plannedComfort !== undefined && (
+                <>
+                  {" "}
+                  · <span className="readout text-ink">{Math.round(savings.plannedComfort)}%</span>
+                </>
+              )}
+            </span>
           </div>
         )}
       </div>
 
-      <div className="flex items-center gap-5">
-        <div data-tour="eco-slider" className="w-[25rem] min-w-0">
+      <div className="flex items-center gap-4">
+        <div data-tour="eco-slider" className="w-[clamp(12.5rem,calc(33vw-15rem),25rem)] min-w-0">
           <div className="flex items-center gap-3">
             <Coins className="size-4 shrink-0 text-ink-3" aria-hidden />
             <Slider
@@ -178,7 +191,8 @@ export function Headline({ planner }: { planner: Planner }) {
                   }, ${formatNumber(plan.solver.constraints)} constraints, solved in ${Math.round(plan.solver.timeMs)} ms.`}
                 >
                   <span tabIndex={0} className="readout truncate">
-                    MILP · {formatNumber(plan.solver.variables)} variables · {solverSeconds(plan.solver.timeMs)} ·{" "}
+                    MILP · <span className="max-[1599px]:hidden">{formatNumber(plan.solver.variables)} variables · </span>
+                    {solverSeconds(plan.solver.timeMs)} ·{" "}
                     {solving ? "re-solving" : plan.solver.status}
                   </span>
                 </Tooltip>
