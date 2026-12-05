@@ -14,6 +14,7 @@ from fastapi import HTTPException, Query, Request
 from ..core import Engine
 from ..models.core import DataSource, ModelCard, ModuleInfo
 from ..models.fridge import Box, DishIdea, FridgeAnalysis, FridgeAnalyzeRequest, FridgeAnalyzeResponse, Ingredient
+from ..worker import WorkerError, describe
 from .gemini import GeminiClient
 from .recipes import RECIPE_SOURCE, canonical_item, load_recipes, suggest
 from .recognize import ARTIFACTS, ImageError, LocalRecognizer, sniff
@@ -194,6 +195,8 @@ def setup(engine: Engine) -> None:
                         for d in g.get("dishes", [])
                         if d.get("title")
                     ]
+                    if not items:
+                        raise WorkerError(f"Gemini listed no items: {json.dumps(g)[:200]}")
                     ms = (time.perf_counter() - t0) * 1000
                     engine.modules.record(GEMINI_MODULE, ms)
                     engine.modules.set_status(GEMINI_MODULE, "ready")
@@ -208,12 +211,13 @@ def setup(engine: Engine) -> None:
                         model=gem.model,
                     )
                 except Exception as e:  # noqa: BLE001
-                    log.warning("gemini fridge path failed: %s", e)
-                    notes.append(f"Gemini failed ({e}); used the local model")
-                    gem.forget()
+                    reason = describe(e)
+                    log.warning("gemini fridge path failed after %.1f s: %s", time.perf_counter() - t0, reason)
+                    notes.append(f"Gemini failed ({reason}); used the local model")
+                    engine.modules.set_status(GEMINI_MODULE, "degraded")
             else:
                 notes.append(f"Gemini not used: {why}")
-            if result is None and want == "gemini":
+            if result is None and want == "gemini" and not rec.available:
                 raise HTTPException(503, notes[-1] if notes else "Gemini path unavailable")
         if result is None:
             if rec.available:
@@ -273,7 +277,8 @@ def setup(engine: Engine) -> None:
             source=result.source,
         )
         engine.bus.emit("fridge.analysis", result)
-        cache[digest] = result
+        if not notes:
+            cache[digest] = result
         while len(cache) > 16:
             cache.popitem(last=False)
         return result

@@ -161,12 +161,50 @@ def test_gemini_path_preferred(monkeypatch, tmp_path):
     assert forced["path"] == "local-clip"
 
 
-def test_gemini_forced_but_unavailable(monkeypatch, tmp_path):
+def test_gemini_forced_but_unavailable_returns_local_with_note(monkeypatch, tmp_path):
     _, c = make(monkeypatch, tmp_path)
     r = c.post(
         "/engine/fridge/analyze", params={"path": "gemini"}, content=jpeg(), headers={"Content-Type": "image/jpeg"}
     )
-    assert r.status_code == 503
+    a = r.json()["analysis"]
+    assert r.status_code == 200 and a["path"] == "local-clip"
+    assert "Gemini not used" in a["note"] and "ConnectError" in a["note"]
+
+
+def test_gemini_forced_without_any_recogniser_is_503(monkeypatch, tmp_path):
+    _, c = make(monkeypatch, tmp_path, recognizer=Missing)
+    r = c.post(
+        "/engine/fridge/analyze", params={"path": "gemini"}, content=jpeg(), headers={"Content-Type": "image/jpeg"}
+    )
+    assert r.status_code == 503 and "Worker unreachable" in r.json()["detail"]
+
+
+def test_gemini_timeout_with_empty_message_explains_itself(monkeypatch, tmp_path):
+    import httpx
+
+    async def available(self):
+        return True, "ok"
+
+    async def analyze(self, data, media_type):
+        raise httpx.ReadTimeout("")
+
+    monkeypatch.setattr(GeminiClient, "available", available)
+    monkeypatch.setattr(GeminiClient, "analyze", analyze)
+    _, c = make(monkeypatch, tmp_path)
+    for path in ("gemini", "auto"):
+        a = c.post(
+            "/engine/fridge/analyze", params={"path": path}, content=jpeg(), headers={"Content-Type": "image/jpeg"}
+        ).json()["analysis"]
+        assert a["path"] == "local-clip"
+        assert "Gemini failed (ReadTimeout: no answer within the timeout); used the local model" in a["note"]
+
+
+def test_gemini_empty_item_list_falls_back(monkeypatch, tmp_path):
+    _, c = make(monkeypatch, tmp_path, gemini={"items": [], "dishes": []})
+    a = c.post(
+        "/engine/fridge/analyze", params={"path": "gemini"}, content=jpeg(), headers={"Content-Type": "image/jpeg"}
+    ).json()["analysis"]
+    assert a["path"] == "local-clip" and "listed no items" in a["note"]
 
 
 def test_fallback_when_nothing_available(monkeypatch, tmp_path):

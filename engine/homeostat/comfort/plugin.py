@@ -266,7 +266,9 @@ class ComfortPlugin:
         parse_ms = (time.perf_counter() - t0) * 1000
         self.e.modules.record(PARSER, parse_ms)
         if intent is None:
-            raise ValueError(f"no temperature, light or volume request found in {body.text!r}")
+            raise ValueError(
+                f"no temperature, light or volume request found in {body.text!r}" + (f" ({note})" if note else "")
+            )
         pid = intent.person if intent.person in st.people else pid
         room = body.room or (st.beliefs[pid].room if pid in st.beliefs else None)
         if room is None or room not in st.rooms:

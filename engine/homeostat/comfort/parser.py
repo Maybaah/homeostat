@@ -1,11 +1,14 @@
-import os
+import json
+import logging
 import re
 import time
 from dataclasses import dataclass
 
 import httpx
 
-WORKER_URL = os.environ.get("HOMEOSTAT_WORKER_URL", "http://localhost:8787")
+from ..worker import WorkerError, check, client, describe, health, strict, worker_url
+
+log = logging.getLogger("homeostat.comfort")
 
 STRONG = (
     r"\b(way|far|much|so|very|really|extremely|super|incredibly|seriously|absolutely|ridiculously|unbearabl\w*)\b"
@@ -98,45 +101,68 @@ def parse_deterministic(text: str, person: str) -> Intent | None:
     return None
 
 
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "complaint": {"type": "boolean", "description": "true if the text asks for a comfort change"},
-        "person": {"type": "string", "description": "who is speaking or meant; empty if unknown"},
-        "dimension": {"type": "string", "enum": ["temperature", "light", "volume"]},
-        "direction": {"type": "integer", "enum": [-1, 1], "description": "+1 wants more (warmer, brighter, louder)"},
-        "magnitude": {"type": "number", "description": "0.5 slight, 1 normal, 2 strong"},
-    },
-    "required": ["complaint", "dimension", "direction", "magnitude"],
-}
-SYSTEM = (
-    "You turn a housemate's chat message to a smart home into a comfort intent. direction +1 means they want MORE of "
-    "the dimension (too cold -> temperature +1, too bright -> light -1, too loud -> volume -1). magnitude 0.5 for "
-    "slight ('a bit'), 1 normal, 2 strong ('freezing', 'way too'). complaint=false if no change is requested."
+SCHEMA = strict(
+    {
+        "type": "object",
+        "properties": {
+            "complaint": {"type": "boolean", "description": "true if the text asks for a comfort change"},
+            "person": {"type": "string", "description": "housemate the change is for; empty if unknown"},
+            "dimension": {"type": "string", "enum": ["temperature", "light", "volume", "none"]},
+            "direction": {
+                "type": "string",
+                "enum": ["more", "less", "none"],
+                "description": "more = warmer, brighter or louder; less = cooler, dimmer or quieter",
+            },
+            "magnitude": {"type": "number", "description": "0.5 slight, 1 normal, 2 strong"},
+            "confidence": {"type": "number", "description": "0 to 1, how sure you are of this reading"},
+        },
+        "required": ["complaint", "person", "dimension", "direction", "magnitude", "confidence"],
+    }
 )
+SYSTEM = (
+    "You turn a housemate's chat message to a smart home into a comfort intent. Read indirect complaints too: numb "
+    "or cold hands means too cold, squinting means too bright, not hearing yourself think means too loud. direction "
+    "'more' means they want MORE of the dimension (too cold -> temperature more, too bright -> light less, too loud "
+    "-> volume less). Mind negations ('not exactly warm' is too cold). person is the housemate the change is for, "
+    "which may be someone named in the message rather than the speaker. magnitude 0.5 for slight ('a bit', 'a "
+    "little'), 1 normal, 2 strong ('freezing', 'way too'). complaint=false, dimension and direction 'none' if no "
+    "change is requested."
+)
+DIMENSIONS = ("temperature", "light", "volume")
+DIRECTIONS = {"more": 1, "+1": 1, "1": 1, "up": 1, "increase": 1, "less": -1, "-1": -1, "down": -1, "decrease": -1}
+MIN_CONFIDENCE = 0.5
+TIMEOUT = httpx.Timeout(30.0, connect=5.0)
 
 
-def parse_with_worker(text: str, person: str, people: list[str], timeout: float = 4.0) -> Intent | None:
-    """Gemini structured output through the existing Worker route. Raises on transport problems."""
-    with httpx.Client(base_url=WORKER_URL, timeout=timeout) as client:
-        health = client.get("/api/health")
-        health.raise_for_status()
-        if not health.json().get("key"):
-            raise RuntimeError("worker has no GEMINI_API_KEY")
-        prompt = f"Housemates: {', '.join(people)}. Speaker (if known): {person or 'unknown'}.\nMessage: {text}"
-        r = client.post("/api/json", json={"system": SYSTEM, "prompt": prompt, "schema": SCHEMA})
-        r.raise_for_status()
-        data = r.json()
-    if not data.get("complaint"):
-        return None
-    dim = data.get("dimension")
-    direction = int(data.get("direction", 0))
-    if dim not in ("temperature", "light", "volume") or direction not in (-1, 1):
-        raise ValueError(f"bad worker intent {data}")
-    who = (data.get("person") or "").strip().lower()
+def intent_from(data: object, person: str, people: list[str]) -> tuple[Intent | None, str]:
+    """Validate a Worker answer. Returns (intent, why) where why explains a rejected answer."""
+    if not isinstance(data, dict):
+        raise WorkerError(f"answer is not an object: {json.dumps(data)[:200]}")
+    shown = json.dumps(data)[:200]
+    if str(data.get("complaint")).strip().lower() != "true":
+        return None, f"Gemini saw no comfort request: {shown}"
+    dim = str(data.get("dimension", "")).strip().lower()
+    direction = DIRECTIONS.get(str(data.get("direction", "")).strip().lower())
+    if dim not in DIMENSIONS or direction is None:
+        return None, f"Gemini answer outside the allowed values: {shown}"
+    try:
+        conf = float(data.get("confidence", 1.0))
+        mag = float(data.get("magnitude", 1.0))
+    except (TypeError, ValueError):
+        return None, f"Gemini answer has non-numeric fields: {shown}"
+    if conf < MIN_CONFIDENCE:
+        return None, f"Gemini confidence {conf:.2f} below {MIN_CONFIDENCE}: {shown}"
+    who = str(data.get("person") or "").strip().lower()
     who = next((p for p in people if p.lower() == who), person)
-    mag = float(min(max(float(data.get("magnitude", 1.0)), 0.25), 2.0))
-    return Intent(who, dim, direction, mag, "gemini")
+    return Intent(who, dim, direction, round(min(max(mag, 0.25), 2.0), 2), "gemini"), ""
+
+
+def parse_with_worker(text: str, person: str, people: list[str], base: str | None = None) -> tuple[Intent | None, str]:
+    """Gemini structured output through the Worker route POST /api/json. Raises on transport problems."""
+    prompt = f"Housemates: {', '.join(people)}. Speaker (if known): {person or 'unknown'}.\nMessage: {text}"
+    with client(TIMEOUT) as c:
+        r = c.post(f"{base or worker_url()}/api/json", json={"system": SYSTEM, "prompt": prompt, "schema": SCHEMA})
+    return intent_from(check(r), person, people)
 
 
 _backoff = {"until": 0.0, "reason": ""}
@@ -144,15 +170,27 @@ BACKOFF_S = 60.0
 
 
 def parse(text: str, person: str, people: list[str], use_worker: bool = True) -> tuple[Intent | None, str | None]:
-    """Worker first when reachable and keyed, else the deterministic parser. Returns (intent, fallback reason).
-    After a worker failure the worker is skipped for BACKOFF_S so a dead Worker does not slow every message."""
-    reason = None
-    if use_worker and time.monotonic() < _backoff["until"]:
+    """Gemini first when the Worker is reachable and keyed, else the deterministic parser. Returns (intent, note):
+    note says why the deterministic parser was used. After a failed Gemini call the Worker is skipped for BACKOFF_S
+    so a dead Worker does not slow every message."""
+    if not use_worker:
+        return parse_deterministic(text, person), None
+    base = worker_url()
+    if time.monotonic() < _backoff["until"]:
         reason = f"{_backoff['reason']} (retry in {_backoff['until'] - time.monotonic():.0f}s)"
-    elif use_worker:
-        try:
-            return parse_with_worker(text, person, people), None
-        except Exception as exc:  # noqa: BLE001
-            reason = f"worker unavailable: {type(exc).__name__}: {exc}"[:200]
-            _backoff.update(until=time.monotonic() + BACKOFF_S, reason=reason)
-    return parse_deterministic(text, person), reason
+    else:
+        ok, why = health(base)
+        if not ok:
+            reason = f"Gemini not used: {why}"
+        else:
+            try:
+                intent, why = parse_with_worker(text, person, people, base)
+            except Exception as exc:  # noqa: BLE001
+                reason = f"Gemini failed ({describe(exc)})"
+                log.warning("gemini feedback parser failed: %s", reason)
+                _backoff.update(until=time.monotonic() + BACKOFF_S, reason=reason)
+            else:
+                if intent is not None:
+                    return intent, None
+                reason = why
+    return parse_deterministic(text, person), f"{reason}; used the deterministic parser"

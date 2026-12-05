@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import base64
-import os
-import time
+import io
 from typing import Any
 
 import httpx
+from PIL import Image, ImageOps
+
+from .. import worker
+from ..worker import WorkerError, aclient, ahealth, check, strict, worker_url
 
 SYSTEM = (
     "You look at photos of the inside of a home fridge. You only report food you can actually see. "
@@ -19,82 +22,89 @@ PROMPT = (
     "missing (other ingredients needed, not counting salt, pepper, oil, flour, sugar, rice, pasta, spices), "
     "up to 6 short steps, and total minutes."
 )
-SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
-        "items": {
-            "type": "array",
+SCHEMA: dict[str, Any] = strict(
+    {
+        "type": "object",
+        "properties": {
             "items": {
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string"},
-                    "confidence": {"type": "number"},
-                    "box": {
-                        "type": "object",
-                        "properties": {
-                            "x": {"type": "number"},
-                            "y": {"type": "number"},
-                            "w": {"type": "number"},
-                            "h": {"type": "number"},
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string"},
+                        "confidence": {"type": "number"},
+                        "box": {
+                            "type": "object",
+                            "properties": {
+                                "x": {"type": "number"},
+                                "y": {"type": "number"},
+                                "w": {"type": "number"},
+                                "h": {"type": "number"},
+                            },
+                            "required": ["x", "y", "w", "h"],
                         },
-                        "required": ["x", "y", "w", "h"],
                     },
+                    "required": ["name", "confidence"],
                 },
-                "required": ["name", "confidence"],
+            },
+            "dishes": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "title": {"type": "string"},
+                        "uses": {"type": "array", "items": {"type": "string"}},
+                        "missing": {"type": "array", "items": {"type": "string"}},
+                        "steps": {"type": "array", "items": {"type": "string"}},
+                        "minutes": {"type": "number"},
+                    },
+                    "required": ["title", "uses", "missing", "steps", "minutes"],
+                },
             },
         },
-        "dishes": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "title": {"type": "string"},
-                    "uses": {"type": "array", "items": {"type": "string"}},
-                    "missing": {"type": "array", "items": {"type": "string"}},
-                    "steps": {"type": "array", "items": {"type": "string"}},
-                    "minutes": {"type": "number"},
-                },
-                "required": ["title", "uses", "missing", "steps", "minutes"],
-            },
-        },
-    },
-    "required": ["items", "dishes"],
-}
+        "required": ["items", "dishes"],
+    }
+)
+MAX_SIDE = 1024
+TIMEOUT = httpx.Timeout(90.0, connect=10.0)
 
 
-def worker_url() -> str:
-    return os.environ.get("HOMEOSTAT_WORKER_URL", "http://localhost:8787").rstrip("/")
+def shrink(data: bytes, max_side: int = MAX_SIDE) -> tuple[bytes, str]:
+    """Downscale to at most max_side px and re-encode as JPEG so the Worker request stays small."""
+    with Image.open(io.BytesIO(data)) as im:
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        im.thumbnail((max_side, max_side))
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG", quality=85)
+    return buf.getvalue(), "image/jpeg"
 
 
 class GeminiClient:
     """Fridge vision through the existing Worker route POST /api/json (Gemini structured output)."""
 
-    def __init__(self, base: str | None = None, timeout: float = 45.0) -> None:
-        self.base = (base or worker_url()).rstrip("/")
+    def __init__(self, base: str | None = None, timeout: float | httpx.Timeout = TIMEOUT) -> None:
+        self._base = base.rstrip("/") if base else None
         self.timeout = timeout
-        self._health: tuple[float, bool, str] = (0.0, False, "not checked")
-        self.model: str | None = None
+
+    @property
+    def base(self) -> str:
+        return self._base or worker_url()
+
+    @property
+    def model(self) -> str | None:
+        return worker.model(self.base)
 
     async def available(self) -> tuple[bool, str]:
-        checked, ok, why = self._health
-        if time.monotonic() - checked < 30:
-            return ok, why
-        try:
-            async with httpx.AsyncClient(timeout=2.0) as c:
-                r = await c.get(f"{self.base}/api/health")
-            body = r.json() if r.status_code == 200 else {}
-            ok = bool(body.get("key"))
-            self.model = body.get("model")
-            why = "ok" if ok else "Worker has no GEMINI_API_KEY"
-        except (httpx.HTTPError, ValueError) as e:
-            ok, why = False, f"Worker unreachable at {self.base} ({type(e).__name__})"
-        self._health = (time.monotonic(), ok, why)
-        return ok, why
+        return await ahealth(self.base)
 
     def forget(self) -> None:
-        self._health = (0.0, False, "reset")
+        worker.forget(self.base)
 
     async def analyze(self, data: bytes, media_type: str) -> dict[str, Any]:
+        try:
+            data, media_type = shrink(data)
+        except OSError:
+            pass
         body = {
             "system": SYSTEM,
             "prompt": PROMPT,
@@ -108,11 +118,9 @@ class GeminiClient:
                 }
             ],
         }
-        async with httpx.AsyncClient(timeout=self.timeout) as c:
+        async with aclient(self.timeout) as c:
             r = await c.post(f"{self.base}/api/json", json=body)
-        if r.status_code != 200:
-            raise RuntimeError(f"Worker returned {r.status_code}: {r.text[:200]}")
-        out = r.json()
+        out = check(r)
         if not isinstance(out, dict) or not isinstance(out.get("items"), list):
-            raise RuntimeError("Worker returned an unexpected shape")
+            raise WorkerError(f"unexpected answer shape: {r.text[:200]!r}")
         return out

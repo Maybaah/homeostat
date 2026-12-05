@@ -8,7 +8,7 @@ from homeostat.core import Engine
 
 @pytest.fixture()
 def engine(monkeypatch):
-    monkeypatch.setattr(parser, "WORKER_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("HOMEOSTAT_WORKER_URL", "http://127.0.0.1:9")
     monkeypatch.setitem(parser._backoff, "until", 1e18)
     monkeypatch.setitem(parser._backoff, "reason", "worker unavailable (test)")
     e = Engine(seed=7, start="19:30", speed=1.0)

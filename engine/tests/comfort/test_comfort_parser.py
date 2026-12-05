@@ -1,5 +1,6 @@
 import pytest
 
+from homeostat import worker
 from homeostat.comfort import parser
 from homeostat.comfort.parser import parse, parse_deterministic
 
@@ -50,13 +51,13 @@ def test_no_complaint(text):
 
 
 def test_falls_back_when_worker_unreachable(monkeypatch):
-    monkeypatch.setattr(parser, "WORKER_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("HOMEOSTAT_WORKER_URL", "http://127.0.0.1:9")
     monkeypatch.setitem(parser._backoff, "until", 0.0)
     intent, reason = parse("too bright", "ben", ["ava", "ben", "cleo"])
     assert intent is not None and intent.parser == "deterministic"
     again, reason2 = parse("too loud", "ben", ["ava", "ben", "cleo"])
-    assert again.dimension == "volume" and "retry in" in reason2
-    assert reason and "worker unavailable" in reason
+    assert again.dimension == "volume" and "Gemini not used" in reason2
+    assert reason and "Worker unreachable" in reason and "ConnectError" in reason and "deterministic" in reason
 
 
 def test_worker_path(monkeypatch):
@@ -71,9 +72,7 @@ def test_worker_path(monkeypatch):
         )
 
     monkeypatch.setitem(parser._backoff, "until", 0.0)
-    transport = httpx.MockTransport(handler)
-    real = httpx.Client
-    monkeypatch.setattr(httpx, "Client", lambda **kw: real(transport=transport, **kw))
+    monkeypatch.setattr(worker, "transport", httpx.MockTransport(handler))
     intent, reason = parse("my eyes hurt", "ava", ["ava", "ben", "cleo"])
     assert reason is None
     assert intent.parser == "gemini" and intent.person == "cleo" and intent.dimension == "light"
