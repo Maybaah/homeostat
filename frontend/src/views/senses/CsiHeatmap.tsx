@@ -77,7 +77,7 @@ export function CsiHeatmap({ window: win }: { window?: CsiWindow }) {
       </div>
       <figcaption className="flex items-center justify-between gap-2 text-meta text-ink-3">
         <span className="truncate">
-          {win ? `${win.subcarriers} subcarriers, ${seconds} s windows` : "subcarrier by time"}
+          {win ? `${win.subcarriers} subcarriers, ${seconds} s` : "subcarrier by time"}
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           <span aria-label="low amplitude">−</span>

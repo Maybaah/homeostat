@@ -6,6 +6,21 @@ import { cn } from "@/lib/utils";
 import { PersonChip } from "@/primitives";
 import { REPLAY_REASON, useSenses, useSupports } from "./state";
 
+const PLAN_REM = 10;
+
+function Disc({ person, truth }: { person: { id: string; name: string; color?: string }; truth?: boolean }) {
+  const color = personColor(person);
+  return (
+    <span
+      aria-label={`${person.name}${truth ? " (actual)" : ""}`}
+      className={cn("grid size-5 place-items-center rounded-full text-meta leading-none font-semibold", truth ? "border-2 border-dashed text-ink" : "text-ink-inverse")}
+      style={truth ? { borderColor: color } : { background: color }}
+    >
+      {person.name.slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
 type Drag = { person: string; x: number; y: number };
 
 export function MiniPlan({ person, onError }: { person: string | null; onError: (message: string | null) => void }) {
@@ -70,10 +85,10 @@ export function MiniPlan({ person, onError }: { person: string | null; onError: 
   const dragged = drag ? people.find((p) => p.id === drag.person) : undefined;
 
   return (
-    <div className="flex h-full min-h-0 gap-3" title={canMove ? undefined : REPLAY_REASON}>
+    <div className="flex gap-3" title={canMove ? undefined : REPLAY_REASON}>
       {floors.map(([floor, floorRooms]) => (
-        <div key={floor} className="flex min-h-0 flex-col gap-1">
-          <div className="relative min-h-0 flex-1" style={{ aspectRatio: `${width} / ${height}` }}>
+        <div key={floor} className="flex flex-col gap-1">
+          <div className="relative" style={{ height: `${PLAN_REM}rem`, width: `${(PLAN_REM * width) / height}rem` }}>
             {floorRooms.map((room) => {
               const p = probs?.[room.id] ?? 0;
               const narrow = room.plan.w / room.plan.h < 0.45;
@@ -102,11 +117,11 @@ export function MiniPlan({ person, onError }: { person: string | null; onError: 
                   <span className={cn("absolute right-0.5 bottom-0.5 flex gap-0.5", narrow ? "flex-col" : "flex-wrap justify-end")}>
                     {believed.map((x) => (
                       <span key={x.id} {...handlers(x.id)} className={cn("touch-none rounded-full", canMove && "cursor-grab", x.id === person && "outline-2 outline-offset-1 outline-ink", drag?.person === x.id && "opacity-30")}>
-                        <PersonChip person={x} size="sm" showName={false} />
+                        <Disc person={x} />
                       </span>
                     ))}
                     {ghosts.map((x) => (
-                      <PersonChip key={x.id} person={x} size="sm" variant="truth" showName={false} />
+                      <Disc key={x.id} person={x} truth />
                     ))}
                   </span>
                 </button>

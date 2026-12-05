@@ -1,5 +1,4 @@
 import {
-  useAudioEvents,
   useFlows,
   useHardware,
   useModules,
@@ -17,20 +16,7 @@ export { PeopleView } from "./people/PeopleView";
 
 export { MetabolismView } from "./metabolism/MetabolismView";
 
-export function HearsView() {
-  const audio = useAudioEvents();
-  const last = audio[audio.length - 1];
-  return (
-    <Placeholder
-      view="hears"
-      plan="The live microphone spectrogram, event cards, and teaching a new sound from five examples."
-      feeds={[
-        { hook: "useAudioEvents()", value: `${audio.length} events` },
-        { hook: "latest", value: last ? `${last.label} in ${last.room} (${last.confidence.toFixed(2)})` : "none" },
-      ]}
-    />
-  );
-}
+export { HearsView } from "./hears/HearsView";
 
 export function HardwareView() {
   const devices = useHardware();

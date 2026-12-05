@@ -3,7 +3,7 @@ import { Wifi } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { engine, useBeliefs, useConnection, useCsiWindow, useInputs, useModules, usePeople, useRooms } from "@/data";
 import { cn } from "@/lib/utils";
-import { ConfidenceBar, PersonChip, ProbabilityBars, SourceBadge, Sparkline } from "@/primitives";
+import { PersonChip, SourceBadge, Sparkline } from "@/primitives";
 import { CsiHeatmap } from "./CsiHeatmap";
 import { Lane, Meaning, ModelChip, Stage } from "./Lane";
 import { Skeleton } from "./Skeleton";
@@ -24,6 +24,18 @@ function Breathing({ breathing }: { breathing?: CsiBreathing }) {
   );
 }
 
+function Bar({ label, value, strong, title }: { label: string; value: number; strong?: boolean; title?: string }) {
+  return (
+    <div className="contents" title={title}>
+      <span className={cn("truncate text-label", strong ? "font-semibold text-ink" : "text-ink-2")}>{label}</span>
+      <span className="h-2.5 rounded-[2px] bg-line-soft">
+        <span className="block h-full rounded-r-[3px] rounded-l-[1px] bg-radio transition-[width] duration-200 ease-instrument" style={{ width: `${Math.max(1, value * 100)}%`, opacity: strong ? 1 : 0.55 }} />
+      </span>
+      <span className={cn("readout text-label", strong ? "text-ink" : "text-ink-3")}>{value.toFixed(2)}</span>
+    </div>
+  );
+}
+
 function Inference({ win }: { win: CsiWindow }) {
   const { activity, presence, pose, breathing, sources } = win.inference;
   const items = useMemo(
@@ -35,21 +47,24 @@ function Inference({ win }: { win: CsiWindow }) {
     [activity.probs],
   );
   return (
-    <div className={cn("grid h-full min-h-0 gap-3", pose ? "grid-cols-[minmax(0,1fr)_6.5rem]" : "grid-cols-1")}>
+    <div className={cn("grid h-full min-h-0 gap-3", pose ? "grid-cols-[minmax(0,1fr)_5.5rem]" : "grid-cols-1")}>
       <div className="flex min-h-0 min-w-0 flex-col justify-between gap-1.5">
-        <ProbabilityBars probs={activity.probs} items={items} believed={activity.label} color="var(--radio)" dense />
-        <div className="border-t border-line-soft pt-1.5" title={sources?.presence ? `Presence: ${sources.presence.name}` : undefined}>
-          <ConfidenceBar value={presence.prob} label="Presence" color="var(--radio)" />
+        <div className="grid grid-cols-[max-content_minmax(0,1fr)_max-content] items-center gap-x-2 gap-y-1">
+          {items.map((item) => (
+            <Bar key={item.id} label={item.label} value={activity.probs[item.id] ?? 0} strong={item.id === activity.label} />
+          ))}
+          <span className="col-span-3 border-t border-line-soft" />
+          <Bar label="Presence" value={presence.prob} strong title={sources?.presence ? `Presence: ${sources.presence.name}` : undefined} />
         </div>
         <Breathing breathing={breathing} />
       </div>
       {pose && (
         <div data-tour="senses-skeleton" className="flex min-h-0 flex-col gap-1">
-          <Skeleton pose={pose} className="flex-1" />
-          <div className="flex items-center justify-between gap-1">
-            <span className="truncate text-meta text-ink-2">{pose.kind === "prior" ? "Pose prior" : "Pose from CSI"}</span>
-            <SourceBadge source={{ ...pose.source, note: pose.source.note ?? pose.label }} size="dot" />
+          <div className="relative min-h-0 flex-1">
+            <Skeleton pose={pose} className="h-full" />
+            <SourceBadge source={{ ...pose.source, note: pose.source.note ?? pose.label }} size="dot" className="absolute top-1 right-1 bg-well" />
           </div>
+          <span className="truncate text-meta text-ink-2">{pose.kind === "prior" ? "Pose prior" : "Pose from CSI"}</span>
         </div>
       )}
     </div>

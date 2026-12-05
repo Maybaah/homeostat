@@ -9,18 +9,18 @@ import { SourceBadge } from "@/primitives";
 import { moduleHref } from "@/trace/navigation";
 
 export const LANE_GRID =
-  "grid grid-cols-[6.5rem_minmax(0,1.35fr)_1rem_minmax(0,1fr)_1rem_minmax(0,1.9fr)_1rem_minmax(0,1.15fr)] gap-x-2";
+  "grid grid-cols-[5.75rem_minmax(0,1.3fr)_minmax(0,0.95fr)_minmax(0,2.2fr)_minmax(0,1.1fr)] gap-x-4";
 
-const STEPS = ["Raw signal", "Model", "Inference", "What the home learns"];
+const STEPS = ["Raw signal", "Model", "Inference", "What it means"];
 
 export function LaneHeader() {
   return (
     <div className={cn(LANE_GRID, "items-center px-3 py-2")}>
       <span />
       {STEPS.map((step, i) => (
-        <span key={step} className="contents">
-          {i > 0 && <ChevronRight className="size-4 text-ink-3" aria-hidden />}
-          <span className="truncate text-label font-semibold text-ink-2">{step}</span>
+        <span key={step} className="flex min-w-0 items-center gap-1 text-label font-semibold text-ink-2">
+          {i > 0 && <ChevronRight className="-ml-4 size-4 shrink-0 text-ink-3" aria-hidden />}
+          <span className="truncate">{step}</span>
         </span>
       ))}
     </div>
@@ -39,10 +39,6 @@ export type LaneProps = {
   meaning: ReactNode;
 };
 
-function Arrow() {
-  return <ChevronRight className="size-4 self-center text-ink-3" aria-hidden />;
-}
-
 export function Lane({ domain, icon: Icon, name, tour, control, raw, model, inference, meaning }: LaneProps) {
   return (
     <section data-tour={tour} aria-label={`${name} lane`} className={cn(LANE_GRID, "min-h-0 border-t border-line px-3 py-2.5")}>
@@ -54,11 +50,8 @@ export function Lane({ domain, icon: Icon, name, tour, control, raw, model, infe
         {control}
       </div>
       {raw}
-      <Arrow />
       {model}
-      <Arrow />
       {inference}
-      <Arrow />
       {meaning}
     </section>
   );

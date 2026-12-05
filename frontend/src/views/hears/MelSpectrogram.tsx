@@ -78,7 +78,7 @@ export function MelSpectrogram({ seconds = 8, axis = true, className }: { second
         )}
       </div>
       <figcaption className="flex items-center justify-between gap-2 text-meta text-ink-3">
-        <span className="truncate">64 mel bands, {seconds} s</span>
+        <span className="truncate">64 mel bands</span>
         <span className="flex shrink-0 items-center gap-1.5">
           <span aria-label="quiet">−</span>
           <span className="flex h-2.5 overflow-hidden rounded-[2px] border border-line">

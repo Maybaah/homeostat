@@ -5,8 +5,9 @@ import { formatPower } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { TimeSeries, type TimeSeriesLine } from "@/primitives";
 import { Lane, Meaning, ModelChip, Stage } from "./Lane";
-import { useSenses } from "./state";
+import { pretty, useSenses } from "./state";
 
+const SHORT: Record<string, string> = { washing_machine: "Washer" };
 const WINDOW_MS = 10 * 60 * 1000;
 const IMPLIES_PERSON = new Set(["kettle", "toaster", "microwave", "hob", "oven", "tv", "console", "laptop", "shower", "hairdryer", "dishwasher", "washing_machine"]);
 
@@ -27,7 +28,7 @@ export function PowerLane() {
   const mainsSeries = useMemo<TimeSeriesLine[]>(() => [{ id: "mains", label: "Mains total", color: "var(--electricity)", points: mains, area: true }], [mains]);
   const splitSeries = useMemo<TimeSeriesLine[]>(() => {
     const lines: TimeSeriesLine[] = [{ id: "estimate", label: "Estimate", color: "var(--electricity)", points: estimate }];
-    if (truth.length > 0) lines.push({ id: "truth", label: "Actual (twin)", color: "var(--chart-truth)", points: truth, truth: true });
+    if (truth.length > 0) lines.push({ id: "truth", label: "Actual", color: "var(--chart-truth)", points: truth, truth: true });
     return lines;
   }, [estimate, truth]);
 
@@ -60,14 +61,14 @@ export function PowerLane() {
         </Stage>
       }
       model={
-        <Stage caption={selected ? "One model per appliance" : undefined}>
+        <Stage caption={selected ? "Per appliance" : undefined}>
           <ModelChip module={module} fallbackName={frame?.model} tour="senses-nilm-model" />
         </Stage>
       }
       inference={
-        <Stage tour="senses-appliances" caption={selected ? `${selected.label}: estimate against the twin` : "Per appliance"} source={selected?.source}>
+        <Stage tour="senses-appliances" caption={selected ? `${pretty(selected.label)}, filled dot = on` : "Per appliance"} source={selected?.source}>
           {selected ? (
-            <div className="grid h-full min-h-0 grid-cols-[max-content_minmax(0,1fr)] gap-3">
+            <div className="grid h-full min-h-0 grid-cols-[6.5rem_minmax(0,1fr)] gap-3">
               <div className="flex flex-col justify-center gap-0.5" role="radiogroup" aria-label="Appliance plotted">
                 {appliances.map((a) => (
                   <button
@@ -83,8 +84,8 @@ export function PowerLane() {
                     )}
                   >
                     <span className={cn("size-2.5 shrink-0 rounded-full", a.on ? "bg-electricity" : "border border-ink-3")} aria-hidden />
-                    <span className="min-w-0 flex-1 truncate text-left">{a.label}</span>
-                    <span className="font-normal text-ink-3">{a.on ? "on" : "off"}</span>
+                    <span className="min-w-0 flex-1 truncate text-left">{SHORT[a.id] ?? pretty(a.label)}</span>
+                    <span className="sr-only">{a.on ? "on" : "off"}</span>
                   </button>
                 ))}
               </div>
