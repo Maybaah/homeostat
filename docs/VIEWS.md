@@ -25,6 +25,7 @@ What each screen must show and let the jury do. Companion to `docs/SPEC.md` (4.8
 - Presets `Bare` and `Equipped`. In `Bare` nothing reacts and lights stay off: that is the starting point of the story.
 - `Add room` and connect it to a neighbour; remove rooms and edges.
 - For the selected room: "why is it like this?", the latest actuation with its causal chain.
+- **3D** (`Plan | Graph | 3D`, the default when WebGL is available, remembered per browser): the same store drawn as a model of both floors, built from the room rectangles and edges. The switch from Plan is the plan standing up. Drag to orbit, wheel to zoom, right-drag to pan; `Front`, `Top`, `Explode floors`, `Reset`; double-click a room to fly to it; hover for name, temperature, light and who is there; click selects the room for the anatomy panel. People are solid figures placed by belief with a probability ring, a hollow figure marks twin truth, a dashed arc with probability and ETA marks heading-to, and dragging a figure onto a room calls `/twin/move`. Lit rooms glow warm white by level, the sun follows the twin clock, radiators glow in the heat hue, Wi-Fi links, sound events, running water, appliances and leak alerts appear in their domain hues. Layer pills: People, Light, Heat, Signals, Labels. Without WebGL, or if the context is lost, the view says so and falls back to Plan.
 
 ## 2. Senses (focal: three signals becoming knowledge)
 

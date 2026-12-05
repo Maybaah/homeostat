@@ -137,6 +137,17 @@ Follows the dataviz skill. In short:
 - A legend appears for two or more series; up to four are also labelled directly at the line end.
 - Canvas plots read their colours through `useChartTokens()` so they follow the theme.
 
+## 7a. 3D scenes
+
+The Home view's 3D mode follows the same rules as a chart.
+
+- **Materials** are matte and neutral: floors, walls, furniture and the base plate are mixes of `--raised`, `--well`, `--ground` and `--ink`, re-read on theme change. Wall tops are a lighter cut line so the plan reads from above. No textures, no gloss, no post-processing.
+- **Light is data.** The sun's direction and colour and the background follow the twin clock (night blue, warm dawn and dusk, neutral noon). A warm-white wash, bulb and point light mean a light output is on, scaled by its level; it is the one non-token colour.
+- **Hue is data.** Person hues on figures and chips, heat on radiators and the temperature bar, radio on Wi-Fi links, sound on event rings, water on droplets, electricity on appliance markers, `--crit` on an alert frame (always with an icon and a word). Selection, hover and drop targets are ink lines.
+- **Belief is solid, truth is hollow**: a filled figure with a probability ring against an ink wireframe figure.
+- **Text is HTML** over the canvas at `text-meta` or larger, in square tags, never drawn in WebGL.
+- **Motion** shows change (a walk, a lamp fading up, a sound ring) or answers the camera. The scene idles only while the twin clock is playing and renders on demand otherwise; `prefers-reduced-motion` makes every transition instant.
+
 ## 8. Shell
 
 - **Rail** (left): the product mark and the seven views, icon over label. The selected view has ink text and a 3px ink line on the screen edge that slides between items. Each item has a tooltip with the view's purpose and its number key.
