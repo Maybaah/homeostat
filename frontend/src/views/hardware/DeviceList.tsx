@@ -113,7 +113,7 @@ export function DeviceList() {
                   </td>
                   <td className="readout px-2 py-1.5 text-ink-2">{clockOf(device.lastSeen)}</td>
                   <td className="readout px-2 py-1.5 text-right text-ink">{device.ratePerMin !== undefined ? `${device.ratePerMin.toFixed(0)}/min` : "–"}</td>
-                  <td className="truncate px-2 py-1.5 text-meta text-ink-2" title={summary(device)}>
+                  <td key={summary(device)} className="flash-once truncate px-2 py-1.5 text-meta text-ink-2" title={summary(device)}>
                     {summary(device)}
                   </td>
                   <td className="py-1.5 pl-2 text-right">

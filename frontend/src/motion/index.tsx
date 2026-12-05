@@ -72,7 +72,7 @@ function magnitude(value: number): number {
 
 export type RollProps = {
   value: number;
-  format: (value: number) => string;
+  format: (value: number) => ReactNode;
   /** Changes smaller than this step straight to the new value. */
   threshold?: number;
   /** Tween only when the order of magnitude changes (mains watts), otherwise step. */
@@ -100,7 +100,7 @@ export function Roll({ value, format, threshold = 0, onMagnitude = false, classN
     return () => controls.stop();
   }, [value, off, threshold, onMagnitude]);
 
-  return <span className={className}>{formatRef.current(shown)}</span>;
+  return className ? <span className={className}>{formatRef.current(shown)}</span> : <>{formatRef.current(shown)}</>;
 }
 
 /** True for one 480 ms window after `signal` changes: lets a row flash once when a reading arrives. */

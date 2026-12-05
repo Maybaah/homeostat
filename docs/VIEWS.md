@@ -8,6 +8,12 @@ What each screen must show and let the jury do. Companion to `docs/SPEC.md` (4.8
 - Twin clock (time of the twin day, large), transport (play, pause, speed, seek along the day), mode badge (twin / hardware / replay), connection state.
 - Trace ticker: the latest backend step in one line (stage, module, title); opens the trace explorer.
 - Demo tour control.
+- Command palette (`Ctrl/Cmd+K`): jump to a view, start the tour at a step, run a twin scenario, play or pause, set the speed, switch theme, pick a person or a room.
+- Notification bell with an unread count and a short history; alerts raise a toast from any view with `See why` (opens the causal chain) and can be acknowledged.
+- Help (`?`): the welcome, the shortcut sheet, the palette. Settings: theme, clock speed, motion, currency, data source.
+- First run: a full-screen welcome with two actions, `Take the 3-minute tour` and `Explore on my own`.
+- Keyboard: `1`-`7` views, `Space` play or pause, `[` `]` speed, `T` tour, `?` shortcuts.
+- A view that is still waiting for the first message shows "Connecting to the home"; a view that crashes shows `Reload this view`; an unknown address shows a designed 404.
 
 ## 1. Home (focal: the house)
 

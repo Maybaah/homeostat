@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { SourceBadge, Sparkline } from "@/primitives";
 import { STATUS_META } from "./ModuleNode";
 import type { ProcessSummary } from "./model";
+import { Roll } from "@/motion";
 
 const SOURCE: DataSource = {
   kind: "browser",
@@ -31,7 +32,7 @@ function Figure({ value, word, icon, tone }: { value: React.ReactNode; word: str
   return (
     <span className="inline-flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">
       {icon && <span className="self-center">{icon}</span>}
-      <span className={cn("readout text-readout-sm font-medium", tone === "quiet" ? "text-ink-2" : "text-ink")}>{value}</span>
+      <span className={cn("readout text-readout-sm font-medium", tone === "quiet" ? "text-ink-2" : "text-ink")}>{typeof value === "number" ? <Roll value={value} format={(n) => String(Math.round(n))} /> : value}</span>
       <span className="text-meta text-ink-3">{word}</span>
     </span>
   );

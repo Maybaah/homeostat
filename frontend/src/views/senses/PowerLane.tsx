@@ -3,6 +3,7 @@ import type { PowerHistoryResponse } from "@hackathon418/shared";
 import { useEffect, useMemo } from "react";
 import { engine, LIMITS, useApplianceSeries, useEngine, useLatestPowerFrame, useModules, usePowerSeries, useRooms } from "@/data";
 import { formatPower, parseTime } from "@/lib/format";
+import { Roll } from "@/motion";
 import { cn } from "@/lib/utils";
 import { TimeSeries, type TimeSeriesLine } from "@/primitives";
 import { Lane, Meaning, ModelChip, Stage } from "./Lane";
@@ -94,8 +95,19 @@ export function PowerLane() {
       control={
         total && (
           <p className="readout text-readout-sm text-ink">
-            {total.value}
-            <span className="font-sans text-meta text-ink-3"> {total.unit}</span>
+            <Roll
+              value={frame?.aggregateW ?? 0}
+              onMagnitude
+              format={(watts) => {
+                const shown = formatPower(watts);
+                return (
+                  <>
+                    {shown.value}
+                    <span className="font-sans text-meta text-ink-3"> {shown.unit}</span>
+                  </>
+                );
+              }}
+            />
           </p>
         )
       }

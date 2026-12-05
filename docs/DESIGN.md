@@ -90,10 +90,23 @@ Sentence case everywhere. No tracked capitals. No text below `text-meta`. The ro
 
 ## 5. Motion
 
-- Durations: 120ms for state feedback (hover, press), 240ms for layout changes (expand, tab change), 480ms for one-off data transitions (a nudge of a preference vector, a plan re-solve). Easing `ease-instrument` (`cubic-bezier(0.2, 0, 0, 1)`).
-- Motion shows change in the data or answers an action. Nothing loops for decoration: no pulsing dots, no shimmer. A live stream shows that it is live by moving data.
-- Streaming plots scroll continuously (canvas); numbers do not tween, they step.
-- `prefers-reduced-motion` drops transitions; streaming plots still update.
+The rule stays: motion shows a change in the data or answers an action. Nothing loops for decoration (no pulsing dots, no shimmer); a live stream shows that it is live by moving data. The craft is in how each kind of change moves.
+
+Tokens (`frontend/src/motion/index.tsx`, mirrored as CSS utilities in `styles/index.css`): one curve, `ease-instrument` (`cubic-bezier(0.2, 0, 0, 1)`), and three durations.
+
+| Duration | Use |
+| --- | --- |
+| 120 ms | Feedback: hover, focus, selection, press. Every link, button, tab and option transitions colour, background and border at this speed; every pill (`pressable`) scales to 0.97 while held |
+| 240 ms | Layout: a view entering, a panel entering, a list item entering or leaving, a popover, a toast, the selection line sliding between rail items or speeds |
+| 480 ms | Data: a figure rolling to a new value, bars growing, a what-if marker settling, a row flashing once when a reading arrives |
+
+- **Route change.** The shell never moves. The view header fades in and rises 8 px over 240 ms (`view-enter`); nothing fades out, so there is no blank frame and no layout jump.
+- **Panels enter in sequence**, once per visit: reading order (top to bottom, then left to right), 60 ms apart, 8 px rise (`useEnterSequence`, called by `ViewFrame`). `Panel` opts in with `data-enter`; a view without panels staggers its top-level blocks. Anything mounted later appears without the sequence.
+- **Figures that matter roll, streams step.** `Roll` tweens a figure to its new value in 480 ms and settles: module counts, and mains power only when its order of magnitude changes (`onMagnitude`). A figure fed at 2 Hz steps; it never chases the stream.
+- **Lists** (toasts, notification history) use layout animation: an item enters with a 240 ms fade and slide, the rest glide to their new places. The trace ticker only fades its newest item, because bursts of events would make moving rows cross each other.
+- **Charts draw in once**: lines stroke in (`stroke-enter`, 900 ms, the one long move), bars grow from the baseline (`grow-enter`). Between states they morph (the planner bars, the compromise target, the what-if marker) and never snap.
+- **Skeletons and waiting** use the static hatch or one fade (`skeleton`, `Connecting`). No shimmer.
+- **Reduced motion.** `prefers-reduced-motion` drops transitions, the sequence and the rolls; streaming plots still update. Settings has an override (`System`, `Full`, `Reduced`) stored in `homeostat.motion` and applied as `data-motion` on the root, which wins over the system setting in both directions.
 
 ## 6. Data-source badges
 
@@ -126,10 +139,36 @@ Follows the dataviz skill. In short:
 
 ## 8. Shell
 
-- **Rail** (left): the product mark and the seven views, icon over label. The selected view has ink text and a 3px ink line on the screen edge.
-- **Vitals bar** (top): twin clock (the largest figure in the chrome), transport (play or pause, speed, a 24-hour day scrubber), mode (`twin`, `hardware`, `replay`), connection state, tour, theme.
+- **Rail** (left): the product mark and the seven views, icon over label. The selected view has ink text and a 3px ink line on the screen edge that slides between items. Each item has a tooltip with the view's purpose and its number key.
+- **Vitals bar** (top): twin clock (the largest figure in the chrome), transport (play or pause, speed, a 24-hour day scrubber), mode (`twin`, `hardware`, `replay`), connection state, tour, then four icon buttons: command palette, notifications, help, settings.
 - **Trace ticker** (bottom): the newest `TraceEvent` with its stage mark, module, title and source; older ones recede to the right. Clicking one opens it on the Processes view.
 - **Tour dock**: appears above the ticker when the guided tour is running.
+
+### Welcome
+
+Full screen, once (`homeostat.welcome`), reopened from Help or the palette (`app/Welcome.tsx`). Left: the mark drawing itself, the headline, one sentence, two actions (`Take the 3-minute tour`, primary and focused, and `Explore on my own`) and the honesty line as two real badge specimens (solid for recordings, hatched for simulated). Right: three "screens set into the case", one per verb (Senses, Learns, Balances), each with a diagram drawn in the chart language: a radio-hue signal map turning into belief bars with a hollow truth ring, three people's curves with their dash patterns and the ink target, plan bars under a price step line. `Enter` starts the tour, `Esc` goes in. Automated browsers skip it unless the URL has `?welcome=1`; `?welcome=0` always skips.
+
+### Command palette
+
+`Ctrl/Cmd+K` or the search button (`app/CommandPalette.tsx`, commands in `app/commands.ts`). One input, results grouped when the query is empty (Go to, Run a scenario, Clock, Tour, People, Rooms, Appearance, Help), ranked when typing. The active row carries the same ink edge line as the rail. Keys are drawn as keycaps (`kbd` utility). Scenarios need the engine; in replay the palette says so in a notification instead of failing silently.
+
+### Notifications
+
+Events that matter raise a toast at the top right from any view (`app/notices.ts`, `app/Notifications.tsx`): a water leak, an impact or possible fall, a smoke alarm, glass breaking (from `audio.*` inferences and `*-alert` outputs), a new device's first contact, a load started at its planned slot, a skill unlocked. Severity uses the status tokens and always ships with an icon and a word: `crit` (stays until dismissed or acknowledged), `warn` (14 s), `good` and `info` (8 s). At most three toasts show; the same alert in the same room is not raised twice within 45 s. `See why` opens the causal chain on Processes (`openTrace`). The bell shows the unread count and a short history; alerts can be acknowledged one by one or all at once. To raise one from a view: `notify({ key, severity, title, body, traceId })`.
+
+### Settings and help
+
+The settings popover holds theme, clock speed, motion, currency and the data source line. Other features add a row with `registerSettingsRow({ id, label, hint, render })` from `app/settings.ts`. Help opens the welcome, the shortcut sheet (`?`) and the palette.
+
+### Keyboard
+
+`1` to `7` views, `Space` play or pause, `[` and `]` speed, `T` tour, `?` shortcut sheet, `Ctrl/Cmd+K` palette, arrows for tour steps, `Esc` closes the top layer. Shortcuts are ignored while typing and while a dialog or menu is open.
+
+### When things go wrong or are not there yet
+
+- **Connecting**: until the first message (4 s at most) a view shows the pulse line drawing once and "Connecting to the home" instead of empty panels.
+- **Error boundary**: each view is wrapped; a crash shows what happened and a `Reload this view` action while the shell keeps running.
+- **404**: a designed page with the way back. Document titles follow the view: "Homeostat · Senses".
 
 ## 9. Words
 

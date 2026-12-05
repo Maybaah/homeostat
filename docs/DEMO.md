@@ -108,6 +108,20 @@ Eight steps, about twenty seconds each. Steps 1, 2, 3, 5, 7 and 8 have more than
 - **If it does not react:** without Claude or Gemini the local CLIP path answers, more slowly and more roughly: say so. If
   a trace event has no chain, pick a newer `Act` event; old causes leave the 400-event buffer.
 
+## Keyboard, for the presenter
+
+| Key | Does |
+| --- | --- |
+| `Ctrl/Cmd+K` | Command palette: views, tour steps, scenarios (morning-rush, hoodie-day, light-conflict, kettle, leak, fall, empty-house), clock, theme, people, rooms |
+| `1` to `7` | Home, Senses, People, Metabolism, Hears, Hardware, Processes |
+| `Space` | Run or pause the clock |
+| `[` and `]` | Slower and faster (1x, 10x, 60x, 600x) |
+| `T` | Start or end the tour; arrows step through it |
+| `?` | Shortcut sheet |
+| `Esc` | Close the top layer |
+
+A fresh browser opens on the welcome: `Enter` starts the tour, `Esc` goes straight in. To show an alert from any view, open the palette and run `Leak` or `Fall`: a toast appears at the top right, `See why` opens its causal chain.
+
 ## If the engine dies mid-demo
 
 The top bar says `Reconnecting` and the page keeps its last state. Restart the engine with `npm run dev:engine`; the
