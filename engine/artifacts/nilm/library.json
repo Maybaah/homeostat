@@ -1,0 +1,86 @@
+{
+  "source": {
+    "kind": "dataset",
+    "name": "UK-DALE house 2 (held-out test house)"
+  },
+  "sampleS": 6,
+  "house": 2,
+  "appliances": {
+    "kettle": {
+      "label": "Kettle",
+      "meter": 8,
+      "found": 780,
+      "kept": 40,
+      "onW": 2000.0,
+      "minOnS": 12,
+      "minOffS": 0,
+      "medianDurationS": 198.0,
+      "medianPeakW": 3013.5
+    },
+    "fridge": {
+      "label": "Fridge",
+      "meter": 14,
+      "found": 3975,
+      "kept": 40,
+      "onW": 50.0,
+      "minOnS": 60,
+      "minOffS": 12,
+      "medianDurationS": 894.0,
+      "medianPeakW": 108.0
+    },
+    "washing_machine": {
+      "label": "Washing machine",
+      "meter": 12,
+      "found": 53,
+      "kept": 40,
+      "onW": 20.0,
+      "minOnS": 1800,
+      "minOffS": 160,
+      "medianDurationS": 2394.0,
+      "medianPeakW": 2396.5
+    },
+    "dishwasher": {
+      "label": "Dishwasher",
+      "meter": 13,
+      "found": 99,
+      "kept": 40,
+      "onW": 10.0,
+      "minOnS": 1800,
+      "minOffS": 1800,
+      "medianDurationS": 3354.0,
+      "medianPeakW": 2103.5
+    },
+    "microwave": {
+      "label": "Microwave",
+      "meter": 15,
+      "found": 424,
+      "kept": 40,
+      "onW": 200.0,
+      "minOnS": 12,
+      "minOffS": 30,
+      "medianDurationS": 126.0,
+      "medianPeakW": 1339.5
+    }
+  },
+  "base": {
+    "dates": [
+      "2013-06-05",
+      "2013-06-26",
+      "2013-08-29"
+    ],
+    "fractionClippedNegative": [
+      0.0017122066062638225,
+      0.0010695187165775401,
+      0.0016968325791855204
+    ],
+    "candidateDays": 20,
+    "note": "mains minus the five metered target appliances, local time, 6 s grid",
+    "meanW": [
+      169.7109722222222,
+      140.27541666666667,
+      147.14958333333334
+    ]
+  },
+  "created": "2026-12-05T00:41:17+00:00",
+  "bytes": 88653
+}

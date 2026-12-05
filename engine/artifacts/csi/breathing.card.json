@@ -1,0 +1,303 @@
+{
+  "id": "csi.breathing",
+  "task": "breathing rate from Wi-Fi CSI amplitude",
+  "architecture": "resample to 10 Hz, per-subcarrier normalise + detrend, Butterworth band-pass 0.1-0.5 Hz (order 2, zero phase), first principal component across subcarriers, Hann-windowed FFT peak in band -> bpm; confidence = clip((log10(peak / off-peak mean) - 0.3) / 0.9, 0, 1)",
+  "trainedOn": "no training; validated on NIST BreatheSmart v2 (mds2-2963, real CSI of a breathing manikin with programmed reference rate) and on the Intel Wi-Fi CSI Respiratory Sensing Dataset (Zenodo 20122379, CC BY 4.0, human, no reference rate)",
+  "split": "sliding 32 s windows, 4 s step",
+  "metrics": {
+    "syntheticMaeBpm": 1.591,
+    "syntheticWithin1BpmPct": 78.8,
+    "realConfidenceAucSittingVsEmpty": 0.5592,
+    "realMaeBpm": 8.091,
+    "realWithin2BpmPct": 15.5,
+    "realWithin1BpmPct": 8.8
+  },
+  "metricNotes": "realMaeBpm / realWithin2BpmPct are measured on real CSI with a reference rate: NIST BreatheSmart manikin recordings held out from tuning (Table 5/Att0dB, Table 5/Att20dB, Table 5/Att30dB), rates 6-30 bpm (the estimator's band), 600 windows of 32 s. The subject is a mechanical manikin, not a person: real radio channel and real chest motion, but no body sway. syntheticMaeBpm is a modelled breathing signal over real empty-room CSI. realConfidenceAucSittingVsEmpty is on human Intel recordings.",
+  "report": {
+    "real": {
+      "Empty": {
+        "durationS": 80.9,
+        "windows": 13,
+        "bpmMedian": 10.25,
+        "bpmIqr": [
+          8.2,
+          13.48
+        ],
+        "confidenceMedian": 0.435
+      },
+      "Empty_for_WiSENSE26Paper": {
+        "durationS": 60.6,
+        "windows": 8,
+        "bpmMedian": 18.75,
+        "bpmIqr": [
+          18.71,
+          19.59
+        ],
+        "confidenceMedian": 0.635
+      },
+      "OneSitting_for_WiSENSE26Paper": {
+        "durationS": 92.2,
+        "windows": 16,
+        "bpmMedian": 25.2,
+        "bpmIqr": [
+          24.68,
+          26.48
+        ],
+        "confidenceMedian": 0.787
+      },
+      "OneSitting_IFcomputer": {
+        "durationS": 68.6,
+        "windows": 10,
+        "bpmMedian": 23.73,
+        "bpmIqr": [
+          23.18,
+          24.02
+        ],
+        "confidenceMedian": 0.363
+      },
+      "OneSitting_IFcomputer_for_WiSENSE26Paper": {
+        "durationS": 57.8,
+        "windows": 7,
+        "bpmMedian": 9.67,
+        "bpmIqr": [
+          9.38,
+          12.82
+        ],
+        "confidenceMedian": 0.591
+      },
+      "confidenceAucSittingVsEmpty": 0.5592,
+      "note": "Intel Wi-Fi CSI Respiratory Sensing Dataset has no reference respiration rate: these are estimates, not errors."
+    },
+    "synthetic": {
+      "description": "Modelled chest-motion modulation (8-24 bpm, +-4% rate drift, depth 0.1-3% of amplitude, log-uniform, random per-subcarrier gain) multiplied onto real empty-room CSI from the Intel dataset; 400 random 32 s windows.",
+      "maeBpm": 1.591,
+      "medianAbsErrBpm": 0.407,
+      "within1BpmPct": 78.8,
+      "maeBpmWhenConfidence>=0.5": 1.059,
+      "shareConfidence>=0.5": 0.89,
+      "maeByDepth": {
+        "0.1-0.3%": 4.389,
+        "0.3-1.0%": 0.377,
+        "1.0-3.0%": 0.344
+      }
+    },
+    "realReference": {
+      "dataset": "NIST BreatheSmart v2 (data.nist.gov mds2-2963, NIST open licence): anatomically correct breathing manikin, programmed rate 3-30 bpm, 60 s per recording at 10 CSI frames/s, 802.11n 3x3, 40 MHz",
+      "tuneSplit": [
+        "Table 5/Att10dB"
+      ],
+      "heldOutSplit": [
+        "Table 5/Att0dB",
+        "Table 5/Att20dB",
+        "Table 5/Att30dB"
+      ],
+      "tuningMaeBpmByBand": {
+        "0.05-0.5 Hz": 9.035,
+        "0.08-0.5 Hz": 8.76,
+        "0.1-0.5 Hz": 8.386,
+        "0.1-0.6 Hz": 8.908
+      },
+      "bestBandOnTuneSplit": [
+        0.1,
+        0.5
+      ],
+      "heldOut": {
+        "defaultBand": {
+          "allRates": {
+            "windows": 672,
+            "maeBpm": 8.247,
+            "medianAbsErrBpm": 7.162,
+            "within2BpmPct": 14.0,
+            "within1BpmPct": 7.9,
+            "shareConfidence>=0.5": 0.347,
+            "maeBpmWhenConfidence>=0.5": 8.855
+          },
+          "ratesInBand": {
+            "windows": 600,
+            "maeBpm": 8.091,
+            "medianAbsErrBpm": 6.893,
+            "within2BpmPct": 15.5,
+            "within1BpmPct": 8.8,
+            "shareConfidence>=0.5": 0.338,
+            "maeBpmWhenConfidence>=0.5": 8.781
+          },
+          "byGroup": {
+            "Table 5/Att0dB": {
+              "windows": 200,
+              "maeBpm": 7.243,
+              "medianAbsErrBpm": 6.672,
+              "within2BpmPct": 19.5,
+              "within1BpmPct": 13.0,
+              "shareConfidence>=0.5": 0.32,
+              "maeBpmWhenConfidence>=0.5": 7.781
+            },
+            "Table 5/Att20dB": {
+              "windows": 200,
+              "maeBpm": 8.549,
+              "medianAbsErrBpm": 6.893,
+              "within2BpmPct": 15.0,
+              "within1BpmPct": 10.0,
+              "shareConfidence>=0.5": 0.315,
+              "maeBpmWhenConfidence>=0.5": 8.046
+            },
+            "Table 5/Att30dB": {
+              "windows": 200,
+              "maeBpm": 8.482,
+              "medianAbsErrBpm": 7.949,
+              "within2BpmPct": 12.0,
+              "within1BpmPct": 3.5,
+              "shareConfidence>=0.5": 0.38,
+              "maeBpmWhenConfidence>=0.5": 10.233
+            }
+          }
+        },
+        "tunedBand": {
+          "allRates": {
+            "windows": 672,
+            "maeBpm": 8.247,
+            "medianAbsErrBpm": 7.162,
+            "within2BpmPct": 14.0,
+            "within1BpmPct": 7.9,
+            "shareConfidence>=0.5": 0.347,
+            "maeBpmWhenConfidence>=0.5": 8.855
+          },
+          "ratesInBand": {
+            "windows": 600,
+            "maeBpm": 8.091,
+            "medianAbsErrBpm": 6.893,
+            "within2BpmPct": 15.5,
+            "within1BpmPct": 8.8,
+            "shareConfidence>=0.5": 0.338,
+            "maeBpmWhenConfidence>=0.5": 8.781
+          }
+        }
+      },
+      "recordingsHeldOut": 84,
+      "recordingsTune": 28
+    },
+    "phaseDifferenceAttempt": {
+      "dataset": "NIST BreatheSmart v2 (data.nist.gov mds2-2963, NIST open licence): anatomically correct breathing manikin, programmed rate 3-30 bpm, 60 s per recording at 3-10 CSI frames/s, 802.11n, 3 rx x 2 tx, 56 subcarriers",
+      "method": "antenna phase difference (conjugate multiplication), timestamp resampling to 10 Hz, Hampel, detrend, periodicity-ranked top-k spectra, parabolic peak, half-frequency harmonic check, band 0.05-0.7 Hz",
+      "split": {
+        "file": "ml/csi/reports/breathing_nist_split.json",
+        "seed": 418,
+        "dev": 109,
+        "heldOut": 73
+      },
+      "devGrid": [
+        {
+          "winS": 32.0,
+          "topK": 10,
+          "harmonicRatio": 0.0,
+          "windows": 1064,
+          "maeBpm": 6.621,
+          "medianAbsErrBpm": 0.857,
+          "within2BpmPct": 54.1,
+          "within1BpmPct": 51.6
+        },
+        {
+          "winS": 32.0,
+          "topK": 10,
+          "harmonicRatio": 0.5,
+          "windows": 1064,
+          "maeBpm": 7.336,
+          "medianAbsErrBpm": 3.861,
+          "within2BpmPct": 48.4,
+          "within1BpmPct": 45.7
+        },
+        {
+          "winS": 45.0,
+          "topK": 10,
+          "harmonicRatio": 0.0,
+          "windows": 736,
+          "maeBpm": 6.049,
+          "medianAbsErrBpm": 0.301,
+          "within2BpmPct": 59.1,
+          "within1BpmPct": 57.9
+        },
+        {
+          "winS": 45.0,
+          "topK": 10,
+          "harmonicRatio": 0.5,
+          "windows": 736,
+          "maeBpm": 6.514,
+          "medianAbsErrBpm": 0.347,
+          "within2BpmPct": 55.3,
+          "within1BpmPct": 54.3
+        },
+        {
+          "winS": 60.0,
+          "topK": 10,
+          "harmonicRatio": 0.0,
+          "windows": 301,
+          "maeBpm": 2.814,
+          "medianAbsErrBpm": 0.071,
+          "within2BpmPct": 80.7,
+          "within1BpmPct": 80.4
+        },
+        {
+          "winS": 60.0,
+          "topK": 10,
+          "harmonicRatio": 0.5,
+          "windows": 301,
+          "maeBpm": 3.094,
+          "medianAbsErrBpm": 0.071,
+          "within2BpmPct": 78.1,
+          "within1BpmPct": 77.4
+        }
+      ],
+      "chosen": {
+        "winS": 60.0,
+        "stepS": 4.0,
+        "top_k": 10,
+        "harmonic_ratio": 0.0,
+        "confidenceThreshold": 0.6,
+        "rule": "lowest dev MAE; threshold = lowest with dev covered MAE <= 1.5 bpm"
+      },
+      "dev": {
+        "windows": 301,
+        "maeBpm": 2.814,
+        "medianAbsErrBpm": 0.071,
+        "within2BpmPct": 80.7,
+        "within1BpmPct": 80.4,
+        "confidenceThreshold": 0.6,
+        "coveragePct": 18.3,
+        "coveredMaeBpm": 3.568,
+        "coveredMedianAbsErrBpm": 0.042,
+        "coveredWithin2BpmPct": 72.7
+      },
+      "heldOut": {
+        "windows": 168,
+        "maeBpm": 9.609,
+        "medianAbsErrBpm": 11.997,
+        "within2BpmPct": 24.4,
+        "within1BpmPct": 23.8,
+        "confidenceThreshold": 0.6,
+        "coveragePct": 9.5,
+        "coveredMaeBpm": 9.497,
+        "coveredMedianAbsErrBpm": 8.377,
+        "coveredWithin2BpmPct": 31.2
+      },
+      "heldOutLegacy": {
+        "windows": 671,
+        "maeBpm": 7.666,
+        "medianAbsErrBpm": 6.826,
+        "within2BpmPct": 15.8,
+        "within1BpmPct": 7.9,
+        "confidenceThreshold": 0.5,
+        "coveragePct": 36.5,
+        "coveredMaeBpm": 7.922,
+        "coveredMedianAbsErrBpm": 7.052,
+        "coveredWithin2BpmPct": 17.1
+      }
+    }
+  },
+  "script": "ml/csi/validate_breathing.py",
+  "seed": 3,
+  "date": "2026-12-05",
+  "scripts": [
+    "ml/csi/validate_breathing.py",
+    "ml/csi/validate_breathing_nist.py"
+  ],
+  "phaseDifferenceAttemptNote": "Antenna phase difference estimator (estimate_rate / estimate_csi) not shipped: on 73 held-out recordings MAE 9.609 bpm, 24.4% within 2 bpm, 9.5% coverage at confidence 0.6 with MAE 9.497 bpm there, against the first estimator's MAE 7.666 bpm, 15.8% within 2 bpm on the same split; on the 109 dev recordings it scored MAE 2.814 bpm, 80.7% within 2 bpm, so the dev result did not generalise and its confidence does not separate right from wrong windows."
+}

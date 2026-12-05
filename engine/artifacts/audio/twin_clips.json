@@ -1,0 +1,2613 @@
+{
+ "generated": "2026-12-05",
+ "note": "Genuine outputs of the exported browser pipeline (YAMNet ONNX -> head -> GRU -> hysteresis) on randomly drawn held-out test clips. Misses and wrong labels are kept.",
+ "classes": {
+  "running_water": [
+   {
+    "clip": "esc50:5-215634-A-17.wav",
+    "source": "ESC-50",
+    "detail": "pouring_water",
+    "license": "CC BY-NC 3.0 (ESC-50)",
+    "uploader": null,
+    "freesoundId": "215634",
+    "seconds": 5.0,
+    "truth": "running_water",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.891,
+      "t": 1.455,
+      "topK": [
+       {
+        "label": "Gurgling",
+        "confidence": 0.6326
+       },
+       {
+        "label": "Water",
+        "confidence": 0.6323
+       },
+       {
+        "label": "Liquid",
+        "confidence": 0.2423
+       },
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.1465
+       },
+       {
+        "label": "Toilet flush",
+        "confidence": 0.1448
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 10
+   },
+   {
+    "clip": "fsd50k:238222",
+    "source": "FSD50K",
+    "detail": "water",
+    "license": "CC BY 3.0",
+    "uploader": "IESPAUCLARIS",
+    "freesoundId": "238222",
+    "seconds": 8.14,
+    "truth": "running_water",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.858,
+      "t": 3.375,
+      "topK": [
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.6997
+       },
+       {
+        "label": "Water",
+        "confidence": 0.6704
+       },
+       {
+        "label": "Sink (filling or washing)",
+        "confidence": 0.3962
+       },
+       {
+        "label": "Bathtub (filling or washing)",
+        "confidence": 0.2649
+       },
+       {
+        "label": "Fill (with liquid)",
+        "confidence": 0.1884
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 16
+   },
+   {
+    "clip": "fsd50k:207487",
+    "source": "FSD50K",
+    "detail": "water",
+    "license": "CC0 1.0",
+    "uploader": "Soundscape_Leuphana",
+    "freesoundId": "207487",
+    "seconds": 2.3,
+    "truth": "running_water",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.7653,
+      "t": 1.935,
+      "topK": [
+       {
+        "label": "Hiss",
+        "confidence": 0.7705
+       },
+       {
+        "label": "Steam",
+        "confidence": 0.7131
+       },
+       {
+        "label": "Snake",
+        "confidence": 0.4577
+       },
+       {
+        "label": "Water",
+        "confidence": 0.3587
+       },
+       {
+        "label": "Train",
+        "confidence": 0.1542
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 4
+   },
+   {
+    "clip": "fsd50k:390336",
+    "source": "FSD50K",
+    "detail": "water",
+    "license": "CC0 1.0",
+    "uploader": "megashroom",
+    "freesoundId": "390336",
+    "seconds": 10.0,
+    "truth": "running_water",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "esc50:5-207781-A-17.wav",
+    "source": "ESC-50",
+    "detail": "pouring_water",
+    "license": "CC BY-NC 3.0 (ESC-50)",
+    "uploader": null,
+    "freesoundId": "207781",
+    "seconds": 5.0,
+    "truth": "running_water",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.7695,
+      "t": 1.935,
+      "topK": [
+       {
+        "label": "Drip",
+        "confidence": 0.6924
+       },
+       {
+        "label": "Liquid",
+        "confidence": 0.5638
+       },
+       {
+        "label": "Water",
+        "confidence": 0.4117
+       },
+       {
+        "label": "Fill (with liquid)",
+        "confidence": 0.3367
+       },
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.2639
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 10
+   },
+   {
+    "clip": "fsd50k:327425",
+    "source": "FSD50K",
+    "detail": "water",
+    "license": "CC BY 3.0",
+    "uploader": "softcoresoft",
+    "freesoundId": "327425",
+    "seconds": 9.17,
+    "truth": "running_water",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 19
+   },
+   {
+    "clip": "fsd50k:365103",
+    "source": "FSD50K",
+    "detail": "water",
+    "license": "CC BY 3.0",
+    "uploader": "borQue",
+    "freesoundId": "365103",
+    "seconds": 8.32,
+    "truth": "running_water",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.7859,
+      "t": 7.215,
+      "topK": [
+       {
+        "label": "Water",
+        "confidence": 0.4477
+       },
+       {
+        "label": "Drip",
+        "confidence": 0.371
+       },
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.2878
+       },
+       {
+        "label": "Inside, small room",
+        "confidence": 0.2051
+       },
+       {
+        "label": "Sink (filling or washing)",
+        "confidence": 0.1066
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 17
+   },
+   {
+    "clip": "fsd50k:206168",
+    "source": "FSD50K",
+    "detail": "water",
+    "license": "CC0 1.0",
+    "uploader": "ahill86",
+    "freesoundId": "206168",
+    "seconds": 8.97,
+    "truth": "running_water",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.9288,
+      "t": 1.935,
+      "topK": [
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.8257
+       },
+       {
+        "label": "Water",
+        "confidence": 0.7533
+       },
+       {
+        "label": "Sink (filling or washing)",
+        "confidence": 0.6696
+       },
+       {
+        "label": "Bathtub (filling or washing)",
+        "confidence": 0.1852
+       },
+       {
+        "label": "Toilet flush",
+        "confidence": 0.0659
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 18
+   }
+  ],
+  "dripping": [
+   {
+    "clip": "fsd50k:382902",
+    "source": "FSD50K",
+    "detail": "drip",
+    "license": "CC0 1.0",
+    "uploader": "Daphne_in_Wonderland",
+    "freesoundId": "382902",
+    "seconds": 10.0,
+    "truth": "dripping",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.6999,
+      "t": 4.815,
+      "topK": [
+       {
+        "label": "Fill (with liquid)",
+        "confidence": 0.3908
+       },
+       {
+        "label": "Liquid",
+        "confidence": 0.3417
+       },
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.2412
+       },
+       {
+        "label": "Drip",
+        "confidence": 0.2319
+       },
+       {
+        "label": "Water",
+        "confidence": 0.209
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:119113",
+    "source": "FSD50K",
+    "detail": "drip",
+    "license": "CC0 1.0",
+    "uploader": "domrodrig",
+    "freesoundId": "119113",
+    "seconds": 2.5,
+    "truth": "dripping",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.9433,
+      "t": 1.455,
+      "topK": [
+       {
+        "label": "Water",
+        "confidence": 0.6768
+       },
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.6755
+       },
+       {
+        "label": "Sink (filling or washing)",
+        "confidence": 0.3337
+       },
+       {
+        "label": "Fill (with liquid)",
+        "confidence": 0.2545
+       },
+       {
+        "label": "Liquid",
+        "confidence": 0.1948
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 5
+   },
+   {
+    "clip": "fsd50k:19094",
+    "source": "FSD50K",
+    "detail": "drip",
+    "license": "http://creativecommons.org/licenses/sampling+/1.0/",
+    "uploader": "Operator R",
+    "freesoundId": "19094",
+    "seconds": 1.0,
+    "truth": "dripping",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 2
+   },
+   {
+    "clip": "fsd50k:400697",
+    "source": "FSD50K",
+    "detail": "drip",
+    "license": "CC BY 3.0",
+    "uploader": "Daphne_in_Wonderland",
+    "freesoundId": "400697",
+    "seconds": 1.73,
+    "truth": "dripping",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 3
+   },
+   {
+    "clip": "fsd50k:412525",
+    "source": "FSD50K",
+    "detail": "drip",
+    "license": "CC BY 3.0",
+    "uploader": "byronabadia",
+    "freesoundId": "412525",
+    "seconds": 10.0,
+    "truth": "dripping",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.7271,
+      "t": 2.415,
+      "topK": [
+       {
+        "label": "Water",
+        "confidence": 0.4542
+       },
+       {
+        "label": "Bathtub (filling or washing)",
+        "confidence": 0.3982
+       },
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.3144
+       },
+       {
+        "label": "Drip",
+        "confidence": 0.2666
+       },
+       {
+        "label": "Sink (filling or washing)",
+        "confidence": 0.2286
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:223050",
+    "source": "FSD50K",
+    "detail": "drip",
+    "license": "CC0 1.0",
+    "uploader": "ProductionNow",
+    "freesoundId": "223050",
+    "seconds": 10.0,
+    "truth": "dripping",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.7175,
+      "t": 1.935,
+      "topK": [
+       {
+        "label": "Drip",
+        "confidence": 0.7223
+       },
+       {
+        "label": "Liquid",
+        "confidence": 0.5113
+       },
+       {
+        "label": "Water",
+        "confidence": 0.2903
+       },
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.1204
+       },
+       {
+        "label": "Inside, small room",
+        "confidence": 0.0702
+       }
+      ]
+     },
+     {
+      "classId": "dripping",
+      "label": "dripping tap",
+      "homeEvent": "drip",
+      "confidence": 0.9104,
+      "t": 6.735,
+      "topK": [
+       {
+        "label": "Burping, eructation",
+        "confidence": 0.8275
+       },
+       {
+        "label": "Inside, small room",
+        "confidence": 0.1064
+       },
+       {
+        "label": "Hiccup",
+        "confidence": 0.0366
+       },
+       {
+        "label": "Speech",
+        "confidence": 0.0162
+       },
+       {
+        "label": "Clicking",
+        "confidence": 0.0029
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:419550",
+    "source": "FSD50K",
+    "detail": "drip",
+    "license": "CC BY-NC 3.0",
+    "uploader": "Cyclomatic",
+    "freesoundId": "419550",
+    "seconds": 2.13,
+    "truth": "dripping",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "dripping",
+      "label": "dripping tap",
+      "homeEvent": "drip",
+      "confidence": 0.9316,
+      "t": 1.455,
+      "topK": [
+       {
+        "label": "Plop",
+        "confidence": 0.9981
+       },
+       {
+        "label": "Sound effect",
+        "confidence": 0.0255
+       },
+       {
+        "label": "Inside, small room",
+        "confidence": 0.0148
+       },
+       {
+        "label": "Music for children",
+        "confidence": 0.0072
+       },
+       {
+        "label": "Silence",
+        "confidence": 0.0028
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 4
+   },
+   {
+    "clip": "fsd50k:176753",
+    "source": "FSD50K",
+    "detail": "drip",
+    "license": "CC0 1.0",
+    "uploader": "dav0r",
+    "freesoundId": "176753",
+    "seconds": 10.0,
+    "truth": "dripping",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   }
+  ],
+  "kettle": [
+   {
+    "clip": "fsd50k:351274",
+    "source": "FSD50K",
+    "detail": "kettle",
+    "license": "CC0 1.0",
+    "uploader": "Kinoton",
+    "freesoundId": "351274",
+    "seconds": 10.0,
+    "truth": "kettle",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "kettle",
+      "label": "kettle boiling",
+      "homeEvent": "kettle",
+      "confidence": 0.9045,
+      "t": 2.895,
+      "topK": [
+       {
+        "label": "Vehicle",
+        "confidence": 0.3218
+       },
+       {
+        "label": "Bicycle",
+        "confidence": 0.2424
+       },
+       {
+        "label": "Engine",
+        "confidence": 0.0584
+       },
+       {
+        "label": "Motor vehicle (road)",
+        "confidence": 0.0529
+       },
+       {
+        "label": "Outside, urban or manmade",
+        "confidence": 0.0382
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:36267",
+    "source": "FSD50K",
+    "detail": "kettle",
+    "license": "CC0 1.0",
+    "uploader": "Piero",
+    "freesoundId": "36267",
+    "seconds": 10.0,
+    "truth": "kettle",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "kettle",
+      "label": "kettle boiling",
+      "homeEvent": "kettle",
+      "confidence": 0.9221,
+      "t": 9.135,
+      "topK": [
+       {
+        "label": "Clip-clop",
+        "confidence": 0.4823
+       },
+       {
+        "label": "Horse",
+        "confidence": 0.4498
+       },
+       {
+        "label": "Animal",
+        "confidence": 0.3454
+       },
+       {
+        "label": "Livestock, farm animals, working animals",
+        "confidence": 0.2569
+       },
+       {
+        "label": "Fire",
+        "confidence": 0.1463
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:218843",
+    "source": "FSD50K",
+    "detail": "kettle",
+    "license": "CC0 1.0",
+    "uploader": "kellyconidi",
+    "freesoundId": "218843",
+    "seconds": 8.99,
+    "truth": "kettle",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 18
+   },
+   {
+    "clip": "fsd50k:423006",
+    "source": "FSD50K",
+    "detail": "kettle",
+    "license": "CC0 1.0",
+    "uploader": "bolkmar",
+    "freesoundId": "423006",
+    "seconds": 10.0,
+    "truth": "kettle",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "kettle",
+      "label": "kettle boiling",
+      "homeEvent": "kettle",
+      "confidence": 0.946,
+      "t": 4.815,
+      "topK": [
+       {
+        "label": "Rain",
+        "confidence": 0.2006
+       },
+       {
+        "label": "Raindrop",
+        "confidence": 0.175
+       },
+       {
+        "label": "Water",
+        "confidence": 0.1747
+       },
+       {
+        "label": "Vehicle",
+        "confidence": 0.1534
+       },
+       {
+        "label": "Rain on surface",
+        "confidence": 0.1257
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:412556",
+    "source": "FSD50K",
+    "detail": "kettle",
+    "license": "CC0 1.0",
+    "uploader": "HialeyTrimnal",
+    "freesoundId": "412556",
+    "seconds": 10.0,
+    "truth": "kettle",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:142333",
+    "source": "FSD50K",
+    "detail": "kettle",
+    "license": "CC0 1.0",
+    "uploader": "fryzu82",
+    "freesoundId": "142333",
+    "seconds": 5.0,
+    "truth": "kettle",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "kettle",
+      "label": "kettle boiling",
+      "homeEvent": "kettle",
+      "confidence": 0.9055,
+      "t": 2.895,
+      "topK": [
+       {
+        "label": "Rattle",
+        "confidence": 0.5575
+       },
+       {
+        "label": "Snake",
+        "confidence": 0.5462
+       },
+       {
+        "label": "Wild animals",
+        "confidence": 0.2384
+       },
+       {
+        "label": "Bicycle",
+        "confidence": 0.2093
+       },
+       {
+        "label": "Animal",
+        "confidence": 0.1588
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 10
+   },
+   {
+    "clip": "fsd50k:415928",
+    "source": "FSD50K",
+    "detail": "kettle",
+    "license": "CC0 1.0",
+    "uploader": "amy2018",
+    "freesoundId": "415928",
+    "seconds": 5.95,
+    "truth": "kettle",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "kettle",
+      "label": "kettle boiling",
+      "homeEvent": "kettle",
+      "confidence": 0.9254,
+      "t": 2.895,
+      "topK": [
+       {
+        "label": "Fill (with liquid)",
+        "confidence": 0.2561
+       },
+       {
+        "label": "Liquid",
+        "confidence": 0.2103
+       },
+       {
+        "label": "Pump (liquid)",
+        "confidence": 0.1404
+       },
+       {
+        "label": "Vehicle",
+        "confidence": 0.1341
+       },
+       {
+        "label": "Water",
+        "confidence": 0.0969
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 12
+   },
+   {
+    "clip": "fsd50k:360717",
+    "source": "FSD50K",
+    "detail": "kettle",
+    "license": "CC0 1.0",
+    "uploader": "josepharaoh99",
+    "freesoundId": "360717",
+    "seconds": 9.81,
+    "truth": "kettle",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   }
+  ],
+  "door_slam": [
+   {
+    "clip": "fsd50k:425676",
+    "source": "FSD50K",
+    "detail": "door",
+    "license": "CC0 1.0",
+    "uploader": "Camo1018",
+    "freesoundId": "425676",
+    "seconds": 4.79,
+    "truth": "door_slam",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 9
+   },
+   {
+    "clip": "fsd50k:330395",
+    "source": "FSD50K",
+    "detail": "door",
+    "license": "CC0 1.0",
+    "uploader": "dav0r",
+    "freesoundId": "330395",
+    "seconds": 1.38,
+    "truth": "door_slam",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "impact",
+      "label": "impact / possible fall",
+      "homeEvent": "fall",
+      "confidence": 0.8873,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Drum",
+        "confidence": 0.4475
+       },
+       {
+        "label": "Percussion",
+        "confidence": 0.4133
+       },
+       {
+        "label": "Bass drum",
+        "confidence": 0.3544
+       },
+       {
+        "label": "Music",
+        "confidence": 0.2717
+       },
+       {
+        "label": "Snare drum",
+        "confidence": 0.233
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 2
+   },
+   {
+    "clip": "fsd50k:119074",
+    "source": "FSD50K",
+    "detail": "door",
+    "license": "CC0 1.0",
+    "uploader": "domrodrig",
+    "freesoundId": "119074",
+    "seconds": 1.79,
+    "truth": "door_slam",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "door_slam",
+      "label": "door slam",
+      "homeEvent": "door",
+      "confidence": 0.9367,
+      "t": 1.455,
+      "topK": [
+       {
+        "label": "Typewriter",
+        "confidence": 0.9295
+       },
+       {
+        "label": "Typing",
+        "confidence": 0.6583
+       },
+       {
+        "label": "Mechanisms",
+        "confidence": 0.4633
+       },
+       {
+        "label": "Cash register",
+        "confidence": 0.1144
+       },
+       {
+        "label": "Camera",
+        "confidence": 0.0747
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 3
+   },
+   {
+    "clip": "fsd50k:29714",
+    "source": "FSD50K",
+    "detail": "door",
+    "license": "CC BY 3.0",
+    "uploader": "Glaneur de sons",
+    "freesoundId": "29714",
+    "seconds": 8.54,
+    "truth": "door_slam",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 17
+   },
+   {
+    "clip": "fsd50k:119834",
+    "source": "FSD50K",
+    "detail": "door",
+    "license": "CC0 1.0",
+    "uploader": "kbnevel",
+    "freesoundId": "119834",
+    "seconds": 9.58,
+    "truth": "door_slam",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "door_slam",
+      "label": "door slam",
+      "homeEvent": "door",
+      "confidence": 0.8664,
+      "t": 2.415,
+      "topK": [
+       {
+        "label": "Sliding door",
+        "confidence": 0.3617
+       },
+       {
+        "label": "Microwave oven",
+        "confidence": 0.3173
+       },
+       {
+        "label": "Mechanisms",
+        "confidence": 0.291
+       },
+       {
+        "label": "Creak",
+        "confidence": 0.2706
+       },
+       {
+        "label": "Door",
+        "confidence": 0.2435
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 19
+   },
+   {
+    "clip": "fsd50k:277557",
+    "source": "FSD50K",
+    "detail": "door",
+    "license": "CC BY 3.0",
+    "uploader": "spidervis",
+    "freesoundId": "277557",
+    "seconds": 3.38,
+    "truth": "door_slam",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 6
+   },
+   {
+    "clip": "fsd50k:83507",
+    "source": "FSD50K",
+    "detail": "door",
+    "license": "CC0 1.0",
+    "uploader": "bsumusictech",
+    "freesoundId": "83507",
+    "seconds": 7.62,
+    "truth": "door_slam",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "door_slam",
+      "label": "door slam",
+      "homeEvent": "door",
+      "confidence": 0.8921,
+      "t": 5.775,
+      "topK": [
+       {
+        "label": "Arrow",
+        "confidence": 0.7209
+       },
+       {
+        "label": "Thump, thud",
+        "confidence": 0.6527
+       },
+       {
+        "label": "Door",
+        "confidence": 0.3545
+       },
+       {
+        "label": "Inside, large room or hall",
+        "confidence": 0.1156
+       },
+       {
+        "label": "Tap",
+        "confidence": 0.0752
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 15
+   },
+   {
+    "clip": "fsd50k:180743",
+    "source": "FSD50K",
+    "detail": "door",
+    "license": "CC0 1.0",
+    "uploader": "martian",
+    "freesoundId": "180743",
+    "seconds": 10.0,
+    "truth": "door_slam",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   }
+  ],
+  "impact": [
+   {
+    "clip": "fsd50k:117042",
+    "source": "FSD50K",
+    "detail": "impact",
+    "license": "CC BY 3.0",
+    "uploader": "joedeshon",
+    "freesoundId": "117042",
+    "seconds": 1.1,
+    "truth": "impact",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 2
+   },
+   {
+    "clip": "fsd50k:328768",
+    "source": "FSD50K",
+    "detail": "impact",
+    "license": "CC0 1.0",
+    "uploader": "aerror",
+    "freesoundId": "328768",
+    "seconds": 5.95,
+    "truth": "impact",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 12
+   },
+   {
+    "clip": "fsd50k:189971",
+    "source": "FSD50K",
+    "detail": "impact",
+    "license": "CC0 1.0",
+    "uploader": "sangtao",
+    "freesoundId": "189971",
+    "seconds": 8.77,
+    "truth": "impact",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.9002,
+      "t": 3.855,
+      "topK": [
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.7245
+       },
+       {
+        "label": "Water",
+        "confidence": 0.6321
+       },
+       {
+        "label": "Sink (filling or washing)",
+        "confidence": 0.5824
+       },
+       {
+        "label": "Bathtub (filling or washing)",
+        "confidence": 0.3677
+       },
+       {
+        "label": "Inside, small room",
+        "confidence": 0.0749
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 18
+   },
+   {
+    "clip": "fsd50k:96134",
+    "source": "FSD50K",
+    "detail": "impact",
+    "license": "CC0 1.0",
+    "uploader": "BMacZero",
+    "freesoundId": "96134",
+    "seconds": 0.31,
+    "truth": "impact",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 1
+   },
+   {
+    "clip": "fsd50k:43885",
+    "source": "FSD50K",
+    "detail": "impact",
+    "license": "CC BY 3.0",
+    "uploader": "SomeAudioGuy",
+    "freesoundId": "43885",
+    "seconds": 8.46,
+    "truth": "impact",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "impact",
+      "label": "impact / possible fall",
+      "homeEvent": "fall",
+      "confidence": 0.8085,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Sound effect",
+        "confidence": 0.3508
+       },
+       {
+        "label": "Whack, thwack",
+        "confidence": 0.2045
+       },
+       {
+        "label": "Arrow",
+        "confidence": 0.0671
+       },
+       {
+        "label": "Thump, thud",
+        "confidence": 0.0653
+       },
+       {
+        "label": "Whoosh, swoosh, swish",
+        "confidence": 0.0604
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 17
+   },
+   {
+    "clip": "fsd50k:394181",
+    "source": "FSD50K",
+    "detail": "impact",
+    "license": "CC0 1.0",
+    "uploader": "saturdaysoundguy",
+    "freesoundId": "394181",
+    "seconds": 0.44,
+    "truth": "impact",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 1
+   },
+   {
+    "clip": "fsd50k:31354",
+    "source": "FSD50K",
+    "detail": "impact",
+    "license": "CC0 1.0",
+    "uploader": "UncleSigmund",
+    "freesoundId": "31354",
+    "seconds": 6.0,
+    "truth": "impact",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "impact",
+      "label": "impact / possible fall",
+      "homeEvent": "fall",
+      "confidence": 0.9363,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Music",
+        "confidence": 0.8127
+       },
+       {
+        "label": "Percussion",
+        "confidence": 0.2915
+       },
+       {
+        "label": "Drum kit",
+        "confidence": 0.2577
+       },
+       {
+        "label": "Drum",
+        "confidence": 0.2522
+       },
+       {
+        "label": "Musical instrument",
+        "confidence": 0.1986
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 12
+   },
+   {
+    "clip": "fsd50k:321809",
+    "source": "FSD50K",
+    "detail": "impact",
+    "license": "CC BY-NC 3.0",
+    "uploader": "LloydEvans09",
+    "freesoundId": "321809",
+    "seconds": 1.08,
+    "truth": "impact",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "impact",
+      "label": "impact / possible fall",
+      "homeEvent": "fall",
+      "confidence": 0.8069,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Music",
+        "confidence": 0.8041
+       },
+       {
+        "label": "Synthesizer",
+        "confidence": 0.1771
+       },
+       {
+        "label": "Musical instrument",
+        "confidence": 0.1047
+       },
+       {
+        "label": "Sampler",
+        "confidence": 0.102
+       },
+       {
+        "label": "Keyboard (musical)",
+        "confidence": 0.1004
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 2
+   }
+  ],
+  "washing_machine": [
+   {
+    "clip": "esc50:5-223810-A-35.wav",
+    "source": "ESC-50",
+    "detail": "washing_machine",
+    "license": "CC BY-NC 3.0 (ESC-50)",
+    "uploader": null,
+    "freesoundId": "223810",
+    "seconds": 5.0,
+    "truth": "washing_machine",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 10
+   },
+   {
+    "clip": "fsd50k:49310",
+    "source": "FSD50K",
+    "detail": "washing",
+    "license": "CC BY 3.0",
+    "uploader": "shaktiman",
+    "freesoundId": "49310",
+    "seconds": 10.0,
+    "truth": "washing_machine",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "esc50:5-181977-A-35.wav",
+    "source": "ESC-50",
+    "detail": "washing_machine",
+    "license": "CC BY-NC 3.0 (ESC-50)",
+    "uploader": null,
+    "freesoundId": "181977",
+    "seconds": 5.0,
+    "truth": "washing_machine",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "washing_machine",
+      "label": "washing machine running",
+      "homeEvent": "washing",
+      "confidence": 0.8324,
+      "t": 5.295,
+      "topK": [
+       {
+        "label": "Blender",
+        "confidence": 0.2033
+       },
+       {
+        "label": "Wood",
+        "confidence": 0.1162
+       },
+       {
+        "label": "Vehicle",
+        "confidence": 0.1101
+       },
+       {
+        "label": "Printer",
+        "confidence": 0.0939
+       },
+       {
+        "label": "Mechanisms",
+        "confidence": 0.0791
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 10
+   },
+   {
+    "clip": "esc50:5-260875-A-35.wav",
+    "source": "ESC-50",
+    "detail": "washing_machine",
+    "license": "CC BY-NC 3.0 (ESC-50)",
+    "uploader": null,
+    "freesoundId": "260875",
+    "seconds": 5.0,
+    "truth": "washing_machine",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 10
+   },
+   {
+    "clip": "fsd50k:131357",
+    "source": "FSD50K",
+    "detail": "washing",
+    "license": "CC0 1.0",
+    "uploader": "kaonaya",
+    "freesoundId": "131357",
+    "seconds": 2.36,
+    "truth": "washing_machine",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 4
+   },
+   {
+    "clip": "fsd50k:240253",
+    "source": "FSD50K",
+    "detail": "washing",
+    "license": "CC BY-NC 3.0",
+    "uploader": "m.newlove",
+    "freesoundId": "240253",
+    "seconds": 10.0,
+    "truth": "washing_machine",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:388286",
+    "source": "FSD50K",
+    "detail": "washing",
+    "license": "CC0 1.0",
+    "uploader": "pan14",
+    "freesoundId": "388286",
+    "seconds": 10.0,
+    "truth": "washing_machine",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:397622",
+    "source": "FSD50K",
+    "detail": "washing",
+    "license": "CC BY 3.0",
+    "uploader": "ptrflr",
+    "freesoundId": "397622",
+    "seconds": 10.0,
+    "truth": "washing_machine",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   }
+  ],
+  "washing_done": [
+   {
+    "clip": "fsd50k:315904",
+    "source": "FSD50K",
+    "detail": "beep",
+    "license": "CC BY-NC 3.0",
+    "uploader": "eksaa",
+    "freesoundId": "315904",
+    "seconds": 10.0,
+    "truth": "washing_done",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:277033",
+    "source": "FSD50K",
+    "detail": "beep",
+    "license": "CC BY 3.0",
+    "uploader": "Headphaze",
+    "freesoundId": "277033",
+    "seconds": 2.57,
+    "truth": "washing_done",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "impact",
+      "label": "impact / possible fall",
+      "homeEvent": "fall",
+      "confidence": 0.8101,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Glass",
+        "confidence": 0.7937
+       },
+       {
+        "label": "Clang",
+        "confidence": 0.6802
+       },
+       {
+        "label": "Ding",
+        "confidence": 0.6679
+       },
+       {
+        "label": "Chink, clink",
+        "confidence": 0.6122
+       },
+       {
+        "label": "Breaking",
+        "confidence": 0.4933
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 5
+   },
+   {
+    "clip": "fsd50k:345815",
+    "source": "FSD50K",
+    "detail": "beep",
+    "license": "CC0 1.0",
+    "uploader": "Vendarro",
+    "freesoundId": "345815",
+    "seconds": 4.46,
+    "truth": "washing_done",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 9
+   },
+   {
+    "clip": "fsd50k:144181",
+    "source": "FSD50K",
+    "detail": "beep",
+    "license": "CC0 1.0",
+    "uploader": "lolamadeus",
+    "freesoundId": "144181",
+    "seconds": 0.31,
+    "truth": "washing_done",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "washing_done",
+      "label": "appliance beep (washing machine finished?)",
+      "homeEvent": "washing_done",
+      "confidence": 0.4801,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Mechanisms",
+        "confidence": 0.694
+       },
+       {
+        "label": "Camera",
+        "confidence": 0.3877
+       },
+       {
+        "label": "Beep, bleep",
+        "confidence": 0.3064
+       },
+       {
+        "label": "Telephone",
+        "confidence": 0.27
+       },
+       {
+        "label": "Clock",
+        "confidence": 0.2369
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 1
+   },
+   {
+    "clip": "fsd50k:84924",
+    "source": "FSD50K",
+    "detail": "beep",
+    "license": "http://creativecommons.org/licenses/sampling+/1.0/",
+    "uploader": "amszala",
+    "freesoundId": "84924",
+    "seconds": 5.38,
+    "truth": "washing_done",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "washing_done",
+      "label": "appliance beep (washing machine finished?)",
+      "homeEvent": "washing_done",
+      "confidence": 0.5062,
+      "t": 1.455,
+      "topK": [
+       {
+        "label": "Beep, bleep",
+        "confidence": 0.9071
+       },
+       {
+        "label": "Microwave oven",
+        "confidence": 0.6018
+       },
+       {
+        "label": "Inside, small room",
+        "confidence": 0.1281
+       },
+       {
+        "label": "Alarm",
+        "confidence": 0.1242
+       },
+       {
+        "label": "Smoke detector, smoke alarm",
+        "confidence": 0.0821
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 11
+   },
+   {
+    "clip": "fsd50k:185056",
+    "source": "FSD50K",
+    "detail": "beep",
+    "license": "CC0 1.0",
+    "uploader": "justeluis",
+    "freesoundId": "185056",
+    "seconds": 2.96,
+    "truth": "washing_done",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "smoke_alarm",
+      "label": "alarm beeping (smoke alarm?)",
+      "homeEvent": "smoke",
+      "confidence": 0.8217,
+      "t": 1.935,
+      "topK": [
+       {
+        "label": "Bell",
+        "confidence": 0.217
+       },
+       {
+        "label": "Bicycle bell",
+        "confidence": 0.1906
+       },
+       {
+        "label": "Mechanisms",
+        "confidence": 0.1397
+       },
+       {
+        "label": "Clock",
+        "confidence": 0.0567
+       },
+       {
+        "label": "Chime",
+        "confidence": 0.0515
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 6
+   },
+   {
+    "clip": "fsd50k:137134",
+    "source": "FSD50K",
+    "detail": "beep",
+    "license": "CC0 1.0",
+    "uploader": "VibeEnterprise",
+    "freesoundId": "137134",
+    "seconds": 7.2,
+    "truth": "washing_done",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "smoke_alarm",
+      "label": "alarm beeping (smoke alarm?)",
+      "homeEvent": "smoke",
+      "confidence": 0.8214,
+      "t": 1.455,
+      "topK": [
+       {
+        "label": "Beep, bleep",
+        "confidence": 0.3438
+       },
+       {
+        "label": "Sine wave",
+        "confidence": 0.1681
+       },
+       {
+        "label": "Music",
+        "confidence": 0.027
+       },
+       {
+        "label": "Sound effect",
+        "confidence": 0.0237
+       },
+       {
+        "label": "Musical instrument",
+        "confidence": 0.0068
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 14
+   },
+   {
+    "clip": "fsd50k:238561",
+    "source": "FSD50K",
+    "detail": "beep",
+    "license": "CC BY 3.0",
+    "uploader": "odilonmarcenaro",
+    "freesoundId": "238561",
+    "seconds": 10.0,
+    "truth": "washing_done",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "washing_done",
+      "label": "appliance beep (washing machine finished?)",
+      "homeEvent": "washing_done",
+      "confidence": 0.6478,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Inside, small room",
+        "confidence": 0.2868
+       },
+       {
+        "label": "Alarm",
+        "confidence": 0.2161
+       },
+       {
+        "label": "Telephone",
+        "confidence": 0.1788
+       },
+       {
+        "label": "Ringtone",
+        "confidence": 0.0786
+       },
+       {
+        "label": "Telephone dialing, DTMF",
+        "confidence": 0.0639
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   }
+  ],
+  "fridge_hum": [
+   {
+    "clip": "fsd50k:98220",
+    "source": "FSD50K",
+    "detail": "fridge",
+    "license": "CC BY 3.0",
+    "uploader": "Tomlija",
+    "freesoundId": "98220",
+    "seconds": 10.0,
+    "truth": "fridge_hum",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "washing_machine",
+      "label": "washing machine running",
+      "homeEvent": "washing",
+      "confidence": 0.8811,
+      "t": 1.935,
+      "topK": [
+       {
+        "label": "Vehicle",
+        "confidence": 0.7476
+       },
+       {
+        "label": "Motor vehicle (road)",
+        "confidence": 0.1013
+       },
+       {
+        "label": "Engine",
+        "confidence": 0.0985
+       },
+       {
+        "label": "Car",
+        "confidence": 0.0786
+       },
+       {
+        "label": "Truck",
+        "confidence": 0.0718
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:138210",
+    "source": "FSD50K",
+    "detail": "fridge",
+    "license": "CC BY 3.0",
+    "uploader": "aesqe",
+    "freesoundId": "138210",
+    "seconds": 10.0,
+    "truth": "fridge_hum",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   }
+  ],
+  "glass_break": [
+   {
+    "clip": "fsd50k:343391",
+    "source": "FSD50K",
+    "detail": "glass",
+    "license": "CC0 1.0",
+    "uploader": "Sllarson",
+    "freesoundId": "343391",
+    "seconds": 8.36,
+    "truth": "glass_break",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "glass_break",
+      "label": "glass break",
+      "homeEvent": "glass",
+      "confidence": 0.9704,
+      "t": 2.415,
+      "topK": [
+       {
+        "label": "Glass",
+        "confidence": 0.8263
+       },
+       {
+        "label": "Shatter",
+        "confidence": 0.822
+       },
+       {
+        "label": "Breaking",
+        "confidence": 0.6567
+       },
+       {
+        "label": "Chink, clink",
+        "confidence": 0.3765
+       },
+       {
+        "label": "Coin (dropping)",
+        "confidence": 0.1861
+       }
+      ]
+     },
+     {
+      "classId": "running_water",
+      "label": "running water / possible leak",
+      "homeEvent": "leak",
+      "confidence": 0.602,
+      "t": 4.815,
+      "topK": [
+       {
+        "label": "Music",
+        "confidence": 0.1416
+       },
+       {
+        "label": "Water",
+        "confidence": 0.0799
+       },
+       {
+        "label": "Liquid",
+        "confidence": 0.0678
+       },
+       {
+        "label": "Raindrop",
+        "confidence": 0.0621
+       },
+       {
+        "label": "Sound effect",
+        "confidence": 0.0618
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 17
+   },
+   {
+    "clip": "fsd50k:209996",
+    "source": "FSD50K",
+    "detail": "glass",
+    "license": "CC0 1.0",
+    "uploader": "creapersound",
+    "freesoundId": "209996",
+    "seconds": 1.13,
+    "truth": "glass_break",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "glass_break",
+      "label": "glass break",
+      "homeEvent": "glass",
+      "confidence": 0.9785,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Tambourine",
+        "confidence": 0.6784
+       },
+       {
+        "label": "Dishes, pots, and pans",
+        "confidence": 0.2223
+       },
+       {
+        "label": "Percussion",
+        "confidence": 0.1191
+       },
+       {
+        "label": "Musical instrument",
+        "confidence": 0.08
+       },
+       {
+        "label": "Glass",
+        "confidence": 0.0646
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 2
+   },
+   {
+    "clip": "fsd50k:59263",
+    "source": "FSD50K",
+    "detail": "glass",
+    "license": "http://creativecommons.org/licenses/sampling+/1.0/",
+    "uploader": "Rock Savage",
+    "freesoundId": "59263",
+    "seconds": 8.9,
+    "truth": "glass_break",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "glass_break",
+      "label": "glass break",
+      "homeEvent": "glass",
+      "confidence": 0.984,
+      "t": 2.895,
+      "topK": [
+       {
+        "label": "Glass",
+        "confidence": 0.7971
+       },
+       {
+        "label": "Chink, clink",
+        "confidence": 0.4435
+       },
+       {
+        "label": "Breaking",
+        "confidence": 0.4167
+       },
+       {
+        "label": "Dishes, pots, and pans",
+        "confidence": 0.1653
+       },
+       {
+        "label": "Shatter",
+        "confidence": 0.1376
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 18
+   },
+   {
+    "clip": "fsd50k:172000",
+    "source": "FSD50K",
+    "detail": "glass",
+    "license": "CC0 1.0",
+    "uploader": "drewkelly",
+    "freesoundId": "172000",
+    "seconds": 3.23,
+    "truth": "glass_break",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "glass_break",
+      "label": "glass break",
+      "homeEvent": "glass",
+      "confidence": 0.9751,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Glass",
+        "confidence": 0.8916
+       },
+       {
+        "label": "Chink, clink",
+        "confidence": 0.8655
+       },
+       {
+        "label": "Breaking",
+        "confidence": 0.2807
+       },
+       {
+        "label": "Ding",
+        "confidence": 0.198
+       },
+       {
+        "label": "Clang",
+        "confidence": 0.0881
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 6
+   },
+   {
+    "clip": "fsd50k:391327",
+    "source": "FSD50K",
+    "detail": "glass",
+    "license": "CC BY 3.0",
+    "uploader": "TobiasLudwig",
+    "freesoundId": "391327",
+    "seconds": 2.44,
+    "truth": "glass_break",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "glass_break",
+      "label": "glass break",
+      "homeEvent": "glass",
+      "confidence": 0.9738,
+      "t": 1.455,
+      "topK": [
+       {
+        "label": "Glass",
+        "confidence": 0.9388
+       },
+       {
+        "label": "Shatter",
+        "confidence": 0.7961
+       },
+       {
+        "label": "Chink, clink",
+        "confidence": 0.7749
+       },
+       {
+        "label": "Breaking",
+        "confidence": 0.4385
+       },
+       {
+        "label": "Ding",
+        "confidence": 0.0991
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 5
+   },
+   {
+    "clip": "fsd50k:267889",
+    "source": "FSD50K",
+    "detail": "glass",
+    "license": "CC0 1.0",
+    "uploader": "wjl",
+    "freesoundId": "267889",
+    "seconds": 0.86,
+    "truth": "glass_break",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "glass_break",
+      "label": "glass break",
+      "homeEvent": "glass",
+      "confidence": 0.988,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Glass",
+        "confidence": 0.9561
+       },
+       {
+        "label": "Shatter",
+        "confidence": 0.9006
+       },
+       {
+        "label": "Breaking",
+        "confidence": 0.8736
+       },
+       {
+        "label": "Chink, clink",
+        "confidence": 0.8685
+       },
+       {
+        "label": "Cutlery, silverware",
+        "confidence": 0.0951
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 1
+   },
+   {
+    "clip": "fsd50k:336425",
+    "source": "FSD50K",
+    "detail": "glass",
+    "license": "CC0 1.0",
+    "uploader": "221Beimesche",
+    "freesoundId": "336425",
+    "seconds": 3.69,
+    "truth": "glass_break",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "glass_break",
+      "label": "glass break",
+      "homeEvent": "glass",
+      "confidence": 0.9284,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Breaking",
+        "confidence": 0.79
+       },
+       {
+        "label": "Crack",
+        "confidence": 0.6325
+       },
+       {
+        "label": "Whip",
+        "confidence": 0.4484
+       },
+       {
+        "label": "Explosion",
+        "confidence": 0.4434
+       },
+       {
+        "label": "Clang",
+        "confidence": 0.4108
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 7
+   },
+   {
+    "clip": "fsd50k:409297",
+    "source": "FSD50K",
+    "detail": "glass",
+    "license": "CC BY-NC 3.0",
+    "uploader": "Sound_2425",
+    "freesoundId": "409297",
+    "seconds": 3.73,
+    "truth": "glass_break",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "glass_break",
+      "label": "glass break",
+      "homeEvent": "glass",
+      "confidence": 0.9631,
+      "t": 2.415,
+      "topK": [
+       {
+        "label": "Glass",
+        "confidence": 0.8872
+       },
+       {
+        "label": "Chink, clink",
+        "confidence": 0.8248
+       },
+       {
+        "label": "Breaking",
+        "confidence": 0.6773
+       },
+       {
+        "label": "Shatter",
+        "confidence": 0.6553
+       },
+       {
+        "label": "Crack",
+        "confidence": 0.21
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 7
+   }
+  ],
+  "smoke_alarm": [
+   {
+    "clip": "fsd50k:120493",
+    "source": "FSD50K",
+    "detail": "alarm_generic",
+    "license": "CC BY-NC 3.0",
+    "uploader": "lth_stp",
+    "freesoundId": "120493",
+    "seconds": 10.0,
+    "truth": "smoke_alarm",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "smoke_alarm",
+      "label": "alarm beeping (smoke alarm?)",
+      "homeEvent": "smoke",
+      "confidence": 0.9178,
+      "t": 1.455,
+      "topK": [
+       {
+        "label": "Bicycle bell",
+        "confidence": 0.9488
+       },
+       {
+        "label": "Ding",
+        "confidence": 0.8996
+       },
+       {
+        "label": "Chink, clink",
+        "confidence": 0.2341
+       },
+       {
+        "label": "Glass",
+        "confidence": 0.1558
+       },
+       {
+        "label": "Jingle, tinkle",
+        "confidence": 0.121
+       }
+      ]
+     },
+     {
+      "classId": "smoke_alarm",
+      "label": "alarm beeping (smoke alarm?)",
+      "homeEvent": "smoke",
+      "confidence": 0.8922,
+      "t": 8.175,
+      "topK": [
+       {
+        "label": "Bicycle bell",
+        "confidence": 0.9968
+       },
+       {
+        "label": "Ding",
+        "confidence": 0.4814
+       },
+       {
+        "label": "Telephone",
+        "confidence": 0.0499
+       },
+       {
+        "label": "Jingle, tinkle",
+        "confidence": 0.0232
+       },
+       {
+        "label": "Telephone bell ringing",
+        "confidence": 0.0148
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:380398",
+    "source": "FSD50K",
+    "detail": "alarm_generic",
+    "license": "CC0 1.0",
+    "uploader": "Avantdebris",
+    "freesoundId": "380398",
+    "seconds": 10.0,
+    "truth": "smoke_alarm",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 4,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:210269",
+    "source": "FSD50K",
+    "detail": "alarm_generic",
+    "license": "CC0 1.0",
+    "uploader": "Soundscape_Leuphana",
+    "freesoundId": "210269",
+    "seconds": 10.0,
+    "truth": "smoke_alarm",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "smoke_alarm",
+      "label": "alarm beeping (smoke alarm?)",
+      "homeEvent": "smoke",
+      "confidence": 0.8726,
+      "t": 1.455,
+      "topK": [
+       {
+        "label": "Bicycle bell",
+        "confidence": 0.6836
+       },
+       {
+        "label": "Bell",
+        "confidence": 0.1682
+       },
+       {
+        "label": "Chime",
+        "confidence": 0.1211
+       },
+       {
+        "label": "Mechanisms",
+        "confidence": 0.0721
+       },
+       {
+        "label": "Clock",
+        "confidence": 0.0367
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:349391",
+    "source": "FSD50K",
+    "detail": "alarm_generic",
+    "license": "CC0 1.0",
+    "uploader": "macdaddyno1",
+    "freesoundId": "349391",
+    "seconds": 6.4,
+    "truth": "smoke_alarm",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "washing_done",
+      "label": "appliance beep (washing machine finished?)",
+      "homeEvent": "washing_done",
+      "confidence": 0.6775,
+      "t": 4.335,
+      "topK": [
+       {
+        "label": "Vehicle",
+        "confidence": 0.334
+       },
+       {
+        "label": "Train",
+        "confidence": 0.2518
+       },
+       {
+        "label": "Rail transport",
+        "confidence": 0.2499
+       },
+       {
+        "label": "Train horn",
+        "confidence": 0.1181
+       },
+       {
+        "label": "Railroad car, train wagon",
+        "confidence": 0.1098
+       }
+      ]
+     }
+    ],
+    "speechFrames": 7,
+    "frames": 13
+   },
+   {
+    "clip": "fsd50k:365575",
+    "source": "FSD50K",
+    "detail": "alarm_generic",
+    "license": "CC BY-NC 3.0",
+    "uploader": "ShanayGroen",
+    "freesoundId": "365575",
+    "seconds": 4.5,
+    "truth": "smoke_alarm",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 9
+   },
+   {
+    "clip": "fsd50k:395629",
+    "source": "FSD50K",
+    "detail": "alarm_generic",
+    "license": "CC0 1.0",
+    "uploader": "BeeProductive",
+    "freesoundId": "395629",
+    "seconds": 10.0,
+    "truth": "smoke_alarm",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:189766",
+    "source": "FSD50K",
+    "detail": "alarm_generic",
+    "license": "CC BY 3.0",
+    "uploader": "jiserte",
+    "freesoundId": "189766",
+    "seconds": 0.93,
+    "truth": "smoke_alarm",
+    "hit": false,
+    "detections": [
+     {
+      "classId": "washing_done",
+      "label": "appliance beep (washing machine finished?)",
+      "homeEvent": "washing_done",
+      "confidence": 0.5461,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Cash register",
+        "confidence": 0.5546
+       },
+       {
+        "label": "Mechanisms",
+        "confidence": 0.2742
+       },
+       {
+        "label": "Beep, bleep",
+        "confidence": 0.1578
+       },
+       {
+        "label": "Microwave oven",
+        "confidence": 0.1529
+       },
+       {
+        "label": "Speech",
+        "confidence": 0.1374
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 1
+   },
+   {
+    "clip": "fsd50k:182401",
+    "source": "FSD50K",
+    "detail": "smoke",
+    "license": "CC0 1.0",
+    "uploader": "taurindb",
+    "freesoundId": "182401",
+    "seconds": 10.0,
+    "truth": "smoke_alarm",
+    "hit": true,
+    "detections": [
+     {
+      "classId": "smoke_alarm",
+      "label": "alarm beeping (smoke alarm?)",
+      "homeEvent": "smoke",
+      "confidence": 0.7673,
+      "t": 1.455,
+      "topK": [
+       {
+        "label": "Fire alarm",
+        "confidence": 0.9659
+       },
+       {
+        "label": "Alarm",
+        "confidence": 0.9176
+       },
+       {
+        "label": "Speech",
+        "confidence": 0.1066
+       },
+       {
+        "label": "Buzzer",
+        "confidence": 0.043
+       },
+       {
+        "label": "Inside, small room",
+        "confidence": 0.0031
+       }
+      ]
+     }
+    ],
+    "speechFrames": 0,
+    "frames": 20
+   }
+  ],
+  "speech": [
+   {
+    "clip": "fsd50k:404802",
+    "source": "FSD50K",
+    "detail": "speech",
+    "license": "CC BY 3.0",
+    "uploader": "fstagi",
+    "freesoundId": "404802",
+    "seconds": 10.0,
+    "truth": "speech",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 0,
+    "frames": 20
+   },
+   {
+    "clip": "fsd50k:112984",
+    "source": "FSD50K",
+    "detail": "speech",
+    "license": "CC BY-NC 3.0",
+    "uploader": "Timbre",
+    "freesoundId": "112984",
+    "seconds": 8.32,
+    "truth": "speech",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 11,
+    "frames": 17
+   },
+   {
+    "clip": "fsd50k:257865",
+    "source": "FSD50K",
+    "detail": "speech",
+    "license": "CC BY-NC 3.0",
+    "uploader": "xavierbonfill",
+    "freesoundId": "257865",
+    "seconds": 4.63,
+    "truth": "speech",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 9,
+    "frames": 9
+   },
+   {
+    "clip": "fsd50k:328660",
+    "source": "FSD50K",
+    "detail": "speech",
+    "license": "CC BY 3.0",
+    "uploader": "bzamecnik",
+    "freesoundId": "328660",
+    "seconds": 3.99,
+    "truth": "speech",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 8,
+    "frames": 8
+   },
+   {
+    "clip": "fsd50k:330849",
+    "source": "FSD50K",
+    "detail": "speech",
+    "license": "CC BY 3.0",
+    "uploader": "thatjeffcarter",
+    "freesoundId": "330849",
+    "seconds": 0.94,
+    "truth": "speech",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 1,
+    "frames": 1
+   },
+   {
+    "clip": "fsd50k:74485",
+    "source": "FSD50K",
+    "detail": "speech",
+    "license": "CC BY-NC 3.0",
+    "uploader": "Timbre",
+    "freesoundId": "74485",
+    "seconds": 2.69,
+    "truth": "speech",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 5,
+    "frames": 5
+   },
+   {
+    "clip": "fsd50k:107932",
+    "source": "FSD50K",
+    "detail": "speech",
+    "license": "http://creativecommons.org/licenses/sampling+/1.0/",
+    "uploader": "golosiy",
+    "freesoundId": "107932",
+    "seconds": 1.16,
+    "truth": "speech",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 2,
+    "frames": 2
+   },
+   {
+    "clip": "fsd50k:213286",
+    "source": "FSD50K",
+    "detail": "speech",
+    "license": "CC BY 3.0",
+    "uploader": "AderuMoro",
+    "freesoundId": "213286",
+    "seconds": 0.78,
+    "truth": "speech",
+    "hit": false,
+    "detections": [],
+    "speechFrames": 1,
+    "frames": 1
+   }
+  ]
+ }
+}

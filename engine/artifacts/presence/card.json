@@ -1,0 +1,621 @@
+{
+ "architecture": "Per-person HMM forward filter over rooms + away; transition matrix from the room graph (expm of a dwell/adjacency generator); BLE log-distance path-loss likelihood with wall/floor attenuation (fingerprints in hardware mode); thermal blob count, PIR decay, CSI, NILM and audio hints shared out by soft data association; per-method tempering weights fitted so that no method lowers calibration-day accuracy; heading-to = learned per-person per-hour Dirichlet habits x filter look-ahead.",
+ "params": 554,
+ "trainedOn": "Homeostat twin schedule (build_day), uk-terrace sensor layout, test seed 418",
+ "split": "sensor tables and method weights fitted on twin day seed 101; habits from 7 twin days (seeds 200-206); metrics on held-out twin day seed 418, 0h-24h, 1 s steps",
+ "metrics": {
+  "acc_ble": 0.796,
+  "acc_thermal": 0.3617,
+  "acc_motion": 0.3334,
+  "acc_csi": 0.3615,
+  "acc_nilm": 0.2727,
+  "acc_audio": 0.261,
+  "acc_best_pair": 0.9207,
+  "acc_best_triple": 0.9437,
+  "acc_hybrid": 0.9542,
+  "acc_best_subset": 0.9437,
+  "transition_acc_hybrid": 0.8698,
+  "latency_median_s_hybrid": 2.0,
+  "heading_top1_10s": 0.8659,
+  "heading_top1_30s": 0.8354,
+  "heading_chance_10s": 0.4817
+ },
+ "artifact": "engine/artifacts/presence/tables.json",
+ "date": "2026-12-05",
+ "source": {
+  "kind": "synthetic",
+  "name": "Simulated BLE/thermal/PIR/CSI/hint readings from twin truth",
+  "note": "Simulated sensor readings generated from the twin's ground truth; the fusion that consumes them is the same code as in hardware mode."
+ },
+ "table": [
+  {
+   "methods": "ble",
+   "size": 1,
+   "accuracy": 0.796,
+   "transitionAccuracy": 0.7984,
+   "logScore": -1.3524,
+   "latency": {
+    "medianS": 4.0,
+    "p90S": 9.400000000000006,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal",
+   "size": 1,
+   "accuracy": 0.3617,
+   "transitionAccuracy": 0.1349,
+   "logScore": -5.0561,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 5.4,
+    "missedPct": 79.54545454545455,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "motion",
+   "size": 1,
+   "accuracy": 0.3334,
+   "transitionAccuracy": 0.4561,
+   "logScore": -4.1314,
+   "latency": {
+    "medianS": 1.5,
+    "p90S": 7.5,
+    "missedPct": 40.90909090909091,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "csi",
+   "size": 1,
+   "accuracy": 0.3615,
+   "transitionAccuracy": 0.2376,
+   "logScore": -3.0498,
+   "latency": {
+    "medianS": 0.0,
+    "p90S": 4.4,
+    "missedPct": 61.36363636363637,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "nilm",
+   "size": 1,
+   "accuracy": 0.2727,
+   "transitionAccuracy": 0.1905,
+   "logScore": -1.8297,
+   "latency": {
+    "medianS": 0.0,
+    "p90S": 45.0,
+    "missedPct": 65.9090909090909,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "audio",
+   "size": 1,
+   "accuracy": 0.261,
+   "transitionAccuracy": 0.2106,
+   "logScore": -1.8555,
+   "latency": {
+    "medianS": 0.0,
+    "p90S": 57.0,
+    "missedPct": 61.36363636363637,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+thermal",
+   "size": 2,
+   "accuracy": 0.8422,
+   "transitionAccuracy": 0.8286,
+   "logScore": -0.9203,
+   "latency": {
+    "medianS": 3.0,
+    "p90S": 6.0,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+motion",
+   "size": 2,
+   "accuracy": 0.9207,
+   "transitionAccuracy": 0.8222,
+   "logScore": -0.4975,
+   "latency": {
+    "medianS": 4.0,
+    "p90S": 6.700000000000003,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+csi",
+   "size": 2,
+   "accuracy": 0.8837,
+   "transitionAccuracy": 0.8593,
+   "logScore": -0.666,
+   "latency": {
+    "medianS": 2.0,
+    "p90S": 6.0,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+nilm",
+   "size": 2,
+   "accuracy": 0.7987,
+   "transitionAccuracy": 0.7974,
+   "logScore": -1.2457,
+   "latency": {
+    "medianS": 4.0,
+    "p90S": 9.700000000000003,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+audio",
+   "size": 2,
+   "accuracy": 0.7987,
+   "transitionAccuracy": 0.7968,
+   "logScore": -1.2455,
+   "latency": {
+    "medianS": 4.0,
+    "p90S": 9.700000000000003,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal+motion",
+   "size": 2,
+   "accuracy": 0.3902,
+   "transitionAccuracy": 0.4963,
+   "logScore": -4.1902,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 9.799999999999986,
+    "missedPct": 34.09090909090909,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal+csi",
+   "size": 2,
+   "accuracy": 0.4976,
+   "transitionAccuracy": 0.281,
+   "logScore": -2.8865,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 25.0,
+    "missedPct": 52.27272727272727,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal+nilm",
+   "size": 2,
+   "accuracy": 0.2367,
+   "transitionAccuracy": 0.1825,
+   "logScore": -4.3259,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 32.700000000000045,
+    "missedPct": 68.18181818181819,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal+audio",
+   "size": 2,
+   "accuracy": 0.2862,
+   "transitionAccuracy": 0.2148,
+   "logScore": -4.7443,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 10.5,
+    "missedPct": 63.63636363636363,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "motion+csi",
+   "size": 2,
+   "accuracy": 0.3766,
+   "transitionAccuracy": 0.3963,
+   "logScore": -4.0097,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 4.0,
+    "missedPct": 43.18181818181818,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "motion+nilm",
+   "size": 2,
+   "accuracy": 0.3738,
+   "transitionAccuracy": 0.446,
+   "logScore": -3.7023,
+   "latency": {
+    "medianS": 2.0,
+    "p90S": 7.0,
+    "missedPct": 40.90909090909091,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "motion+audio",
+   "size": 2,
+   "accuracy": 0.3742,
+   "transitionAccuracy": 0.4598,
+   "logScore": -3.7025,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 7.0,
+    "missedPct": 40.90909090909091,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "csi+nilm",
+   "size": 2,
+   "accuracy": 0.3604,
+   "transitionAccuracy": 0.2392,
+   "logScore": -3.0496,
+   "latency": {
+    "medianS": 0.5,
+    "p90S": 4.300000000000001,
+    "missedPct": 59.09090909090909,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "csi+audio",
+   "size": 2,
+   "accuracy": 0.3563,
+   "transitionAccuracy": 0.2608,
+   "logScore": -3.1195,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 14.0,
+    "missedPct": 52.27272727272727,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "nilm+audio",
+   "size": 2,
+   "accuracy": 0.2773,
+   "transitionAccuracy": 0.3132,
+   "logScore": -1.8436,
+   "latency": {
+    "medianS": 0.0,
+    "p90S": 36.800000000000026,
+    "missedPct": 47.72727272727273,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+thermal+motion",
+   "size": 3,
+   "accuracy": 0.9386,
+   "transitionAccuracy": 0.8349,
+   "logScore": -0.3766,
+   "latency": {
+    "medianS": 4.0,
+    "p90S": 6.700000000000003,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+thermal+csi",
+   "size": 3,
+   "accuracy": 0.9032,
+   "transitionAccuracy": 0.8735,
+   "logScore": -0.549,
+   "latency": {
+    "medianS": 2.0,
+    "p90S": 6.0,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+thermal+nilm",
+   "size": 3,
+   "accuracy": 0.8422,
+   "transitionAccuracy": 0.8291,
+   "logScore": -0.9201,
+   "latency": {
+    "medianS": 3.0,
+    "p90S": 6.0,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+thermal+audio",
+   "size": 3,
+   "accuracy": 0.8422,
+   "transitionAccuracy": 0.8286,
+   "logScore": -0.9201,
+   "latency": {
+    "medianS": 3.0,
+    "p90S": 6.0,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+motion+csi",
+   "size": 3,
+   "accuracy": 0.9437,
+   "transitionAccuracy": 0.8656,
+   "logScore": -0.3464,
+   "latency": {
+    "medianS": 2.0,
+    "p90S": 6.0,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+motion+nilm",
+   "size": 3,
+   "accuracy": 0.9207,
+   "transitionAccuracy": 0.8228,
+   "logScore": -0.4974,
+   "latency": {
+    "medianS": 4.0,
+    "p90S": 6.700000000000003,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+motion+audio",
+   "size": 3,
+   "accuracy": 0.9207,
+   "transitionAccuracy": 0.8222,
+   "logScore": -0.4975,
+   "latency": {
+    "medianS": 4.0,
+    "p90S": 6.700000000000003,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+csi+nilm",
+   "size": 3,
+   "accuracy": 0.8838,
+   "transitionAccuracy": 0.8608,
+   "logScore": -0.6658,
+   "latency": {
+    "medianS": 2.0,
+    "p90S": 6.0,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+csi+audio",
+   "size": 3,
+   "accuracy": 0.8838,
+   "transitionAccuracy": 0.8598,
+   "logScore": -0.6658,
+   "latency": {
+    "medianS": 2.0,
+    "p90S": 6.0,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+nilm+audio",
+   "size": 3,
+   "accuracy": 0.7987,
+   "transitionAccuracy": 0.7974,
+   "logScore": -1.2454,
+   "latency": {
+    "medianS": 4.0,
+    "p90S": 9.700000000000003,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal+motion+csi",
+   "size": 3,
+   "accuracy": 0.4441,
+   "transitionAccuracy": 0.5217,
+   "logScore": -4.1474,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 4.0,
+    "missedPct": 29.545454545454547,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal+motion+nilm",
+   "size": 3,
+   "accuracy": 0.3809,
+   "transitionAccuracy": 0.5069,
+   "logScore": -4.2531,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 4.300000000000001,
+    "missedPct": 36.36363636363637,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal+motion+audio",
+   "size": 3,
+   "accuracy": 0.3902,
+   "transitionAccuracy": 0.4984,
+   "logScore": -4.1907,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 10.599999999999987,
+    "missedPct": 34.09090909090909,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal+csi+nilm",
+   "size": 3,
+   "accuracy": 0.5006,
+   "transitionAccuracy": 0.2815,
+   "logScore": -2.8675,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 36.70000000000003,
+    "missedPct": 50.0,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal+csi+audio",
+   "size": 3,
+   "accuracy": 0.4941,
+   "transitionAccuracy": 0.3148,
+   "logScore": -2.9255,
+   "latency": {
+    "medianS": 0.0,
+    "p90S": 21.699999999999992,
+    "missedPct": 45.45454545454545,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "thermal+nilm+audio",
+   "size": 3,
+   "accuracy": 0.2394,
+   "transitionAccuracy": 0.2466,
+   "logScore": -4.2942,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 45.2,
+    "missedPct": 56.81818181818182,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "motion+csi+nilm",
+   "size": 3,
+   "accuracy": 0.3762,
+   "transitionAccuracy": 0.3984,
+   "logScore": -4.0099,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 4.0,
+    "missedPct": 43.18181818181818,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "motion+csi+audio",
+   "size": 3,
+   "accuracy": 0.3764,
+   "transitionAccuracy": 0.4079,
+   "logScore": -4.0103,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 4.0,
+    "missedPct": 43.18181818181818,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "motion+nilm+audio",
+   "size": 3,
+   "accuracy": 0.3742,
+   "transitionAccuracy": 0.4571,
+   "logScore": -3.7028,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 7.0,
+    "missedPct": 40.90909090909091,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "csi+nilm+audio",
+   "size": 3,
+   "accuracy": 0.3556,
+   "transitionAccuracy": 0.264,
+   "logScore": -3.1272,
+   "latency": {
+    "medianS": 1.0,
+    "p90S": 14.0,
+    "missedPct": 52.27272727272727,
+    "changes": 44
+   }
+  },
+  {
+   "methods": "ble+thermal+motion+csi+nilm+audio",
+   "size": 6,
+   "accuracy": 0.9542,
+   "transitionAccuracy": 0.8698,
+   "logScore": -0.2782,
+   "latency": {
+    "medianS": 2.0,
+    "p90S": 6.0,
+    "missedPct": 0.0,
+    "changes": 44
+   }
+  }
+ ],
+ "heading": {
+  "10s": {
+   "hybrid": 0.8658536585365854,
+   "motion_only": 0.4268292682926829,
+   "habit_only": 0.8658536585365854,
+   "chance": 0.4817073170731707,
+   "samples": 820,
+   "etaMedianAbsErrS": 208.10000610351562
+  },
+  "30s": {
+   "hybrid": 0.8354497354497354,
+   "motion_only": 0.5037037037037037,
+   "habit_only": 0.846031746031746,
+   "chance": 0.5515873015873016,
+   "samples": 1890,
+   "etaMedianAbsErrS": 191.0
+  }
+ },
+ "steps": 86400,
+ "people": [
+  "ava",
+  "ben",
+  "cleo"
+ ],
+ "bestSubset": "ble+motion+csi",
+ "hybridMethods": "ble+thermal+motion+csi+nilm+audio",
+ "weights": {
+  "ble": 1.275,
+  "thermal": 0.2975,
+  "motion": 1.275,
+  "csi": 0.85,
+  "nilm": 1.275,
+  "audio": 0.85
+ },
+ "singleWeights": {
+  "ble": 1.5,
+  "thermal": 0.35,
+  "motion": 1.5,
+  "csi": 1.0,
+  "nilm": 1.5,
+  "audio": 1.0
+ },
+ "runtimeS": 504.8
+}

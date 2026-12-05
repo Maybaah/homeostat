@@ -1,0 +1,13 @@
+{
+ "demoDay": "2026-12-04",
+ "contextDays": 28,
+ "region": "C",
+ "refreshedAt": "2026-12-05T00:39:48+00:00",
+ "status": {
+  "agile.json": "fetched",
+  "carbon_national.json": "fetched",
+  "carbon_regional.json": "fetched",
+  "weather.json": "fetched",
+  "gas.json": "fetched"
+ }
+}

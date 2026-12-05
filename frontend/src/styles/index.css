@@ -1,0 +1,319 @@
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./tokens.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-figures);
+
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.125rem;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.5rem;
+  --text-view: 1.875rem;
+  --text-view--line-height: 2.125rem;
+  --text-readout-sm: 1.375rem;
+  --text-readout-sm--line-height: 1.5rem;
+  --text-readout: 2rem;
+  --text-readout--line-height: 2.125rem;
+  --text-readout-lg: 2.75rem;
+  --text-readout-lg--line-height: 2.75rem;
+
+  --radius-tag: 3px;
+  --radius-panel: 6px;
+  --radius-control: 999px;
+
+  --color-ground: var(--ground);
+  --color-well: var(--well);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-inverse: var(--ink-inverse);
+
+  --color-electricity: var(--electricity);
+  --color-heat: var(--heat);
+  --color-water: var(--water);
+  --color-radio: var(--radio);
+  --color-sound: var(--sound);
+
+  --color-ava: var(--ava);
+  --color-ben: var(--ben);
+  --color-cleo: var(--cleo);
+
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-crit: var(--crit);
+  --color-good-wash: var(--good-wash);
+  --color-warn-wash: var(--warn-wash);
+  --color-crit-wash: var(--crit-wash);
+
+  --color-background: var(--ground);
+  --color-foreground: var(--ink);
+  --color-card: var(--well);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--raised);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--ink-inverse);
+  --color-secondary: var(--raised);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--raised);
+  --color-muted-foreground: var(--ink-2);
+  --color-accent: var(--hover);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--crit);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--ink);
+
+  --ease-instrument: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.32);
+}
+
+@layer base {
+  html {
+    font-size: clamp(15px, 0.52vw + 8.3px, 19px);
+    color-scheme: dark;
+    background: var(--ground);
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    font-weight: 400;
+    color: var(--ink);
+    background: var(--ground);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--ink-inverse);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility readout {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "zero" 1;
+  letter-spacing: -0.03em;
+}
+
+@utility hatch {
+  background-image: var(--hatch);
+}
+
+@utility scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@keyframes ticker-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility ticker-enter {
+  animation: ticker-enter 240ms var(--ease-instrument);
+}
+
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@utility view-enter {
+  animation: view-enter 240ms var(--ease-instrument) backwards;
+}
+
+@keyframes fade-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility fade-enter {
+  animation: fade-enter 240ms var(--ease-instrument) backwards;
+}
+
+@keyframes stroke-enter {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@utility stroke-enter {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: stroke-enter 900ms var(--ease-instrument) backwards;
+}
+
+@keyframes wipe-enter {
+  from {
+    clip-path: inset(-4px 100% -4px -4px);
+  }
+  to {
+    clip-path: inset(-4px);
+  }
+}
+
+@utility wipe-enter {
+  animation: wipe-enter 480ms var(--ease-instrument) backwards;
+}
+
+@keyframes grow-enter {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@utility grow-enter {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-enter 480ms var(--ease-instrument) backwards;
+}
+
+@keyframes flash-once {
+  from {
+    background-color: var(--hover);
+  }
+}
+
+@utility flash-once {
+  animation: flash-once 480ms var(--ease-instrument);
+}
+
+@utility pressable {
+  transition:
+    color 120ms var(--ease-instrument),
+    background-color 120ms var(--ease-instrument),
+    border-color 120ms var(--ease-instrument),
+    opacity 120ms var(--ease-instrument),
+    transform 120ms var(--ease-instrument);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@utility skeleton {
+  border-radius: var(--radius-tag);
+  background-color: var(--line-soft);
+  background-image: var(--hatch);
+  animation: fade-enter 240ms var(--ease-instrument) backwards;
+}
+
+@layer base {
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="radio"],
+  [role="option"],
+  [role="menuitem"] {
+    transition-property: color, background-color, border-color;
+    transition-duration: 120ms;
+    transition-timing-function: var(--ease-instrument);
+  }
+  a,
+  [role="button"],
+  [role="tab"],
+  [role="radio"],
+  [role="option"],
+  [role="menuitem"],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  select {
+    appearance: none;
+    height: 2.5rem;
+    padding: 0 2.25rem 0 0.875rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23979aa1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+  select:hover {
+    background-color: var(--hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) *,
+  :root:not([data-motion="full"]) ::before,
+  :root:not([data-motion="full"]) ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] ::before,
+:root[data-motion="reduced"] ::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+@utility kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.625rem;
+  height: 1.625rem;
+  padding: 0 0.4375rem;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--ink);
+  font-family: var(--font-figures);
+  font-size: 0.8125rem;
+  line-height: 1;
+  white-space: nowrap;
+}

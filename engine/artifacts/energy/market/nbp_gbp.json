@@ -1,0 +1,17 @@
+{
+ "day": "2026-12-04",
+ "url": "https://api.nbp.pl/api/exchangerates/rates/a/gbp/2026-12-04/?format=json",
+ "fetchedAt": "2026-12-05T08:11:24+00:00",
+ "raw": {
+  "table": "A",
+  "currency": "funt szterling",
+  "code": "GBP",
+  "rates": [
+   {
+    "no": "236/A/NBP/2026",
+    "effectiveDate": "2026-12-04",
+    "mid": 5.3218
+   }
+  ]
+ }
+}

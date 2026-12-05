@@ -1,0 +1,118 @@
+{
+  "id": "csi.activity_uthar",
+  "task": "activity classification from Wi-Fi CSI amplitude",
+  "architecture": "per-sample normalisation -> 3x Conv1d(90->96, stride 2) + BN + ReLU -> GRU(64) -> linear; input [batch, 90, 250] raw amplitude",
+  "params": 185735,
+  "input": {
+    "name": "csi",
+    "shape": [
+      null,
+      90,
+      250
+    ],
+    "dtype": "float32",
+    "layout": "subcarriers x time, raw amplitude"
+  },
+  "output": {
+    "name": "logits",
+    "classes": [
+      "lie_down",
+      "fall",
+      "walk",
+      "pickup",
+      "run",
+      "sit_down",
+      "stand_up"
+    ]
+  },
+  "trainedOn": "UT-HAR (SenseFi distribution): 4972 windows, 7 activities, 3 antennas x 30 subcarriers, 250 steps",
+  "split": "official SenseFi train/val/test split (3977/496/500 windows). The windows are cut from longer recordings and the distribution does not say whether the split is by recording, so test windows may share recordings with training windows.",
+  "metrics": {
+    "accuracy": 0.924,
+    "macroF1": 0.8888,
+    "valMacroF1": 0.8958,
+    "testN": 500
+  },
+  "confusion": {
+    "labels": [
+      "lie_down",
+      "fall",
+      "walk",
+      "pickup",
+      "run",
+      "sit_down",
+      "stand_up"
+    ],
+    "matrix": [
+      [
+        58,
+        0,
+        0,
+        4,
+        0,
+        4,
+        0
+      ],
+      [
+        1,
+        41,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        145,
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        45,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        117,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        2,
+        0,
+        32,
+        5
+      ],
+      [
+        1,
+        0,
+        0,
+        2,
+        1,
+        3,
+        24
+      ]
+    ]
+  },
+  "onnxMaxProbDiff": 3.4570693969726562e-06,
+  "artifact": "engine/artifacts/csi/activity_uthar.onnx",
+  "script": "ml/csi/train_activity.py --dataset uthar",
+  "seed": 7,
+  "date": "2026-12-05",
+  "device": "cuda"
+}

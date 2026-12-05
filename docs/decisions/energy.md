@@ -1,0 +1,22 @@
+# Energy decisions
+
+- Demo day 2026-12-04 (Friday, latest complete day at run time) with 28 context days from 2026-11-06; the twin's own day label differs, the plan maps by time of day: recent real prices were asked for.
+- Agile product found from the products endpoint: AGILE-24-10-01, region C (London); `value_inc_vat` used (the API returns it equal to `value_exc_vat` for this product).
+- Carbon signal for the plan: regional London series (forecast values, the only ones the regional API has); national actuals cached and returned alongside.
+- Gas unit rate from Octopus Flexible VAR-22-11-01 region C, direct debit (8.15 p/kWh); gas carbon 182.9 g/kWh from UK Government 2024 conversion factors.
+- Outdoor temperature from the Open-Meteo ERA5 archive for London, interpolated to slots.
+- IDEAL used within budget by HTTP range reads of the 10 GB / 16 GB zips (8.8 min, 329 MB + 233 MB): no full download needed.
+- Room thermal grounding: free-cooling time constants fitted on 56 rooms in 8 IDEAL houses (nights with the radiator probe off); medians 34-58 h by room type. Heat loss, radiator size, couplings, capacities split are labelled assumptions with references.
+- Two nodes per room (air + structure, ISO 13790 coupling) instead of one: a single node with the IDEAL slow time constant needed 9 h to warm a room 4 K, which is not how radiators feel.
+- Household demand history: IDEAL home 65 (real meter, Edinburgh) instead of UK-DALE/REFIT, which were not in data/raw when needed; its 2017-12-01 (a Friday) is weekday-aligned to the demo day and labelled as such.
+- Chronos-Bolt small, zero-shot, CPU. Live forecasting in the engine rejected: importing torch + chronos takes ~20 s on this CPU (> 10 s limit); forecasts are precomputed by `ml/forecast/run_forecasts.py` and cached.
+- Chronos beats the previous-day naive baseline on all three series, but for price the weekly naive is slightly better (MASE 1.36 vs 1.42); reported as is.
+- Plan uses the actual published Agile prices (they are known day-ahead) and the Chronos p50 demand as the non-shiftable base load; the IDEAL base load also contains that home's own appliances, a small double count noted here.
+- Baseline = family without Homeostat: twin appliance times, one fixed heating timer 06:30-22:30 for every room at its comfort minimum, hot-water timer 05:00-07:00 and 16:00-18:00.
+- Objective normalised by baseline cost and carbon so the eco slider is dimensionless; comfort penalty 0.01 per K-hour below band in an occupied room (near hard). Upper comfort bound dropped from the MILP (heating-only system never overheats by choice); shown as `maxC` only.
+- Room heating is continuous (modulating TRV/boiler) rather than on/off: keeps the MILP small; binaries are appliance start slots only.
+- End-of-day stored heat in rooms and cylinder must be at least the baseline's, so savings are not borrowed from tomorrow.
+- Tumble dryer kept only when the twin has one (it does not); the twin's electric shower means showers do not draw on the cylinder.
+- Plans for 11 eco positions x 2 heat sources precomputed in a background thread at startup; MILP time limit raised to 8 s so a loaded machine returns the optimum late rather than nothing.
+- Request to the home/automation owner: consult `engine.service("energy").heating_setpoint(room)` when a plan is applied; the energy plugin does not write heating outputs itself to avoid fighting the automation every tick.
+- The applied plan moves twin appliances through `twin.suppressed` (baseline interval) and `twin.trigger(...)` at the planned slot; a proper reschedule API on the twin would be cleaner.

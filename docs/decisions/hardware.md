@@ -1,0 +1,36 @@
+# Hardware and fridge decisions
+
+- Firmware targets PlatformIO `espressif32@6.13.0` (Arduino-ESP32 2.0.17, IDF 4.4), pinned: the 7.x+ platforms ship the Arduino 3.x core whose camera/BLE/Wi-Fi APIs changed; 2.0.17 is what most ESP32-CAM tutorials and the Arduino IDE instructions assume.
+- Each project keeps its sketch in a subfolder named like the `.ino` (`src_dir = fridge_cam`), so the same code builds in PlatformIO and opens in the Arduino IDE.
+- `secrets.h` is optional at build time (`__has_include`, falls back to `secrets.example.h` with a warning): the projects compile in CI and on a fresh clone; `firmware/.gitignore` keeps the real file out of git.
+- CSI node uses Arduino, not ESP-IDF: the Arduino 2.0.17 SDK is built with `CONFIG_ESP32_WIFI_CSI_ENABLED=y` (verified in its sdkconfig), so the IDF CSI and ping APIs are callable from a sketch; one toolchain for all three boards.
+- CSI traffic comes from ~50 ICMP pings/s to the router (esp-csi `csi_recv_router` pattern) and only frames from the AP's BSSID are kept: no second ESP32 needed as a transmitter.
+- CSI posts amplitudes only (LLTF, 64 subcarriers, uint8), not phase: raw ESP32 phase is dominated by CFO/SFO offsets and every consumer in the engine works on amplitude.
+- BLE scanner uses NimBLE-Arduino 1.4.3 instead of Bluedroid: about half the flash/RAM and better Wi-Fi coexistence; pinned to 1.x because 2.x renamed the scan callbacks.
+- BLE beacons are reported by a configured name `<person>-<item>`: the presence plugin already maps that prefix to the person, and the firmware never reports unknown devices unless `REPORT_UNKNOWN` is set (privacy).
+- ESP32-CAM door detection uses JPEG size as a brightness proxy instead of reading sensor registers: it needs no extra pins or sensor-specific register maps; documented as a tunable heuristic.
+- The CAM sketch disables the brownout detector (common AI-Thinker workaround for USB-powered boards); the README says a proper supply is the real fix.
+- Engine mode switch: no `/hardware/mode`; the core already exposes `POST /engine/mode` (documented in API.md).
+- `hardware.reading` carries both the spec's keys (`deviceId`, `payload`, `t`) and the keys the stub and its consumers already use (`device`, `reading`), plus `deviceKind`, `source` and `simulated`, so presence and NILM work unchanged.
+- `kind` on `hardware.reading` is the ingest kind (`ble`, `csi`, `thermal`, `motion`, `power`); the device kind is in `deviceKind`. NILM and presence accept both.
+- Simulated devices register with `simulated: true` and get a `synthetic` DataSource; real devices get `live-hardware` (honesty rule).
+- Devices that post before registering are created on first post (the setup flow's "device appears when it first posts"); first contact is traced.
+- Shared secret guards only device-facing POST routes (`register`, `ingest/*`, `camera/frame`); UI routes (PATCH, calibration, GET) stay open because the browser reaches the engine through the Vite proxy without the key.
+- Ingest accepts a single reading, a JSON array, or `{device, batch: [...]}`: firmware posts one object per second; batching is there for buffered uploads.
+- `GET /hardware/camera/latest` keeps the contract's JSON (`CameraLatestResponse`) and returns the JPEG when the client asks for `image/*` or `?format=jpeg`; `/camera/latest.jpg` always returns bytes. The brief asked for JPEG; the committed contract and stub returned JSON.
+- Live preview is MJPEG (`/hardware/camera/stream`), which an `<img>` tag renders without JS; polling `/camera/latest.jpg` also works.
+- Device registry persists to `data/hardware/devices.json` so room assignments survive engine restarts; env `HOMEOSTAT_HARDWARE_STATE` overrides (tests and the e2e use temp files).
+- BLE calibration lives in the hardware plugin as averaged RSSI fingerprints per room and scanner (`/hardware/calibration`), published on `hardware.calibration`; fusing them is presence's job.
+- Contract changes were additive: optional fields on `HardwareDevice`, `RegisterDeviceRequest`, ingest types, `CameraFrame`, `Ingredient` (`box`), `DishIdea` (`steps`, `coverage`), `FridgeAnalysis` (`imageSource`, `note`, `model`), new `UpdateDeviceRequest`, `CalibrationRequest/State`, `HardwareReadingEvent`; the pydantic mirrors in `engine/homeostat/models/{hardware,fridge}.py` got the same fields (they mirror files I own).
+- Fridge response keeps the contract names (`ingredients`, `dishes[].name`, `path`) rather than the brief's `items`, `title`, `via`: the frontend and stub already use them; `path` says which path answered.
+- Fridge local path: zero-shot CLIP ViT-B/32 (int8 ONNX, vision tower only at runtime; text embeddings of the vocabulary precomputed and committed as `text_clip-b32.npz`), no torch in the engine.
+- Model choice by measured leave-one-image-out F1 on 10 hand-labelled photos: B/32 crops (0.4, 0.25) F1 0.449, B/16 F1 0.442 at ~3x the latency, B/32 crops (0.5, 0.33) 0.406/0.429, L/14 int8 0.196 (quantisation seems to hurt the large model). B/32 deployed.
+- Crops: one centred full view plus overlapping square grids at 40 % and 25 % of the short side; softmax over 141 foods + 11 background prompts per crop; per food the max over crops; threshold 0.4 chosen on all 10 images (the card reports the leave-one-out numbers, not the in-sample ones).
+- Vocabulary is 141 foods with appearance prompts (`a carton of eggs`), aliases for recipe matching and a pantry list (salt, oil, flour, rice, pasta, spices, stock) that never counts as missing.
+- Recipe set: Public Domain Recipes (Unlicense), 425 recipes with steps; RecipeNLG / Food.com / Recipe1M are not openly licensed, TheMealDB terms are unclear.
+- Dish ranking: share of the recipe's fridge ingredients seen (substitutes such as lemon/lemon juice count), then fewest missing, then most used, then fastest; recipes using at least two seen items are preferred.
+- Gemini path goes through the existing Worker `POST /api/json` with the image as an attachment and a JSON schema; the engine checks `GET /api/health` (`key: true`) every 30-60 s and falls back to local CLIP with a `note` explaining why.
+- If neither path is available the endpoint answers `path: "fallback"` with empty lists and a synthetic source rather than inventing ingredients.
+- Fridge photos for the simulator came from Flickr via the Openverse API (CC BY / BY-SA / CC0) because the Wikimedia Commons API returned 403 to this client.
+- Evaluation labels were made by eye on the same 10 photos by this agent and are committed (`engine/artifacts/fridge/eval_labels.json`); the card says the set is tiny.
+- The e2e script (`tools/sim-devices/e2e.py`) checks presence/NILM consumption only as INFO lines because those plugins belong to other areas; the hard checks are registration, online status, rooms, readings, bus emission counts, frames, fridge results and WS `hardware` messages.

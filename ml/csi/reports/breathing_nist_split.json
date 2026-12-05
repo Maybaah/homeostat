@@ -1,0 +1,919 @@
+{
+ "seed": 418,
+ "heldOutFraction": 0.4,
+ "unit": "recording (60 s capture, deduplicated by CSI content sha1)",
+ "dev": [
+  {
+   "name": "Figure 10/BreathingPattern6_0dB.tar.gz",
+   "bpm": 15.0,
+   "sha1": "6988a9093a1eafe459729209865d95b68d2f4bfb"
+  },
+  {
+   "name": "Figure 10/BreathingPattern6_20dB.tar.gz",
+   "bpm": 15.0,
+   "sha1": "17d66674afee614e9b6356e165d44169e494e43c"
+  },
+  {
+   "name": "Figure 10/BreathingPattern6_30dB.tar.gz",
+   "bpm": 15.0,
+   "sha1": "7fa627f6f354f6c21bc848ee4dee9e29d2b8f88f"
+  },
+  {
+   "name": "Figure 11 a/BreathingPattern1.tar.gz",
+   "bpm": 25.0,
+   "sha1": "8fd44c5d614179c0128e0577f2dd437907dea539"
+  },
+  {
+   "name": "Figure 11 a/BreathingPattern3.tar.gz",
+   "bpm": 18.0,
+   "sha1": "91e7083a3efea0ac96370ef4422ed67efb08fcdd"
+  },
+  {
+   "name": "Figure 11 a/BreathingPattern6.tar.gz",
+   "bpm": 15.0,
+   "sha1": "b05f32258436d2991bd3c69ce66ef750c4c2d1c6"
+  },
+  {
+   "name": "Figure 11 a/BreathingPattern7.tar.gz",
+   "bpm": 28.0,
+   "sha1": "69c8dab232ef01c5e9429ca4ecee4375ef311360"
+  },
+  {
+   "name": "Figure 11 a/BreathingPattern8.tar.gz",
+   "bpm": 19.0,
+   "sha1": "19004b4022db5626847eef8042bb8e0ca2c4010a"
+  },
+  {
+   "name": "Figure 11 a/BreathingPattern9.tar.gz",
+   "bpm": 25.0,
+   "sha1": "f2df2fc29abde914df6ed0a060a4952a1fa34e17"
+  },
+  {
+   "name": "Figure 11 b/BreathingPattern1.tar.gz",
+   "bpm": 25.0,
+   "sha1": "aca0c52ea460f3253c2103ba17615661cbb7556c"
+  },
+  {
+   "name": "Figure 11 b/BreathingPattern3.tar.gz",
+   "bpm": 18.0,
+   "sha1": "8aa2a119b595db0b24743341c0b47d838a15837e"
+  },
+  {
+   "name": "Figure 11 b/BreathingPattern6.tar.gz",
+   "bpm": 15.0,
+   "sha1": "1075388c4e6ef14c3366186178bfbfa43029bff6"
+  },
+  {
+   "name": "Figure 11 b/BreathingPattern8.tar.gz",
+   "bpm": 19.0,
+   "sha1": "03a631e2069bba416a0f64bb6189cc662f25ed4a"
+  },
+  {
+   "name": "Figure 11 b/BreathingPattern9.tar.gz",
+   "bpm": 25.0,
+   "sha1": "54b1e7a39187aabc3d70d5dc930d0b44f3c8db3e"
+  },
+  {
+   "name": "Figure 13/BreathingPattern6_0dB.tar.gz",
+   "bpm": 15.0,
+   "sha1": "22202cbc57a1c55d6347da58ad7face7253e60d0"
+  },
+  {
+   "name": "Figure 8/BPM11.tar.gz",
+   "bpm": 11.0,
+   "sha1": "376ff42afaae8a07ee59e7c3b957096d068781e2"
+  },
+  {
+   "name": "Figure 8/BPM12.tar.gz",
+   "bpm": 12.0,
+   "sha1": "0152050990e2dae27a932d0e02a1d81f0f8d343e"
+  },
+  {
+   "name": "Figure 8/BPM14.tar.gz",
+   "bpm": 14.0,
+   "sha1": "4c85542af8ebc825833bc0040f79fe3187cb5f58"
+  },
+  {
+   "name": "Figure 8/BPM16.tar.gz",
+   "bpm": 16.0,
+   "sha1": "05dd3d0903daeaee7d70ce152eef10bdd0111e00"
+  },
+  {
+   "name": "Figure 8/BPM17.tar.gz",
+   "bpm": 17.0,
+   "sha1": "69c8dfbfbed9f45c0e8c917e2a8ef37d224d347e"
+  },
+  {
+   "name": "Figure 8/BPM19.tar.gz",
+   "bpm": 19.0,
+   "sha1": "d3d0c27dd8d9330b329b462057b713c7baa0b3a3"
+  },
+  {
+   "name": "Figure 8/BPM24.tar.gz",
+   "bpm": 24.0,
+   "sha1": "ada17cf9b2593853dd2b113cb65af61d361d3618"
+  },
+  {
+   "name": "Figure 8/BPM25.tar.gz",
+   "bpm": 25.0,
+   "sha1": "e3e63f76a1613d70c567bad13f0b993c88bfc550"
+  },
+  {
+   "name": "Figure 8/BPM27.tar.gz",
+   "bpm": 27.0,
+   "sha1": "98d88a8d9bcd57d993f222a856d661110ecd91e1"
+  },
+  {
+   "name": "Figure 8/BPM29.tar.gz",
+   "bpm": 29.0,
+   "sha1": "eb92f5ece2aecad08ca4c45bca92d30ecef4b2cc"
+  },
+  {
+   "name": "Figure 8/BPM3.tar.gz",
+   "bpm": 3.0,
+   "sha1": "067897c874d29c48e6fef871557732dcf864ee96"
+  },
+  {
+   "name": "Figure 8/BPM30.tar.gz",
+   "bpm": 30.0,
+   "sha1": "74ae510f2f73c25c30a520c08feee48c3c969f21"
+  },
+  {
+   "name": "Figure 8/BPM4.tar.gz",
+   "bpm": 4.0,
+   "sha1": "164312d5031486d04993ef93e5492ce0a9b595fd"
+  },
+  {
+   "name": "Figure 8/BPM5.tar.gz",
+   "bpm": 5.0,
+   "sha1": "b81b44610cab8f79af792a5b95151a65457543b3"
+  },
+  {
+   "name": "Figure 8/BPM7.tar.gz",
+   "bpm": 7.0,
+   "sha1": "949420b04ba148979b037b427a934383643600c2"
+  },
+  {
+   "name": "Figure 8/BPM8.tar.gz",
+   "bpm": 8.0,
+   "sha1": "95a5ad65dbf18790f28c97d9dd9ac1ac07cf0e68"
+  },
+  {
+   "name": "Figure 9/BreathingPattern5.tar.gz",
+   "bpm": 22.0,
+   "sha1": "0861ea9bad9d996ad9312ea7f149cb9d5a15df42"
+  },
+  {
+   "name": "Figure 9/BreathingPattern8.tar.gz",
+   "bpm": 19.0,
+   "sha1": "186f616cf0266037d62decd2f2cc9bc54d713a86"
+  },
+  {
+   "name": "Figure 9/BreathingPattern9.tar.gz",
+   "bpm": 25.0,
+   "sha1": "6e569df574b4c8d97a9e5c645899381680cbf65b"
+  },
+  {
+   "name": "Table 3/Att10dB/BreathingPattern2.tar.gz",
+   "bpm": 6.0,
+   "sha1": "2e1aa9869b846ca5f5165345382bcd2b0f5c1719"
+  },
+  {
+   "name": "Table 3/Att10dB/BreathingPattern4.tar.gz",
+   "bpm": 18.0,
+   "sha1": "41375c7c1bcab9f542bdf5065a1445559f0c0158"
+  },
+  {
+   "name": "Table 3/Att10dB/BreathingPattern5.tar.gz",
+   "bpm": 22.0,
+   "sha1": "8338b42a8ae0d90378135774c8c24edaf21b34ad"
+  },
+  {
+   "name": "Table 3/Att10dB/BreathingPattern7.tar.gz",
+   "bpm": 28.0,
+   "sha1": "c1c08ce9ed952304c0467341bf6f3cf39037fa42"
+  },
+  {
+   "name": "Table 3/Att10dB/BreathingPattern8.tar.gz",
+   "bpm": 19.0,
+   "sha1": "27fbc80135f46f72621fa110c1ad7fc2cca59cb3"
+  },
+  {
+   "name": "Table 4/Att0dB/BreathingPattern6_1.tar.gz",
+   "bpm": 15.0,
+   "sha1": "b304194394efe1e7b53bdf43e1ab997dcccd1614"
+  },
+  {
+   "name": "Table 4/Att10dB/BreathingPattern6_1.tar.gz",
+   "bpm": 15.0,
+   "sha1": "a582595cfcab3330aafe3daf4a07e6016c68915c"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM12.tar.gz",
+   "bpm": 12.0,
+   "sha1": "d88474d616f773a5ed83b44f4d962b840f2ef896"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM15.tar.gz",
+   "bpm": 15.0,
+   "sha1": "aeacc791bf9740d7f97970f6b1e86fc4a0666e91"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM17.tar.gz",
+   "bpm": 17.0,
+   "sha1": "7d12add5ab5729a43c080a2bc44f39aa25a8d92b"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM19.tar.gz",
+   "bpm": 19.0,
+   "sha1": "e16fed506744233968a4d19b1774a0aa04ecf555"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM20.tar.gz",
+   "bpm": 20.0,
+   "sha1": "1e6efcbb010e334fd3f1315781a4f07919888e21"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM22.tar.gz",
+   "bpm": 22.0,
+   "sha1": "70f3ad2d98a6459aba4495ee69226e59637333a6"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM24.tar.gz",
+   "bpm": 24.0,
+   "sha1": "36741bbb12990c9503c99062db97be156eeb9c9d"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM25.tar.gz",
+   "bpm": 25.0,
+   "sha1": "47a8625b6e769f14a72907531ad30f21deb1604c"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM26.tar.gz",
+   "bpm": 26.0,
+   "sha1": "291e66740e98f9839d2e283ab24ccc37303d5dc2"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM27.tar.gz",
+   "bpm": 27.0,
+   "sha1": "7a516a0d6f73b0c25d20ca9b7a762b0dcb2a696f"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM28.tar.gz",
+   "bpm": 28.0,
+   "sha1": "6d63ce2415d44b795f249d43d9e70afcc56c8c29"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM29.tar.gz",
+   "bpm": 29.0,
+   "sha1": "7d381f0b43d5aa9b883e9db786b4dba3b53eeb31"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM3.tar.gz",
+   "bpm": 3.0,
+   "sha1": "ced09f6040733321c7626c6bfb4b582e86450f67"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM4.tar.gz",
+   "bpm": 4.0,
+   "sha1": "d49e18bbf6730e75c9d08c623601d005a359c4e6"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM6.tar.gz",
+   "bpm": 6.0,
+   "sha1": "88558fd536efb705f9aab57374ef89098b2aacd5"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM7.tar.gz",
+   "bpm": 7.0,
+   "sha1": "a772941c138628687710bff23ad58601e3556d00"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM8.tar.gz",
+   "bpm": 8.0,
+   "sha1": "4a7ca22be45fc1939ff7799a6536d712cafaebc5"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM10.tar.gz",
+   "bpm": 10.0,
+   "sha1": "df98555e71d3910ca14ad28e17600bf0374fad10"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM12.tar.gz",
+   "bpm": 12.0,
+   "sha1": "0d1d57dc93be1936b5d98e3fbc3466e7053f38a2"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM13.tar.gz",
+   "bpm": 13.0,
+   "sha1": "3bae6f48fefd1a6a63258580e71df7ab39709934"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM16.tar.gz",
+   "bpm": 16.0,
+   "sha1": "de2d270cb0b4f4f7a436fd1c9be8e9bec3656110"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM17.tar.gz",
+   "bpm": 17.0,
+   "sha1": "2176b8b31e4fdf9abbf740ffa6728a8f234a76fa"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM18.tar.gz",
+   "bpm": 18.0,
+   "sha1": "444eefa2ae9e1dd02fe94f2fe699eb98cfe37f43"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM19.tar.gz",
+   "bpm": 19.0,
+   "sha1": "222988c26ca390caefdb70f699c1a1fb7c45a521"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM20.tar.gz",
+   "bpm": 20.0,
+   "sha1": "db8da5be16c645cef662199728e21b7a64ba89d2"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM21.tar.gz",
+   "bpm": 21.0,
+   "sha1": "db79126d6768c0efd53b6649d2270d685f65a2fb"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM22.tar.gz",
+   "bpm": 22.0,
+   "sha1": "8420e798cfad756e62b1de4c5c853417f674607e"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM23.tar.gz",
+   "bpm": 23.0,
+   "sha1": "a7811ee11c20e08366c8aadfc6abb60c0f4b4a21"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM24.tar.gz",
+   "bpm": 24.0,
+   "sha1": "072b51be9f62b83bbc08f2c6f0f9174077d433b8"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM27.tar.gz",
+   "bpm": 27.0,
+   "sha1": "85b217bb06eac27053289d91e66993d91cf60d86"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM29.tar.gz",
+   "bpm": 29.0,
+   "sha1": "8ceecd403635216ca9296b0139ce5a755c2aca32"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM4.tar.gz",
+   "bpm": 4.0,
+   "sha1": "7b02a6ac4c6ded2db8691861a776d5259c669b04"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM8.tar.gz",
+   "bpm": 8.0,
+   "sha1": "33687984cc801e9950faca82737e40229f42badf"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM9.tar.gz",
+   "bpm": 9.0,
+   "sha1": "ab5f6c4695fc8cb8b875ecfed392d28271c49743"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM10.tar.gz",
+   "bpm": 10.0,
+   "sha1": "834decf433e33c8f78cc88bc4de8c1dfd9001558"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM11.tar.gz",
+   "bpm": 11.0,
+   "sha1": "3d683cc3ba34ef4451dbc16eb7df0ddb4bedd3a2"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM14.tar.gz",
+   "bpm": 14.0,
+   "sha1": "a5ab0415b297b8404d0395b4ac38d3bb13c815d9"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM15.tar.gz",
+   "bpm": 15.0,
+   "sha1": "847998cb5475f043f05fc6823f7473ae6692c4d4"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM16.tar.gz",
+   "bpm": 16.0,
+   "sha1": "50ca4242dc40e57ef2f65bf6e2d031108f9d4e5c"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM17.tar.gz",
+   "bpm": 17.0,
+   "sha1": "4665635e3473f34a241e9914a940ba35e243e0af"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM19.tar.gz",
+   "bpm": 19.0,
+   "sha1": "e881cf9cabada0fe6cd6c0974228258f97eb52ae"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM20.tar.gz",
+   "bpm": 20.0,
+   "sha1": "164d5f022779d4ba99a7ac897e91a703f146ad3f"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM25.tar.gz",
+   "bpm": 25.0,
+   "sha1": "443fc202f667fd34e01dce1fc1777f2177de55ba"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM26.tar.gz",
+   "bpm": 26.0,
+   "sha1": "435650223321ab24c70b968bef1e8e4b5dda53f2"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM27.tar.gz",
+   "bpm": 27.0,
+   "sha1": "3f5c3b8f5b3379175cffa316627322c50ea1e4c5"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM28.tar.gz",
+   "bpm": 28.0,
+   "sha1": "eaf7247b136c845b62be49d388eb60daec750323"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM5.tar.gz",
+   "bpm": 5.0,
+   "sha1": "36426a69cb8105032e9911d249ff1fb814c03d46"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM7.tar.gz",
+   "bpm": 7.0,
+   "sha1": "3574d6fec69ea58992c8e258a852039c27ca7f4c"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM8.tar.gz",
+   "bpm": 8.0,
+   "sha1": "0026a0db44aecb447bb4cd1c0d8262398001f769"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM9.tar.gz",
+   "bpm": 9.0,
+   "sha1": "e3da208667f39591e34933b0eff1fbecbc6f4941"
+  },
+  {
+   "name": "Table 8/FrameRate3/BreathingPattern3.tar.gz",
+   "bpm": 18.0,
+   "sha1": "1a0dc27a9045de6212fffd4f4af76ef66f441627"
+  },
+  {
+   "name": "Table 8/FrameRate3/BreathingPattern4.tar.gz",
+   "bpm": 18.0,
+   "sha1": "ec5d4c7f471596553e2307aa483294d1f8bac418"
+  },
+  {
+   "name": "Table 8/FrameRate3/BreathingPattern6.tar.gz",
+   "bpm": 15.0,
+   "sha1": "5b80f0e6d0173bd6f8d7479c5ed041f310b13355"
+  },
+  {
+   "name": "Table 8/FrameRate3/BreathingPattern7.tar.gz",
+   "bpm": 28.0,
+   "sha1": "10e596a3135926c1f77250842dab7e5a7e099141"
+  },
+  {
+   "name": "Table 8/FrameRate3/BreathingPattern8.tar.gz",
+   "bpm": 19.0,
+   "sha1": "00fdfe85ba4bef68f0e8a869d45b6165bb5d13c3"
+  },
+  {
+   "name": "Table 8/FrameRate3/BreathingPattern9.tar.gz",
+   "bpm": 25.0,
+   "sha1": "e1473ca63d5960e5ea7a3a1acdf9144f0c90e2b1"
+  },
+  {
+   "name": "Table 8/FrameRate6/BreathingPattern2.tar.gz",
+   "bpm": 6.0,
+   "sha1": "26c2cfbd6bbb6a81e161590ef1f4cfe15f06af50"
+  },
+  {
+   "name": "Table 8/FrameRate6/BreathingPattern4.tar.gz",
+   "bpm": 18.0,
+   "sha1": "0201679aa69af09d6669f2c10d6f17cc801689ed"
+  },
+  {
+   "name": "Table 8/FrameRate6/BreathingPattern5.tar.gz",
+   "bpm": 22.0,
+   "sha1": "cac70856910fed41bf8b8367bc53b89d2f5a342f"
+  },
+  {
+   "name": "Table 8/FrameRate6/BreathingPattern6.tar.gz",
+   "bpm": 15.0,
+   "sha1": "b3725f42d9a08532f0171b86fa4fe516a6d4e603"
+  },
+  {
+   "name": "Table 8/FrameRate6/BreathingPattern8.tar.gz",
+   "bpm": 19.0,
+   "sha1": "4bfba09b418fd590e6f135258f143f0e13356003"
+  },
+  {
+   "name": "Table 8/FrameRate6/BreathingPattern9.tar.gz",
+   "bpm": 25.0,
+   "sha1": "f76352ad4bb9dab521f36a4540a72f2e29f0e2d7"
+  },
+  {
+   "name": "Table 8/FrameRate8/BreathingPattern2.tar.gz",
+   "bpm": 6.0,
+   "sha1": "6bda2d4baf0d2e74c01d6e1bc5408e186edb4f84"
+  },
+  {
+   "name": "Table 8/FrameRate8/BreathingPattern3.tar.gz",
+   "bpm": 18.0,
+   "sha1": "d62127bd633c2f4312d15251d5a06722dd0fb26b"
+  },
+  {
+   "name": "Table 8/FrameRate8/BreathingPattern4.tar.gz",
+   "bpm": 18.0,
+   "sha1": "ae53daff737f03c90f59ae4f78c76fb85978f159"
+  },
+  {
+   "name": "Table 8/FrameRate8/BreathingPattern5.tar.gz",
+   "bpm": 22.0,
+   "sha1": "95ed1665d09e9963b95d40259f9c2cc9d14f422d"
+  },
+  {
+   "name": "Table 8/FrameRate8/BreathingPattern6.tar.gz",
+   "bpm": 15.0,
+   "sha1": "96eb2a389aca4dbb92b9af8c8a20e9250c25ce85"
+  },
+  {
+   "name": "Table 8/FrameRate8/BreathingPattern9.tar.gz",
+   "bpm": 25.0,
+   "sha1": "ab890be40974dba27c77f235f69b0509d3f2f3d7"
+  }
+ ],
+ "heldOut": [
+  {
+   "name": "Figure 10/BreathingPattern6_10dB.tar.gz",
+   "bpm": 15.0,
+   "sha1": "f18f9fd80cdfcbc57fa2f4c94f5142052a876241"
+  },
+  {
+   "name": "Figure 11 a/BreathingPattern2.tar.gz",
+   "bpm": 6.0,
+   "sha1": "6716a934c9d4fbe9f9399803d069a1dcec1af7d1"
+  },
+  {
+   "name": "Figure 11 a/BreathingPattern4.tar.gz",
+   "bpm": 18.0,
+   "sha1": "0cbc47072eb61f9ddabe0bc97d82b5b0c096a9af"
+  },
+  {
+   "name": "Figure 11 a/BreathingPattern5.tar.gz",
+   "bpm": 22.0,
+   "sha1": "4e54aa9be8da3c108e614c8934924481be8f65b8"
+  },
+  {
+   "name": "Figure 11 b/BreathingPattern2.tar.gz",
+   "bpm": 6.0,
+   "sha1": "c70c2854507de60ce194c12be8db1cd64998def4"
+  },
+  {
+   "name": "Figure 11 b/BreathingPattern4.tar.gz",
+   "bpm": 18.0,
+   "sha1": "c9559f563c8ddf000c1ee72335d47a9f196e925a"
+  },
+  {
+   "name": "Figure 11 b/BreathingPattern5.tar.gz",
+   "bpm": 22.0,
+   "sha1": "2d38dd339ac11939d3f53ba81e0cda1d7c259247"
+  },
+  {
+   "name": "Figure 11 b/BreathingPattern7.tar.gz",
+   "bpm": 28.0,
+   "sha1": "818d509f0e06e38e637844bbf8026552489ce8fd"
+  },
+  {
+   "name": "Figure 13/BreathingPattern6_10dB.tar.gz",
+   "bpm": 15.0,
+   "sha1": "9e404f02d0eb39b877685890bff95036a68ab381"
+  },
+  {
+   "name": "Figure 8/BPM10.tar.gz",
+   "bpm": 10.0,
+   "sha1": "2526e69a25281c812e9172cdd435c9d2932a9938"
+  },
+  {
+   "name": "Figure 8/BPM13.tar.gz",
+   "bpm": 13.0,
+   "sha1": "0dfacf8f836d83d7242bebdaa64be8c12f12f712"
+  },
+  {
+   "name": "Figure 8/BPM15.tar.gz",
+   "bpm": 15.0,
+   "sha1": "879ee0a2c64ba6c2ca26c2a3ee31cc7a390f6c10"
+  },
+  {
+   "name": "Figure 8/BPM18.tar.gz",
+   "bpm": 18.0,
+   "sha1": "53819d12f34721b57603c6b062483ddb7b08763c"
+  },
+  {
+   "name": "Figure 8/BPM20.tar.gz",
+   "bpm": 20.0,
+   "sha1": "0d8ef20a1d7e23f1eac213cc2fd06725fc76f382"
+  },
+  {
+   "name": "Figure 8/BPM21.tar.gz",
+   "bpm": 21.0,
+   "sha1": "81888aa6f1e009d822faf0dbfc1a4c70bad302c7"
+  },
+  {
+   "name": "Figure 8/BPM22.tar.gz",
+   "bpm": 22.0,
+   "sha1": "a2f3c2707ce2f9e5e63339c7e4cb262be92811db"
+  },
+  {
+   "name": "Figure 8/BPM23.tar.gz",
+   "bpm": 23.0,
+   "sha1": "3a7cb395d96afe0e21500f9c0b1c5f35649f8b45"
+  },
+  {
+   "name": "Figure 8/BPM26.tar.gz",
+   "bpm": 26.0,
+   "sha1": "198ed2f1ae05c3dccb30d947d40f7560ab543d4d"
+  },
+  {
+   "name": "Figure 8/BPM28.tar.gz",
+   "bpm": 28.0,
+   "sha1": "b1f11de3ed4002f392a70ad2035b215db4588ada"
+  },
+  {
+   "name": "Figure 8/BPM6.tar.gz",
+   "bpm": 6.0,
+   "sha1": "091e623320743b204aa0d087de2aac86c88a6a0f"
+  },
+  {
+   "name": "Figure 8/BPM9.tar.gz",
+   "bpm": 9.0,
+   "sha1": "541388760b48f9f1422fb52539c3f8fcde923ddf"
+  },
+  {
+   "name": "Figure 9/BreathingPattern1.tar.gz",
+   "bpm": 25.0,
+   "sha1": "120b361dd538150d5942d66a9b41749a2c7592ab"
+  },
+  {
+   "name": "Figure 9/BreathingPattern2.tar.gz",
+   "bpm": 6.0,
+   "sha1": "f61b08c1fc6e9d807e867a49788626c951670adb"
+  },
+  {
+   "name": "Figure 9/BreathingPattern3.tar.gz",
+   "bpm": 18.0,
+   "sha1": "d83cc04155c3524a9c80013926ba077ed8ae0b3e"
+  },
+  {
+   "name": "Figure 9/BreathingPattern4.tar.gz",
+   "bpm": 18.0,
+   "sha1": "53b1aa690c9be25fd2cf860e2bc7afc70bde4e1b"
+  },
+  {
+   "name": "Figure 9/BreathingPattern7.tar.gz",
+   "bpm": 28.0,
+   "sha1": "e9de6c45b0dacd70063ba1316ea45fa56930226b"
+  },
+  {
+   "name": "Table 3/Att10dB/BreathingPattern1.tar.gz",
+   "bpm": 25.0,
+   "sha1": "8559ec893e11da8e564ad22340302a63b29a6f65"
+  },
+  {
+   "name": "Table 3/Att10dB/BreathingPattern3.tar.gz",
+   "bpm": 18.0,
+   "sha1": "674c4a74512147616775ba6485048df9fa656a86"
+  },
+  {
+   "name": "Table 3/Att10dB/BreathingPattern9.tar.gz",
+   "bpm": 25.0,
+   "sha1": "eb75b9d3315f8c68870d6a1ea9be59f4a9d2e317"
+  },
+  {
+   "name": "Table 4/Att20dB/BreathingPattern6_1.tar.gz",
+   "bpm": 15.0,
+   "sha1": "7f38e6d3bb65df6c15a1ab2ba7e71c13798297c4"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM10.tar.gz",
+   "bpm": 10.0,
+   "sha1": "84daf8d32aefdb0e03617fd6795ca625f96f91f6"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM11.tar.gz",
+   "bpm": 11.0,
+   "sha1": "d95ac1921eb1b807ccc669d988cbe55f8b768761"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM13.tar.gz",
+   "bpm": 13.0,
+   "sha1": "b32883fb6ee656dcfedfc72bb2b4d57d4801b888"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM14.tar.gz",
+   "bpm": 14.0,
+   "sha1": "6f4463c994535b04988bb0aa40fca32e50dab0bd"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM16.tar.gz",
+   "bpm": 16.0,
+   "sha1": "f1002498cf931122fa1d47b3bc92da103a322fe2"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM18.tar.gz",
+   "bpm": 18.0,
+   "sha1": "347818539d649d7b8edb0cbfdabb7a0b01e3869d"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM21.tar.gz",
+   "bpm": 21.0,
+   "sha1": "19fef8ea67878e7bc515f08c87ef3686e87a5f03"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM23.tar.gz",
+   "bpm": 23.0,
+   "sha1": "540db8209612addff58ed3a826620ee362bc2f8b"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM30.tar.gz",
+   "bpm": 30.0,
+   "sha1": "65c464a5714c0c8d7686a54a9604bbf72facdc6a"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM5.tar.gz",
+   "bpm": 5.0,
+   "sha1": "46b4b188d0c14a8ea75f33a62f60e988d683217b"
+  },
+  {
+   "name": "Table 5/Att10dB/BPM9.tar.gz",
+   "bpm": 9.0,
+   "sha1": "348db052ecadb9dcdd6e94df6c089734e334351f"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM11.tar.gz",
+   "bpm": 11.0,
+   "sha1": "33b8669a545eafa02dacd9223ac0fca42f531bbc"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM14.tar.gz",
+   "bpm": 14.0,
+   "sha1": "6f2108b995d78e218bcd8b98eff6a566612fac9a"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM15.tar.gz",
+   "bpm": 15.0,
+   "sha1": "a7d0db798998a1b6af290a9911bb977296520ba4"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM25.tar.gz",
+   "bpm": 25.0,
+   "sha1": "9f655d22f42076896c139e6e2cc71fe4bbdbdafe"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM26.tar.gz",
+   "bpm": 26.0,
+   "sha1": "490954ac3a289ab1c6adbd51d3166f040d7e5d13"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM28.tar.gz",
+   "bpm": 28.0,
+   "sha1": "b99a53e5822104cdd90f31a39d42a9eda86679c0"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM3.tar.gz",
+   "bpm": 3.0,
+   "sha1": "b872d469d250fc177a0b298f3126dde0405b82c6"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM30.tar.gz",
+   "bpm": 30.0,
+   "sha1": "151bb30843ddb8f8bde3fbbe695bef40d2284331"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM5.tar.gz",
+   "bpm": 5.0,
+   "sha1": "953bf14eee9963a230ff8e15dbe49ac5cad18acb"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM6.tar.gz",
+   "bpm": 6.0,
+   "sha1": "0d590765cc68b1ccd2d9f8b152c0e80219981291"
+  },
+  {
+   "name": "Table 5/Att20dB/BPM7.tar.gz",
+   "bpm": 7.0,
+   "sha1": "9cf0e7656dec919ef2f0f8baceeb903db18a6727"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM12.tar.gz",
+   "bpm": 12.0,
+   "sha1": "11b271e64cd87dce53efa00fe5b94593b5ba81da"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM13.tar.gz",
+   "bpm": 13.0,
+   "sha1": "09d4b05acfee8c48a58f14cc085fcd824e3c6e35"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM18.tar.gz",
+   "bpm": 18.0,
+   "sha1": "798f37822aeab9d90f82153a297107ee9f2447b8"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM21.tar.gz",
+   "bpm": 21.0,
+   "sha1": "47ea54bea2ec53102611f27acc7f41b3c972a19d"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM22.tar.gz",
+   "bpm": 22.0,
+   "sha1": "4cc46287ce26ee637fbbaf3ea62af8ba420c2aed"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM23.tar.gz",
+   "bpm": 23.0,
+   "sha1": "ecf3a98f954e545a0026b8ebfc2b4ee392cc4eba"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM24.tar.gz",
+   "bpm": 24.0,
+   "sha1": "310e20ea27345778ab62d26752a5f781b01397c3"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM29.tar.gz",
+   "bpm": 29.0,
+   "sha1": "bdf9185a03a51d927759684b35c23ce8821580e5"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM3.tar.gz",
+   "bpm": 3.0,
+   "sha1": "c3a1c53dbe22207f1e1f9fe47623df27324d4ee5"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM30.tar.gz",
+   "bpm": 30.0,
+   "sha1": "638c8805daa3a24333886e6e8f79ab5a6188d6cc"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM4.tar.gz",
+   "bpm": 4.0,
+   "sha1": "b42331df6b26429ecaadb14be20b559faf8a2242"
+  },
+  {
+   "name": "Table 5/Att30dB/BPM6.tar.gz",
+   "bpm": 6.0,
+   "sha1": "98c7547e9b6a965adeb6e6420801142c2b8c2036"
+  },
+  {
+   "name": "Table 8/FrameRate3/BreathingPattern1.tar.gz",
+   "bpm": 25.0,
+   "sha1": "10701d477a69383fa6b127e81403c9a9a28f86d8"
+  },
+  {
+   "name": "Table 8/FrameRate3/BreathingPattern2.tar.gz",
+   "bpm": 6.0,
+   "sha1": "2ef429af2b3222ea83ffc775a30be0838fe221d2"
+  },
+  {
+   "name": "Table 8/FrameRate3/BreathingPattern5.tar.gz",
+   "bpm": 22.0,
+   "sha1": "d85c97224ba54ffe92bd33acc391ca98028464f6"
+  },
+  {
+   "name": "Table 8/FrameRate6/BreathingPattern1.tar.gz",
+   "bpm": 25.0,
+   "sha1": "d33f8fe4842496af281c57bc47b518d9c162be6d"
+  },
+  {
+   "name": "Table 8/FrameRate6/BreathingPattern3.tar.gz",
+   "bpm": 18.0,
+   "sha1": "ee460b0571ab94045073399eb273a9d0a0422689"
+  },
+  {
+   "name": "Table 8/FrameRate6/BreathingPattern7.tar.gz",
+   "bpm": 28.0,
+   "sha1": "67c26091138cd454c32dee799eeff9143c3c7006"
+  },
+  {
+   "name": "Table 8/FrameRate8/BreathingPattern1.tar.gz",
+   "bpm": 25.0,
+   "sha1": "858611ce0541cbd828576b243beb0f2ed75dd327"
+  },
+  {
+   "name": "Table 8/FrameRate8/BreathingPattern7.tar.gz",
+   "bpm": 28.0,
+   "sha1": "43808089e0293556f665e9ddaa897d033d7c0105"
+  },
+  {
+   "name": "Table 8/FrameRate8/BreathingPattern8.tar.gz",
+   "bpm": 19.0,
+   "sha1": "fffae8d4320aa58ffcea12e75a19aa1cd5f0695a"
+  }
+ ]
+}

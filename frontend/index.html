@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>hackathon418</title>
+    <meta name="color-scheme" content="dark light" />
+    <title>Homeostat</title>
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <script>
+      try {
+        const t = localStorage.getItem("homeostat.theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

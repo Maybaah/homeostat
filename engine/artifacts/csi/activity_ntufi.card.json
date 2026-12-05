@@ -1,0 +1,101 @@
+{
+  "id": "csi.activity_ntufi",
+  "task": "activity classification from Wi-Fi CSI amplitude",
+  "architecture": "per-sample normalisation -> 3x Conv1d(342->96, stride 2) + BN + ReLU -> GRU(64) -> linear; input [batch, 342, 500] raw amplitude",
+  "params": 354918,
+  "input": {
+    "name": "csi",
+    "shape": [
+      null,
+      342,
+      500
+    ],
+    "dtype": "float32",
+    "layout": "subcarriers x time, raw amplitude"
+  },
+  "output": {
+    "name": "logits",
+    "classes": [
+      "box",
+      "circle",
+      "clean",
+      "fall",
+      "run",
+      "walk"
+    ]
+  },
+  "trainedOn": "NTU-Fi HAR (SenseFi distribution): 1200 recordings, 6 activities, 3 antennas x 114 subcarriers, 2000 packets each, time-averaged by 4 to 500 steps",
+  "split": "official SenseFi train/test split by recording (936 train / 264 test recordings); 15% of train recordings held out for validation (stratified, seed 7). The distribution carries no subject IDs, so the split is by recording, not by subject.",
+  "metrics": {
+    "accuracy": 0.9697,
+    "macroF1": 0.9692,
+    "valMacroF1": 1.0,
+    "testN": 264
+  },
+  "confusion": {
+    "labels": [
+      "box",
+      "circle",
+      "clean",
+      "fall",
+      "run",
+      "walk"
+    ],
+    "matrix": [
+      [
+        44,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        44,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        44,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        44,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        44,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        7,
+        36
+      ]
+    ]
+  },
+  "onnxMaxProbDiff": 1.1324882507324219e-06,
+  "artifact": "engine/artifacts/csi/activity_ntufi.onnx",
+  "script": "ml/csi/train_activity.py --dataset ntufi",
+  "seed": 7,
+  "date": "2026-12-05",
+  "device": "cuda"
+}

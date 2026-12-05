@@ -39,3 +39,10 @@ Thumbs.db
 .dev.vars
 .wrangler/
 !.dev.vars.example
+
+# Homeostat
+data/*
+!data/README.md
+!engine/artifacts/**
+engine/artifacts/**/*.tmp
+.playwright/

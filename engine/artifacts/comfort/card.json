@@ -1,0 +1,141 @@
+{
+  "architecture": "PMV-structured MLP: sensation = w*(1+0.5*tanh(gamma))*PMV(ta,tr,vel,rh,met,clo) + beta, with gamma, beta and the preference logits from a 2x32 tanh MLP over [ta, rh, t_out, t_out_known, season_summer, season_winter, season_hotwet, season_cooldry] + a 6-d person latent",
+  "params": 1705,
+  "trainedOn": "ASHRAE Global Thermal Comfort Database II v2.1.0 (CBE, UC Berkeley): 89696 rows with ta, clo, met, rh and thermal sensation",
+  "split": "GroupShuffleSplit by building_id 80/20, seed 0: 600 train buildings (73840 rows), 150 held-out buildings (15856 rows); no subject or building appears in both; held-out rows are scored with latent z = 0 (unknown person)",
+  "metrics": {
+    "sensationMAE": 0.8369,
+    "sensationRMSE": 1.0904,
+    "preferenceAccuracy": 0.5973,
+    "preferenceMacroF1": 0.4964,
+    "gbmSensationMAE": 0.8243,
+    "gbmPreferenceAccuracy": 0.5817,
+    "rfSensationMAE": 0.8358,
+    "rfPreferenceAccuracy": 0.5846,
+    "freeMlpSensationMAE": 0.8231,
+    "freeMlpPreferenceAccuracy": 0.5989,
+    "pmvOnlySensationMAE": 1.0313,
+    "constantSensationMAE": 0.8514,
+    "adapted5SensationMAE": 0.7831,
+    "unadapted5SensationMAE": 0.7959,
+    "hoodieShiftC": -0.75
+  },
+  "artifact": "engine/artifacts/comfort/thermal_model.json",
+  "artifactSha256": "3b1d3660fabfb53f1da071bf98549401da82c66178b222f06953b110597cd93a",
+  "date": "2026-12-05",
+  "latent": {
+    "dim": 6,
+    "groups": 2617,
+    "groupRule": "a subject (building_id + subject_id) with >= 5 votes gets its own latent; every other vote shares its building's latent",
+    "regularisation": "L2 0.01 on the latent and latent dropout 0.3, so z = 0 is the population mean and an unknown person starts there",
+    "adaptationPrior": 46.225
+  },
+  "details": {
+    "deployed": {
+      "sensationMAE": 0.8368831276893616,
+      "sensationRMSE": 1.090355634689331,
+      "preferenceAccuracy": 0.5972628805620609,
+      "preferenceMacroF1": 0.49637523640696357
+    },
+    "deployedClothingEffect": {
+      "idealTshirt": 22.75,
+      "idealHoodie": 22.0,
+      "hoodieShift": -0.75
+    },
+    "unconstrainedMlp": {
+      "sensationMAE": 0.8231124877929688,
+      "sensationRMSE": 1.0717344284057617,
+      "preferenceAccuracy": 0.5988729508196722,
+      "preferenceMacroF1": 0.4993675058227291,
+      "clothingEffect": {
+        "idealTshirt": 21.9,
+        "idealHoodie": 22.0,
+        "hoodieShift": 0.1
+      },
+      "note": "raw ta/clo/met MLP; trained the same way; reported for comparison"
+    },
+    "histGradientBoosting": {
+      "sensationMAE": 0.824346170551533,
+      "sensationRMSE": 1.0677272133454618,
+      "preferenceAccuracy": 0.5817476580796253,
+      "preferenceMacroF1": 0.49198354094803615
+    },
+    "randomForest": {
+      "sensationMAE": 0.8358206227393347,
+      "sensationRMSE": 1.083656920859555,
+      "preferenceAccuracy": 0.5846018735362998,
+      "preferenceMacroF1": 0.49413942030674846
+    },
+    "pmvOnly": {
+      "sensationMAE": 1.0312861204147339,
+      "sensationRMSE": 1.3273475170135498,
+      "preferenceAccuracy": 0.4733606557377049,
+      "preferenceMacroF1": 0.4393154968508002
+    },
+    "constantBaseline": {
+      "sensationMAE": 0.8514253497123718,
+      "sensationRMSE": 1.2363120317459106,
+      "preferenceAccuracy": 0.5267125292740047,
+      "preferenceMacroF1": 0.22999856190978382
+    },
+    "personalisation": {
+      "k5_time": {
+        "latentZeroMAE": 0.7959,
+        "latentAdaptedMAE": 0.7831,
+        "latentZeroPrefAcc": 0.6131,
+        "latentAdaptedPrefAcc": 0.6126,
+        "gbmNoOffsetMAE": 0.789,
+        "gbmMeanOffsetMAE": 0.8543,
+        "groups": 152,
+        "rows": 11834,
+        "shots": 5,
+        "order": "time",
+        "prior": 46.225
+      },
+      "k5_random": {
+        "latentZeroMAE": 0.7993,
+        "latentAdaptedMAE": 0.7504,
+        "latentZeroPrefAcc": 0.6088,
+        "latentAdaptedPrefAcc": 0.6234,
+        "gbmNoOffsetMAE": 0.7918,
+        "gbmMeanOffsetMAE": 0.7845,
+        "groups": 152,
+        "rows": 11834,
+        "shots": 5,
+        "order": "random",
+        "prior": 46.225
+      },
+      "k10_time": {
+        "latentZeroMAE": 0.7877,
+        "latentAdaptedMAE": 0.7768,
+        "latentZeroPrefAcc": 0.614,
+        "latentAdaptedPrefAcc": 0.6056,
+        "gbmNoOffsetMAE": 0.7816,
+        "gbmMeanOffsetMAE": 0.8077,
+        "groups": 81,
+        "rows": 10805,
+        "shots": 10,
+        "order": "time",
+        "prior": 46.225
+      },
+      "k20_time": {
+        "latentZeroMAE": 0.7766,
+        "latentAdaptedMAE": 0.7866,
+        "latentZeroPrefAcc": 0.6132,
+        "latentAdaptedPrefAcc": 0.5892,
+        "gbmNoOffsetMAE": 0.775,
+        "gbmMeanOffsetMAE": 0.808,
+        "groups": 58,
+        "rows": 9777,
+        "shots": 20,
+        "order": "time",
+        "prior": 46.225
+      }
+    },
+    "personalisationProtocol": "held-out groups with >= 2k votes: fit only the latent (MAP with Gaussian prior, precision = train residual variance / train latent variance) on k votes (first k in time order, or random), score the rest; GBM gets the mean residual of the same k votes as an offset",
+    "context": "climate+ta",
+    "epochs": 30,
+    "batch": 1024,
+    "trainSeconds": 417.8
+  }
+}

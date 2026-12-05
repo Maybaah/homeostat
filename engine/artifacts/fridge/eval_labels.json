@@ -1,0 +1,15 @@
+{
+  "note": "Hand labels of clearly identifiable items in tools/sim-devices/assets/fridge, using names from the fridge vocabulary. Labelled by eye by the hardware agent; items too small or ambiguous to name were left out.",
+  "images": {
+    "fridge-01.jpg": ["jam", "hot sauce", "salad dressing", "juice", "beer", "leftovers", "eggs", "butter"],
+    "fridge-02.jpg": ["butter", "mayonnaise", "jam", "mustard", "lemon juice", "ketchup", "chocolate syrup", "maple syrup", "salad dressing"],
+    "fridge-03.jpg": ["chocolate spread", "tomatoes", "strawberries", "juice", "cheese", "beer", "lemon"],
+    "fridge-04.jpg": ["leftovers", "carrots", "eggs", "ketchup", "milk", "cucumber", "juice"],
+    "fridge-05.jpg": ["jam", "pasta sauce", "salsa", "cheese", "mustard", "juice", "leftovers", "eggs", "yogurt"],
+    "fridge-06.jpg": ["juice", "milk", "beer", "soda", "yogurt", "blueberries", "eggs", "lettuce", "spring onions"],
+    "fridge-07.jpg": ["peanut butter", "bagels", "milk", "juice", "leftovers", "mustard", "ketchup", "cheese", "eggs"],
+    "fridge-08.jpg": ["soda", "hot sauce", "mustard", "ketchup", "yogurt", "strawberries", "eggs", "milk", "juice", "water", "jam"],
+    "fridge-09.jpg": ["soda", "plant milk", "juice", "pickles", "carrots", "pineapple", "melon", "bagels", "grapes", "peas"],
+    "fridge-10.jpg": ["bread", "carrots", "milk", "salad dressing"]
+  }
+}
