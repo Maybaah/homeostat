@@ -100,7 +100,9 @@ function DayScrubber({ className }: { className?: string }) {
       />
       <div className="readout flex justify-between text-meta leading-4 text-ink-3" aria-hidden>
         {labels.map((label, i) => (
-          <span key={i}>{label}</span>
+          <span key={i} className={cn(labels.length === 5 && i % 2 === 1 && "hidden min-[1400px]:inline")}>
+            {label}
+          </span>
         ))}
       </div>
     </div>
@@ -166,7 +168,7 @@ function TourButton() {
 
 export function VitalsBar() {
   return (
-    <header className="flex h-16 shrink-0 items-center gap-5 border-b border-line bg-ground px-4">
+    <header className="flex h-16 shrink-0 items-center gap-4 border-b border-line bg-ground px-4 min-[1400px]:gap-5">
       <span className="shrink-0 text-title font-bold tracking-[-0.01em] text-ink">Homeostat</span>
       <span className="h-8 w-px shrink-0 bg-line" aria-hidden />
       <Clock />
