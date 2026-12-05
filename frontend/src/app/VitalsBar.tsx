@@ -75,7 +75,7 @@ function DayScrubber({ className }: { className?: string }) {
   const labels = useMemo(
     () =>
       (fullDay ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1]).map((f) => {
-        if (fullDay) return f === 1 ? "24:00" : formatClockShort(start + f * DAY_MS);
+        if (fullDay) return f === 1 && start % DAY_MS === 0 ? "24:00" : formatClockShort(start + f * DAY_MS);
         return end - start < 3_600_000 ? formatClock(start + f * (end - start)) : formatClockShort(start + f * (end - start));
       }),
     [start, end, fullDay],

@@ -1,7 +1,7 @@
 import { bisector, extent } from "d3-array";
 import { scaleLinear } from "d3-scale";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { formatClock } from "@/lib/format";
+import { formatClock, formatClockShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useCanvas, type CanvasFrame } from "./useCanvas";
 
@@ -146,12 +146,18 @@ export function TimeSeries({
       ctx.textBaseline = "alphabetic";
       const stepMs = timeStep(windowMs);
       const first = Math.ceil(left / stepMs) * stepMs;
+      const wholeMinutes = stepMs % 60_000 === 0;
+      let lastLabelEnd = -Infinity;
       for (let t = first; t <= right; t += stepMs) {
         const px = x(t);
         if (px < padLeft + 1.5 * rem || px > width - padRight - 1.5 * rem) continue;
+        const text = wholeMinutes ? formatClockShort(t) : formatClock(t);
+        const half = ctx.measureText(text).width / 2;
+        if (px - half < lastLabelEnd + 0.5 * rem) continue;
+        lastLabelEnd = px + half;
         ctx.fillStyle = tokens.axis;
         ctx.textAlign = "center";
-        ctx.fillText(formatClock(t), px, height - 0.25 * rem);
+        ctx.fillText(text, px, height - 0.25 * rem);
       }
 
       ctx.save();

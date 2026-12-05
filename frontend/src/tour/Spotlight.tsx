@@ -30,7 +30,7 @@ function shownBox(element: HTMLElement): Box | null {
   }
   const width = right - left;
   const height = bottom - top;
-  if (width < 24 || height < 24 || width * height < r.width * r.height * 0.6) return null;
+  if (width < 24 || height < 24 || width * height < r.width * r.height * 0.35) return null;
   return { top, left, width, height };
 }
 
