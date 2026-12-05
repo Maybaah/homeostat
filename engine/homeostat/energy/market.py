@@ -7,7 +7,7 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -51,11 +51,11 @@ def _get_json(url: str, attempts: int = 3) -> Any:
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _day_bounds(day: str) -> tuple[datetime, datetime]:
-    d0 = datetime.fromisoformat(day).replace(tzinfo=timezone.utc)
+    d0 = datetime.fromisoformat(day).replace(tzinfo=UTC)
     return d0, d0 + timedelta(days=1)
 
 
@@ -65,7 +65,11 @@ def _iso(dt: datetime) -> str:
 
 def current_agile_product() -> str:
     data = _get_json(f"{OCTOPUS}/products/?page_size=200")
-    codes = [p for p in data["results"] if p["code"].startswith("AGILE-") and p.get("direction") == "IMPORT" and "OUTGOING" not in p["code"]]
+    codes = [
+        p
+        for p in data["results"]
+        if p["code"].startswith("AGILE-") and p.get("direction") == "IMPORT" and "OUTGOING" not in p["code"]
+    ]
     if not codes:
         raise RuntimeError("no current Agile import product listed")
     codes.sort(key=lambda p: p["available_from"] or "")
@@ -75,7 +79,8 @@ def current_agile_product() -> str:
 def fetch_agile(start: datetime, end: datetime, region: str = REGION) -> dict:
     product = current_agile_product()
     tariff = f"E-1R-{product}-{region}"
-    url = f"{OCTOPUS}/products/{product}/electricity-tariffs/{tariff}/standard-unit-rates/?period_from={_iso(start)}&period_to={_iso(end)}&page_size=1500"
+    query = f"period_from={_iso(start)}&period_to={_iso(end)}&page_size=1500"
+    url = f"{OCTOPUS}/products/{product}/electricity-tariffs/{tariff}/standard-unit-rates/?{query}"
     results: list[dict] = []
     urls = []
     next_url: str | None = url
@@ -84,15 +89,32 @@ def fetch_agile(start: datetime, end: datetime, region: str = REGION) -> dict:
         page = _get_json(next_url)
         results.extend(page["results"])
         next_url = page.get("next")
-    return {"fetchedAt": _now(), "product": product, "tariff": tariff, "region": region, "urls": urls, "periodFrom": _iso(start), "periodTo": _iso(end), "results": results}
+    return {
+        "fetchedAt": _now(),
+        "product": product,
+        "tariff": tariff,
+        "region": region,
+        "urls": urls,
+        "periodFrom": _iso(start),
+        "periodTo": _iso(end),
+        "results": results,
+    }
 
 
 def fetch_gas(day: datetime, region: str = REGION, product: str = GAS_PRODUCT) -> dict:
     tariff = f"G-1R-{product}-{region}"
     nxt = day + timedelta(days=1)
-    url = f"{OCTOPUS}/products/{product}/gas-tariffs/{tariff}/standard-unit-rates/?period_from={_iso(day)}&period_to={_iso(nxt)}"
+    query = f"period_from={_iso(day)}&period_to={_iso(nxt)}"
+    url = f"{OCTOPUS}/products/{product}/gas-tariffs/{tariff}/standard-unit-rates/?{query}"
     data = _get_json(url)
-    return {"fetchedAt": _now(), "product": product, "tariff": tariff, "region": region, "url": url, "results": data["results"]}
+    return {
+        "fetchedAt": _now(),
+        "product": product,
+        "tariff": tariff,
+        "region": region,
+        "url": url,
+        "results": data["results"],
+    }
 
 
 def _chunks(start: datetime, end: datetime, days: int = 7):
@@ -124,7 +146,8 @@ def fetch_carbon_regional(start: datetime, end: datetime, region_id: int = CARBO
 
 
 def fetch_weather(start_day: str, end_day: str) -> dict:
-    params = f"latitude={LAT}&longitude={LON}&start_date={start_day}&end_date={end_day}&hourly=temperature_2m,shortwave_radiation&timezone=UTC"
+    hourly = "hourly=temperature_2m,shortwave_radiation&timezone=UTC"
+    params = f"latitude={LAT}&longitude={LON}&start_date={start_day}&end_date={end_day}&{hourly}"
     url = f"{METEO_ARCHIVE}?{params}"
     d = _get_json(url)
     temps = d.get("hourly", {}).get("temperature_2m", [])
@@ -198,13 +221,18 @@ class MarketData:
         return [self.start + timedelta(minutes=30 * i) for i in range(len(self.price_p))]
 
     def day_index(self, day: str | None = None) -> slice:
-        d = datetime.fromisoformat(day or self.demo_day).replace(tzinfo=timezone.utc)
+        d = datetime.fromisoformat(day or self.demo_day).replace(tzinfo=UTC)
         i = int((d - self.start).total_seconds() // 1800)
         return slice(i, i + SLOTS)
 
     def day(self, day: str | None = None) -> dict[str, np.ndarray]:
         s = self.day_index(day)
-        return {"price": self.price_p[s], "carbon": self.carbon_g[s], "carbonNational": self.carbon_national_g[s], "outdoor": self.outdoor_c[s]}
+        return {
+            "price": self.price_p[s],
+            "carbon": self.carbon_g[s],
+            "carbonNational": self.carbon_national_g[s],
+            "outdoor": self.outdoor_c[s],
+        }
 
 
 def _series(records: list[tuple[str, float | None]], start: datetime, n: int) -> np.ndarray:
@@ -246,7 +274,7 @@ def parse_carbon(raw: dict, start: datetime, n: int, prefer_actual: bool = True)
 
 def parse_weather(raw: dict, start: datetime, n: int) -> np.ndarray:
     h = raw["response"]["hourly"]
-    times = [datetime.fromisoformat(t).replace(tzinfo=timezone.utc) for t in h["time"]]
+    times = [datetime.fromisoformat(t).replace(tzinfo=UTC) for t in h["time"]]
     vals = np.array([np.nan if v is None else v for v in h["temperature_2m"]], dtype=float)
     hours = np.array([(t - start).total_seconds() / 3600 for t in times])
     slot_h = np.arange(n) * 0.5 + 0.25
@@ -277,7 +305,11 @@ def load_market(path: Path = MARKET_DIR) -> MarketData:
         gas = json.loads(gas_path.read_text())
         dd = [r for r in gas["results"] if r.get("payment_method") in ("DIRECT_DEBIT", None)] or gas["results"]
         gas_p = float(dd[0]["value_inc_vat"])
-        gas_source = Source("cache", f"Octopus {gas['tariff']} gas unit rate inc. VAT (direct debit)", f"api.octopus.energy, fetched {gas['fetchedAt']}")
+        gas_source = Source(
+            "cache",
+            f"Octopus {gas['tariff']} gas unit rate inc. VAT (direct debit)",
+            f"api.octopus.energy, fetched {gas['fetchedAt']}",
+        )
     return MarketData(
         demo_day=day,
         region=f"{agile['region']} ({CARBON_REGION_NAME})",
@@ -287,12 +319,27 @@ def load_market(path: Path = MARKET_DIR) -> MarketData:
         carbon_g=carbon,
         carbon_national_g=carbon_nat,
         outdoor_c=outdoor,
-        price_source=Source("cache", f"Octopus Agile {agile['tariff']} unit rates inc. VAT", f"api.octopus.energy, fetched {agile['fetchedAt']}" + (f", {miss_p} missing slots interpolated" if miss_p else "")),
-        carbon_source=Source("cache", f"Carbon Intensity API, {reg.get('shortname', CARBON_REGION_NAME)} regional (forecast series)", f"api.carbonintensity.org.uk, fetched {reg['fetchedAt']}" + (f", {miss_c} missing slots interpolated" if miss_c else "")),
+        price_source=Source(
+            "cache",
+            f"Octopus Agile {agile['tariff']} unit rates inc. VAT",
+            f"api.octopus.energy, fetched {agile['fetchedAt']}"
+            + (f", {miss_p} missing slots interpolated" if miss_p else ""),
+        ),
+        carbon_source=Source(
+            "cache",
+            f"Carbon Intensity API, {reg.get('shortname', CARBON_REGION_NAME)} regional (forecast series)",
+            f"api.carbonintensity.org.uk, fetched {reg['fetchedAt']}"
+            + (f", {miss_c} missing slots interpolated" if miss_c else ""),
+        ),
         weather_source=Source("cache", "Open-Meteo archive 2 m air temperature, London", f"fetched {wx['fetchedAt']}"),
         gas_p=gas_p,
         gas_source=gas_source,
-        fetched_at={"agile": agile["fetchedAt"], "carbonNational": nat["fetchedAt"], "carbonRegional": reg["fetchedAt"], "weather": wx["fetchedAt"]},
+        fetched_at={
+            "agile": agile["fetchedAt"],
+            "carbonNational": nat["fetchedAt"],
+            "carbonRegional": reg["fetchedAt"],
+            "weather": wx["fetchedAt"],
+        },
     )
 
 
@@ -303,10 +350,19 @@ def representative_market(day: str = DEMO_DAY) -> MarketData:
     carbon = 180 + 40 * np.sin((h - 9) / 24 * 2 * np.pi)
     outdoor = 6 + 3 * np.sin((h - 9) / 24 * 2 * np.pi)
     note = "API unreachable and no cache; shape only, not market data"
-    return MarketData(day, f"{REGION}", "representative", d0, price, carbon, carbon.copy(), outdoor,
-                      Source("synthetic", "Representative Agile-shaped profile", note),
-                      Source("synthetic", "Representative carbon profile", note),
-                      Source("synthetic", "Representative winter temperature", note))
+    return MarketData(
+        day,
+        f"{REGION}",
+        "representative",
+        d0,
+        price,
+        carbon,
+        carbon.copy(),
+        outdoor,
+        Source("synthetic", "Representative Agile-shaped profile", note),
+        Source("synthetic", "Representative carbon profile", note),
+        Source("synthetic", "Representative winter temperature", note),
+    )
 
 
 def main() -> None:
@@ -323,7 +379,13 @@ def main() -> None:
         print(json.dumps(refresh(args.day, args.context_days, args.region), indent=1))
     m = load_market()
     d = m.day()
-    print(f"{m.demo_day} {m.product} {m.region}: price {d['price'].min():.2f}-{d['price'].max():.2f} p/kWh, carbon {d['carbon'].min():.0f}-{d['carbon'].max():.0f} g/kWh, outdoor {d['outdoor'].min():.1f}-{d['outdoor'].max():.1f} C, {m.days} days")
+    print(
+
+            f"{m.demo_day} {m.product} {m.region}: price {d['price'].min():.2f}-{d['price'].max():.2f} p/kWh, carbon "
+            f"{d['carbon'].min():.0f}-{d['carbon'].max():.0f} g/kWh, outdoor "
+            f"{d['outdoor'].min():.1f}-{d['outdoor'].max():.1f} C, {m.days} days"
+
+    )
 
 
 if __name__ == "__main__":
