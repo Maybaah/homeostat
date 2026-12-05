@@ -22,6 +22,11 @@ class HardwareDevice(Model):
     last_reading: dict[str, Any] | None = None
     firmware: str | None = None
     source: DataSource
+    ip: str | None = None
+    capabilities: list[str] | None = None
+    simulated: bool | None = None
+    rate_per_min: float | None = None
+    rejected: int | None = None
 
 
 class HardwareDevicesResponse(Model):
@@ -33,6 +38,15 @@ class RegisterDeviceRequest(Model):
     kind: HardwareDeviceKind
     label: str | None = None
     room: str | None = None
+    firmware: str | None = None
+    capabilities: list[str] | None = None
+    ip: str | None = None
+    simulated: bool | None = None
+
+
+class UpdateDeviceRequest(Model):
+    room: str | None = None
+    label: str | None = None
 
 
 class RegisterDeviceResponse(Model):
@@ -42,12 +56,15 @@ class RegisterDeviceResponse(Model):
 class BleReading(Model):
     beacon: str
     rssi: float
+    max: float | None = None
+    n: int | None = None
 
 
 class BleIngest(Model):
     device: str
     t: str | None = None
     readings: list[BleReading]
+    window_ms: int | None = None
 
 
 class CsiIngest(Model):
@@ -56,6 +73,10 @@ class CsiIngest(Model):
     amplitude: list[list[float]]
     rssi: float | None = None
     mac: str | None = None
+    rate_hz: float | None = None
+    channel: int | None = None
+    subcarriers: int | None = None
+    dropped: int | None = None
 
 
 class ThermalIngest(Model):
@@ -64,6 +85,7 @@ class ThermalIngest(Model):
     w: int
     h: int
     pixels: list[float]
+    unit: str | None = None
 
 
 class MotionIngest(Model):
@@ -93,8 +115,28 @@ class CameraFrame(Model):
     width: int | None = None
     height: int | None = None
     url: str
+    trigger: str | None = None
+    bytes: int | None = None
 
 
 class CameraLatestResponse(Model):
     keep_null = frozenset({"frame"})
     frame: CameraFrame | None = None
+
+
+class CalibrationRequest(Model):
+    person: str | None = None
+    room: str | None = None
+    beacon: str | None = None
+
+
+class CalibrationState(Model):
+    keep_null = frozenset({"person", "room"})
+    active: bool
+    person: str | None = None
+    room: str | None = None
+    beacon: str | None = None
+    started_at: str | None = None
+    samples: int = 0
+    fingerprints: dict[str, dict[str, float]] = {}
+    counts: dict[str, int] = {}

@@ -2,9 +2,19 @@ import type { DataSource } from "./core";
 
 export type FridgePath = "gemini" | "local-clip" | "fallback";
 
-export type Ingredient = { name: string; confidence: number };
+export type Box = { x: number; y: number; w: number; h: number };
 
-export type DishIdea = { name: string; uses: string[]; missing: string[]; minutes?: number; url?: string };
+export type Ingredient = { name: string; confidence: number; box?: Box };
+
+export type DishIdea = {
+  name: string;
+  uses: string[];
+  missing: string[];
+  minutes?: number;
+  url?: string;
+  steps?: string[];
+  coverage?: number;
+};
 
 export type FridgeAnalysis = {
   id: string;
@@ -15,6 +25,9 @@ export type FridgeAnalysis = {
   imageUrl?: string;
   latencyMs: number;
   source: DataSource;
+  imageSource?: "upload" | "camera";
+  note?: string;
+  model?: string;
 };
 
 export type FridgeAnalyzeRequest = { image?: string; useLatestFrame?: boolean };
