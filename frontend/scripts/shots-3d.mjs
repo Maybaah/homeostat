@@ -7,8 +7,9 @@ const ENGINE = `${BASE}/engine`;
 const only = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
 
-const post = (path, body) => fetch(`${ENGINE}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
-const get = (path) => fetch(`${ENGINE}${path}`).then((r) => r.json());
+const json = (r) => r.text().then((t) => (t ? JSON.parse(t) : {}));
+const post = (path, body) => fetch(`${ENGINE}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(json).catch(() => ({}));
+const get = (path) => fetch(`${ENGINE}${path}`).then(json).catch(() => ({}));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const want = (name) => only.length === 0 || only.includes(name);
 
@@ -87,11 +88,10 @@ if (want("select")) {
   await stage("morning-rush");
   await sleep(3000);
   const page = await open(1440, 900);
-  const chip = page.locator('[data-label="room:bedroom"]');
-  const box = await chip.boundingBox();
-  if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height + 60);
+  const box = await page.locator('[data-room-3d="bedroom"]').boundingBox();
+  if (box) await page.mouse.click(box.x + 40, box.y + 30);
   await sleep(1500);
-  await page.mouse.move(box ? box.x + 80 : 400, box ? box.y + 90 : 400);
+  await page.mouse.move(box ? box.x + 44 : 400, box ? box.y + 34 : 400);
   await sleep(800);
   await shot(page, "08-room-selected");
   await page.close();
@@ -104,17 +104,18 @@ if (want("walk") || want("drag")) {
   await post("/twin/control", { action: "speed", speed: 1 });
   const page = await open(1440, 900);
   const person = page.locator("[data-person-3d]").first();
-  const id = await person.getAttribute("data-person-3d");
-  const before = (await get("/presence")).beliefs.find((b) => b.person === id)?.room;
+  const first = await person.boundingBox();
+  const id = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("[data-person-3d]")?.getAttribute("data-person-3d"), [first.x + first.width / 2, first.y + first.height / 2]);
+  const before = ((await get("/presence")).beliefs ?? []).find((b) => b.person === id)?.room;
   const from = await person.boundingBox();
   const targetRoom = before === "bathroom" ? "bedroom" : "bathroom";
-  const label = await page.locator(`[data-label="room:${targetRoom}"]`).boundingBox();
+  const label = await page.locator(`[data-room-3d="${targetRoom}"]`).boundingBox();
   console.log("drag", id, "from", before, "to", targetRoom, JSON.stringify(from), JSON.stringify(label));
   if (from && label) {
     const sx = from.x + from.width / 2;
     const sy = from.y + from.height / 2;
-    const ex = label.x + label.width / 2 + 30;
-    const ey = label.y + label.height + 110;
+    const ex = label.x + label.width / 2;
+    const ey = label.y + label.height / 2;
     await page.mouse.move(sx, sy);
     await page.mouse.down();
     for (let i = 1; i <= 12; i += 1) {
@@ -125,13 +126,13 @@ if (want("walk") || want("drag")) {
     await scene(page, "09-drag-over-target");
     await page.mouse.up();
     await sleep(1200);
-    const truth = (await get("/twin/state")).truth.find((p) => p.person === id)?.room;
+    const truth = ((await get("/twin/state")).truth ?? []).find((p) => p.person === id)?.room;
     console.log("twin truth after drop:", truth);
     await scene(page, "10-after-drop-ghost");
     let after = before;
     for (let i = 0; i < 40 && after !== targetRoom; i += 1) {
       await sleep(500);
-      after = (await get("/presence")).beliefs.find((b) => b.person === id)?.room;
+      after = ((await get("/presence")).beliefs ?? []).find((b) => b.person === id)?.room;
       if (after === targetRoom) {
         await sleep(700);
         await scene(page, "11-mid-walk");

@@ -98,7 +98,7 @@ type Palette = ReturnType<typeof makePalette>;
 function makePalette(tokens: ChartTokens, dark: boolean) {
   const mix = (a: string, b: string, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), t);
   return {
-    plate: mix(tokens.ground, tokens.ink, dark ? 0.1 : 0.05),
+    plate: mix(tokens.ground, tokens.ink, dark ? 0.1 : 0.16),
     floor: dark ? mix(tokens.raised, tokens.ink, 0.25) : mix(tokens.well, tokens.ink, 0.1),
     wall: dark ? mix(tokens.raised, tokens.ink, 0.5) : mix(tokens.well, tokens.ink, 0.02),
     cap: dark ? mix(tokens.raised, tokens.ink, 0.92) : mix(tokens.well, tokens.ink, 0.72),
@@ -286,6 +286,7 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
     if (k >= 1) {
       tween.current = null;
       if (controls.current) controls.current.enabled = true;
+      if (framed.current && stage.flat < 0.5) api.apply(api.poseFor(framed.current[0], framed.current[1], stage.explode > 0.5 ? 1 : 0, 0));
       t.done?.();
     }
     invalidate();
@@ -323,6 +324,12 @@ function Sky({ hour, bare, dark, well, reduced }: { hour: number; bare: boolean;
     out.sky.set(a.sky).lerp(new THREE.Color(b.sky), t);
     out.ground.set(a.ground).lerp(new THREE.Color(b.ground), t);
     out.hemi = lerp(a.hemi, b.hemi, t) * (dark ? 0.6 : 1.25);
+    if (!dark) {
+      out.sky.lerp(new THREE.Color("#c6c9ce"), 0.65);
+      out.ground.lerp(new THREE.Color("#8f9195"), 0.65);
+      out.sun.lerp(new THREE.Color("#ffffff"), 0.4);
+      out.hemi = Math.min(out.hemi, 1.4);
+    }
     out.bg.set(dark ? a.bgD : a.bgL).lerp(new THREE.Color(dark ? b.bgD : b.bgL), t);
     const angle = ((hour - 6) / 12) * Math.PI;
     if (angle > 0.06 && angle < Math.PI - 0.06) out.pos.set(-Math.cos(angle) * 11, 3 + Math.sin(angle) * 12, 7);
@@ -453,7 +460,7 @@ function Pulse({ room, color, live }: { room: RoomModel; color: THREE.Color; liv
     if (ref.current) ref.current.material.opacity = live ? 0.55 + 0.45 * Math.sin(state.clock.elapsedTime * 5) : 1;
   });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return <Line ref={ref as any} points={outline(room, 0.1, 0.05)} color={color} lineWidth={5} transparent toneMapped={false} />;
+  return <Line ref={ref as any} points={outline(room, 0.1, 0.05)} color={color} lineWidth={5} transparent toneMapped={false} depthTest={false} renderOrder={8} />;
 }
 
 function CsiLink({ room, level, color, post, live }: { room: RoomModel; level: RoomLive["csi"]; color: THREE.Color; post: THREE.Material; live: boolean }) {
@@ -652,6 +659,9 @@ const RoomNode = memo(function RoomNode({ room, data, palette, mats, layers, bar
           dashSize={0.22}
           gapSize={0.14}
           toneMapped={false}
+          transparent
+          depthTest={false}
+          renderOrder={7}
         />
       )}
       {data?.leak && !bare && <Pulse room={room} color={palette.crit} live={live} />}
@@ -984,6 +994,7 @@ function Projector({ model, stage }: { model: HouseModel; stage: Stage }) {
         el.style.visibility = "hidden";
         continue;
       }
+      const spot = el.dataset.spot !== undefined;
       const f = Math.max(0, a.f);
       v.set(a.x + stage.offset.x * f, a.y + stage.offset.y * f, a.z + stage.offset.z * f);
       let covered = false;
@@ -1000,17 +1011,22 @@ function Projector({ model, stage }: { model: HouseModel; stage: Stage }) {
         el.style.visibility = "hidden";
         continue;
       }
+      if (spot) {
+        el.style.visibility = "visible";
+        el.style.transform = `translate3d(${Math.round((v.x * 0.5 + 0.5) * size.width)}px, ${Math.round((-v.y * 0.5 + 0.5) * size.height)}px, 0)`;
+        continue;
+      }
       items.push({ el, x: (v.x * 0.5 + 0.5) * size.width, y: (-v.y * 0.5 + 0.5) * size.height, w: el.offsetWidth, h: el.offsetHeight, pri: Number(el.dataset.pri ?? 0) });
     }
     items.sort((p, q) => q.pri - p.pri);
     const placed: Item[] = [];
     for (const it of items) {
-      const x0 = it.el.dataset.align === "left" ? it.x : it.el.dataset.align === "right" ? it.x - it.w : it.x - it.w / 2;
+      const x0 = clamp(it.el.dataset.align === "left" ? it.x : it.el.dataset.align === "right" ? it.x - it.w : it.x - it.w / 2, 4, Math.max(4, size.width - it.w - 4));
       it.x = x0 + it.w / 2;
       const base = it.y;
       const free = (y: number) => !placed.some((p) => x0 < p.x + p.w / 2 + 3 && x0 + it.w + 3 > p.x - p.w / 2 && y - it.h < p.y + 3 && y + 3 > p.y - p.h);
       const step = it.h + 4;
-      it.y = it.pri >= 100 ? base : ([0, -step, step, -2 * step, 2 * step, -3 * step].map((d) => base + d).find(free) ?? base);
+      it.y = (it.pri >= 100 ? [0, -step, -2 * step] : [0, -step, step, -2 * step, 2 * step, -3 * step]).map((d) => base + d).find(free) ?? base;
       placed.push(it);
       it.el.style.visibility = "visible";
       it.el.style.transform = `translate3d(${Math.round(x0)}px, ${Math.round(it.y - it.h)}px, 0)`;

@@ -228,7 +228,7 @@ export function HomeView() {
   return (
     <ViewFrame
       view="home"
-      className={cn("grid gap-3", shown === "3d" ? "grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : "grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]")}
+      className={cn("grid gap-3", shown === "3d" ? "grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] 2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" : "grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]")}
       actions={
         <>
           <ToggleGroup type="single" value={mode} onValueChange={(v) => v && chooseMode(v as HomeMode)} aria-label="Show the house as" data-tour="home-morph">

@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { TriangleAlert } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import * as THREE from "three";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -182,6 +182,7 @@ export default function House3D({ selectedRoom, selectedPerson, canMove, leaving
     for (const room of model.rooms) {
       stage.anchors.set(`room:${room.id}`, { x: room.label.x, y: room.label.y, z: room.label.z, f: room.floor });
       stage.anchors.set(`alert:${room.id}`, { x: room.cx, y: 0.5, z: room.rect.z1 - 0.5, f: room.floor });
+      stage.anchors.set(`spot:${room.id}`, { x: room.cx, y: 0.02, z: room.cz, f: room.floor });
       stage.anchors.set(`sound:${room.id}`, { x: room.cx, y: 0.7, z: room.cz + 0.5, f: room.floor });
       stage.anchors.set(`power:${room.id}`, { x: room.appliance.x, y: room.appliance.y + 0.62, z: room.appliance.z, f: room.floor });
     }
@@ -392,7 +393,7 @@ export default function House3D({ selectedRoom, selectedPerson, canMove, leaving
             if (!data) return null;
             const sound = sounds.filter((s) => s.room === room.id).at(-1);
             return (
-              <div key={room.id} className="contents">
+              <Fragment key={room.id}>
                 {data.leak && (
                   <div data-label={`alert:${room.id}`} data-pri={95} className="absolute top-0 left-0" style={{ visibility: "hidden" }}>
                     <span className={cn(chip, "border-crit font-medium text-ink")}>
@@ -417,9 +418,21 @@ export default function House3D({ selectedRoom, selectedPerson, canMove, leaving
                     </span>
                   </div>
                 )}
-              </div>
+              </Fragment>
             );
           })}
+        {rooms.map((room) => (
+          <div key={room.id} data-label={`spot:${room.id}`} data-spot="" className="absolute top-0 left-0" style={{ visibility: "hidden" }}>
+            <button
+              type="button"
+              data-room-3d={room.id}
+              aria-label={`Select the ${room.name.toLowerCase()}`}
+              aria-pressed={room.id === selectedRoom}
+              onClick={() => onSelectRoom(room.id)}
+              className="block size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink opacity-0 focus-visible:opacity-100"
+            />
+          </div>
+        ))}
       </div>
 
       <div className="absolute top-2 left-3 flex items-center gap-2">

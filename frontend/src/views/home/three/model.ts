@@ -276,8 +276,8 @@ export function buildHouse(rooms: Room[], edges: Edge[]): HouseModel {
           : rect.z1 >= hi.z - 0.01
             ? { x: rect.x0 + 0.1, y: 0, z: rect.z1 + 0.3, align: "left" }
             : rect.x0 <= lo.x + 0.01
-              ? { x: rect.x0 - 0.15, y: 1.2, z: (rect.z0 + rect.z1) / 2, align: "right" }
-              : { x: rect.x1 + 0.15, y: 1.2, z: (rect.z0 + rect.z1) / 2, align: "left" },
+              ? { x: rect.x0 + 0.2, y: 0.2, z: rect.z1 - 0.1, align: "left" }
+              : { x: rect.x1 - 0.2, y: 0.2, z: rect.z1 - 0.1, align: "right" },
     };
   });
 
