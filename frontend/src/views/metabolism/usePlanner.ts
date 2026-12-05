@@ -3,9 +3,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { engine, useConnection, usePlan } from "@/data";
 
 const DEBOUNCE_MS = 220;
+const ALTERNATIVE_MS = 900;
 
 export type Planner = {
   plan: DayPlan | null;
+  alternative: DayPlan | null;
   market: MarketResponse | null;
   eco: number;
   heat: HeatSource;
@@ -39,18 +41,40 @@ export function usePlanner(): Planner {
   const seq = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const touched = useRef(false);
+  const alternatives = useRef(new Map<string, DayPlan>());
+  const [alternative, setAlternative] = useState<DayPlan | null>(null);
 
   useEffect(() => {
-    if (touched.current || !pushed) return;
-    setPlan(pushed);
-    setEcoState(Math.round(pushed.eco * 10) / 10);
-    if (pushed.heatSource) setHeatState(pushed.heatSource);
-  }, [pushed]);
-
-  useEffect(() => {
-    if (!touched.current || !pushed || !plan) return;
+    if (!pushed || !plan) return;
     if (pushed.id === plan.id && pushed.applied !== plan.applied) setPlan(pushed);
   }, [pushed, plan]);
+
+  const planId = plan?.id;
+  const planMatches = plan !== null && ecoKey(plan.eco) === ecoKey(eco) && (plan.heatSource ?? "gas-boiler") === heat;
+  useEffect(() => {
+    if (!live || !ready || !planMatches || solving) return;
+    const other: HeatSource = heat === "gas-boiler" ? "heat-pump" : "gas-boiler";
+    const key = `${ecoKey(eco)}|${other}`;
+    const cached = alternatives.current.get(key);
+    if (cached) {
+      setAlternative(cached);
+      return;
+    }
+    setAlternative(null);
+    const id = seq.current;
+    const wait = setTimeout(() => {
+      engine
+        .get<PlanResponse>(`/energy/plan?eco=${ecoKey(eco)}&heat=${other}`)
+        .then((response) => {
+          alternatives.current.set(key, response.plan);
+          if (id !== seq.current) return;
+          setAlternative(response.plan);
+          void engine.get<PlanResponse>(`/energy/plan?eco=${ecoKey(eco)}&heat=${heat}`).catch(() => {});
+        })
+        .catch(() => {});
+    }, ALTERNATIVE_MS);
+    return () => clearTimeout(wait);
+  }, [live, ready, planMatches, planId, solving, eco, heat]);
 
   const solve = useCallback(
     (nextEco: number, nextHeat: HeatSource, delay: number) => {
@@ -133,6 +157,7 @@ export function usePlanner(): Planner {
 
   return {
     plan,
+    alternative: planMatches ? alternative : null,
     market,
     eco,
     heat,

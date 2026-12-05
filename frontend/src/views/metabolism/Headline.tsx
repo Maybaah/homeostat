@@ -54,10 +54,25 @@ export function Headline({ planner }: { planner: Planner }) {
   const comfort = useCountTo(savings?.plannedComfort ?? 0);
   const hasComfort = savings?.plannedComfort !== undefined;
 
+  const other = planner.alternative;
+  const otherName = heat === "gas-boiler" ? "a heat pump" : "the gas boiler";
+  const costDelta = other && savings ? other.savings.plannedCostGbp - savings.plannedCostGbp : null;
+  const carbonDelta = other && savings ? other.savings.plannedCarbonKg - savings.plannedCarbonKg : null;
+  const delta =
+    costDelta === null ? null : (
+      <span data-tour="heat-delta" className="readout ml-1.5 text-ink">
+        {costDelta <= 0 ? "\u2212" : "+"}£{Math.abs(costDelta).toFixed(2)}
+      </span>
+    );
+  const heatHint =
+    costDelta === null || carbonDelta === null
+      ? "What heats the house in this plan"
+      : `The same day with ${otherName}: £${Math.abs(costDelta).toFixed(2)} ${costDelta <= 0 ? "cheaper" : "dearer"} and ${Math.abs(carbonDelta).toFixed(1)} kg CO₂ ${carbonDelta <= 0 ? "less" : "more"} than this plan.`;
+
   return (
     <section
       data-tour="metabolism-headline"
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 gap-y-2 rounded-panel border border-line bg-well px-5 py-3"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 rounded-panel border border-line bg-well px-5 py-2.5"
     >
       <div className="min-w-0">
         <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-ink" aria-live="polite">
@@ -87,26 +102,22 @@ export function Headline({ planner }: { planner: Planner }) {
           )}
         </p>
         {savings && plan && (
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-ink-2">
-            <span>
-              The usual routine costs <span className="readout text-ink">£{savings.baselineCostGbp.toFixed(2)}</span> and emits{" "}
-              <span className="readout text-ink">{savings.baselineCarbonKg.toFixed(1)} kg</span>
-              {savings.baselineComfort !== undefined && (
-                <>
-                  {" "}
-                  at <span className="readout text-ink">{Math.round(savings.baselineComfort)}%</span> comfort
-                </>
-              )}
-              . This plan: <span className="readout text-ink">£{savings.plannedCostGbp.toFixed(2)}</span>,{" "}
-              <span className="readout text-ink">{savings.plannedCarbonKg.toFixed(1)} kg</span>.
-            </span>
-            <SourceBadge source={plan.source} size="tag" />
+          <div className="mt-1 truncate text-label text-ink-2">
+            Usual routine <span className="readout text-ink">£{savings.baselineCostGbp.toFixed(2)}</span>,{" "}
+            <span className="readout text-ink">{savings.baselineCarbonKg.toFixed(1)} kg</span>
+            {savings.baselineComfort !== undefined && (
+              <>
+                , <span className="readout text-ink">{Math.round(savings.baselineComfort)}%</span> comfort
+              </>
+            )}
+            . This plan <span className="readout text-ink">£{savings.plannedCostGbp.toFixed(2)}</span>,{" "}
+            <span className="readout text-ink">{savings.plannedCarbonKg.toFixed(1)} kg</span>.
           </div>
         )}
       </div>
 
       <div className="flex items-center gap-5">
-        <div data-tour="eco-slider" className="w-[21rem] min-w-0">
+        <div data-tour="eco-slider" className="w-[25rem] min-w-0">
           <div className="flex items-center gap-3">
             <PoundSterling className="size-4 shrink-0 text-ink-3" aria-hidden />
             <Slider
@@ -125,9 +136,30 @@ export function Headline({ planner }: { planner: Planner }) {
             <span className="readout text-ink-2">eco {eco.toFixed(1)}</span>
             <span>Greenest</span>
           </div>
+          <p data-tour="solver-line" className={cn("mt-0.5 flex min-h-5 items-center gap-2 text-meta", error ? "text-crit" : "text-ink-2")}>
+            {error ? (
+              <span className="truncate">{error}</span>
+            ) : plan ? (
+              <>
+                <Tooltip
+                  content={`${plan.solver.name}: ${formatNumber(plan.solver.variables)} variables${
+                    plan.solver.binaries !== undefined ? `, ${plan.solver.binaries} of them binary` : ""
+                  }, ${formatNumber(plan.solver.constraints)} constraints, solved in ${Math.round(plan.solver.timeMs)} ms.`}
+                >
+                  <span tabIndex={0} className="readout truncate">
+                    MILP · {formatNumber(plan.solver.variables)} variables · {solverSeconds(plan.solver.timeMs)} ·{" "}
+                    {solving ? "re-solving" : plan.solver.status}
+                  </span>
+                </Tooltip>
+                <SourceBadge source={plan.source} size="dot" />
+              </>
+            ) : (
+              <span>{solving ? "Solving the first plan" : ""}</span>
+            )}
+          </p>
         </div>
         <div className="flex flex-col items-stretch gap-1.5">
-          <Tooltip content={planner.canSwitchHeat ? "What heats the house in this plan" : NEEDS_ENGINE}>
+          <Tooltip content={planner.canSwitchHeat ? heatHint : NEEDS_ENGINE}>
             <span>
               <ToggleGroup
                 type="single"
@@ -138,10 +170,10 @@ export function Headline({ planner }: { planner: Planner }) {
                 onValueChange={(value) => value && planner.setHeat(value as typeof heat)}
               >
                 <ToggleGroupItem value="gas-boiler" className="text-meta">
-                  Gas boiler
+                  Gas boiler{heat !== "gas-boiler" && delta}
                 </ToggleGroupItem>
                 <ToggleGroupItem value="heat-pump" className="text-meta">
-                  Heat pump
+                  Heat pump{heat !== "heat-pump" && delta}
                 </ToggleGroupItem>
               </ToggleGroup>
             </span>
@@ -169,26 +201,6 @@ export function Headline({ planner }: { planner: Planner }) {
         </div>
       </div>
 
-      <p
-        data-tour="solver-line"
-        className={cn("col-span-2 flex min-h-5 flex-wrap items-center gap-x-2 text-meta", error ? "text-crit" : "text-ink-3")}
-      >
-        {error ? (
-          <span>{error}</span>
-        ) : plan ? (
-          <>
-            <span className="readout text-ink-2">
-              MILP · {formatNumber(plan.solver.variables)} variables
-              {plan.solver.binaries !== undefined && ` (${plan.solver.binaries} binary)`} ·{" "}
-              {formatNumber(plan.solver.constraints)} constraints · {solverSeconds(plan.solver.timeMs)} · {plan.solver.status}
-            </span>
-            <span>{plan.solver.name}</span>
-            {solving && <span className="text-ink-2">re-solving</span>}
-          </>
-        ) : (
-          <span>{solving ? "Solving the first plan" : ""}</span>
-        )}
-      </p>
     </section>
   );
 }

@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 import { SourceBadge } from "@/primitives";
 
 const SLOT_MS = 1_800_000;
-const GUTTER = "8.5rem";
+const GUTTER = "10.5rem";
+const TICKS = "2.25rem";
 const GLIDE: CSSProperties = { transitionDuration: "480ms", transitionTimingFunction: "var(--ease-instrument)" };
 
 function slotOf(iso: string, base: string): number {
@@ -43,6 +44,14 @@ function bandPath(low: number[], high: number[], y: (v: number) => number): stri
   return `${d}Z`;
 }
 
+function niceRange(low: number, high: number): [number, number] {
+  const span = Math.max(1e-6, high - low);
+  const pow = 10 ** Math.floor(Math.log10(span));
+  const unit = span / pow;
+  const step = (unit <= 2 ? 0.5 : unit <= 5 ? 1 : 2) * pow;
+  return [Math.floor(low / step) * step, Math.ceil(high / step) * step];
+}
+
 function niceMax(value: number): number {
   if (value <= 0) return 1;
   const pow = 10 ** Math.floor(Math.log10(value));
@@ -59,21 +68,29 @@ type RowProps = {
   style?: CSSProperties;
   children: ReactNode;
   tour?: string;
+  inline?: boolean;
 };
 
-function Row({ label, unit, readout, className, style, children, tour }: RowProps) {
+function Row({ label, unit, readout, className, style, children, tour, inline = false }: RowProps) {
   return (
     <div data-tour={tour} className={cn("flex min-h-0 items-stretch", className)} style={style}>
-      <div className="flex shrink-0 flex-col justify-center pr-3 leading-tight" style={{ width: GUTTER }}>
-        <span className="truncate text-label font-medium text-ink-2">{label}</span>
+      <div
+        className={cn("flex shrink-0 pr-3 leading-tight", inline ? "items-center justify-between gap-2" : "flex-col justify-center")}
+        style={{ width: GUTTER }}
+      >
+        <span className={cn("truncate font-medium text-ink-2", inline ? "text-meta" : "text-label")}>{label}</span>
         {(readout !== undefined || unit) && (
-          <span className="flex items-baseline gap-1 truncate">
-            {readout !== undefined && <span className="readout text-label font-medium text-ink">{readout}</span>}
+          <span className="flex shrink-0 items-baseline gap-1">
+            {readout !== undefined && (
+              <span className={cn("readout font-medium text-ink", inline ? "text-meta" : "text-label")}>{readout}</span>
+            )}
             {unit && <span className="text-meta text-ink-3">{unit}</span>}
           </span>
         )}
       </div>
-      <div className="relative min-w-0 flex-1">{children}</div>
+      <div className="relative min-w-0 flex-1" style={{ marginRight: TICKS }}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -87,8 +104,46 @@ function Plot({ max, min = 0, children, n }: { max: number; min?: number; n: num
         ))}
         {children}
       </svg>
-      <span className="readout pointer-events-none absolute top-0 right-1 text-meta leading-4 text-ink-3">{trim(max)}</span>
-      <span className="readout pointer-events-none absolute right-1 bottom-0 text-meta leading-4 text-ink-3">{trim(min)}</span>
+      <span className="readout pointer-events-none absolute top-0 left-full pl-1.5 text-meta leading-4 text-ink-3">{trim(max)}</span>
+      <span className="readout pointer-events-none absolute bottom-0 left-full pl-1.5 text-meta leading-4 text-ink-3">{trim(min)}</span>
+    </>
+  );
+}
+
+function LoadWindows({ loads, base, n, fill }: { loads: ScheduledLoad[]; base: string; n: number; fill: string }) {
+  return (
+    <>
+      {loads.map((load) => {
+        const width = load.durationMin / 30;
+        const clamp = (iso: string) => Math.max(0, Math.min(n - width, slotOf(iso, base)));
+        const moved = load.plannedStart !== load.baselineStart;
+        return (
+          <g key={load.appliance}>
+            {moved && (
+              <rect
+                x={clamp(load.baselineStart)}
+                y={0}
+                width={width}
+                height={100}
+                fill="none"
+                stroke="var(--ink-3)"
+                strokeWidth={1}
+                strokeDasharray="3 3"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+            <rect
+              x={0}
+              y={0}
+              width={width}
+              height={100}
+              fill={fill}
+              opacity={0.26}
+              style={{ transform: `translateX(${clamp(load.plannedStart)}px)`, transition: "transform 480ms var(--ease-instrument)" }}
+            />
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -124,7 +179,7 @@ function LoadBar({ load, base, n }: { load: ScheduledLoad; base: string; n: numb
       )}
       <span
         aria-hidden
-        className="absolute inset-y-1 rounded-tag border border-dashed border-ink-3"
+        className="absolute inset-y-0.5 rounded-tag border border-dashed border-ink-3"
         style={{ left: `${at(load.baselineStart)}%`, width: `${width}%` }}
       />
       <Tooltip
@@ -148,7 +203,7 @@ function LoadBar({ load, base, n }: { load: ScheduledLoad; base: string; n: numb
           data-slot-start={slotOf(load.plannedStart, base)}
           aria-label={`${load.label}, planned ${slotLabel(slotOf(load.plannedStart, base))}, usually ${slotLabel(slotOf(load.baselineStart, base))}. ${load.reason ?? ""}`}
           className={cn(
-            "absolute inset-y-1.5 rounded-tag transition-[left]",
+            "absolute inset-y-1 rounded-tag transition-[left]",
             load.flexible ? "bg-electricity" : "bg-[var(--chart-neutral)]",
           )}
           style={{ left: `${at(load.plannedStart)}%`, width: `${width}%`, ...GLIDE }}
@@ -185,14 +240,11 @@ function HeatStrip({
   );
 }
 
-function SourceLine({ label, source, detail }: { label: string; source: DataSource; detail?: string }) {
+function SourceLine({ source, detail }: { source: DataSource; detail?: string }) {
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span className="shrink-0 text-meta text-ink-3">{label}</span>
-      <SourceBadge source={source} size="tag" />
-      <span className="min-w-0 truncate text-meta text-ink-2" title={source.name}>
-        {detail ?? source.name}
-      </span>
+    <span className="flex min-w-0 items-center gap-1.5">
+      <SourceBadge source={source} size="dot" />
+      <span className="min-w-0 truncate text-meta text-ink-2">{detail ?? source.name}</span>
     </span>
   );
 }
@@ -218,18 +270,18 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
     const hasBand = plan.slots.every((s) => s.plannedP10Kw !== undefined && s.plannedP90Kw !== undefined);
     const p10 = hasBand ? plan.slots.map((s) => s.plannedP10Kw!) : null;
     const p90 = hasBand ? plan.slots.map((s) => s.plannedP90Kw!) : null;
-    const priceMin = Math.min(0, ...price);
-    const priceMax = niceMax(Math.max(...price));
-    const carbonMax = niceMax(Math.max(...carbon));
+    const [priceMin, priceMax] = niceRange(Math.min(...price), Math.max(...price));
+    const [carbonMin, carbonMax] = niceRange(Math.min(...carbon), Math.max(...carbon));
     const demandMax = niceMax(Math.max(...planned, ...baseline, ...(p90 ?? [])));
     const heatMax = Math.max(0.1, ...plan.heating.flatMap((h) => h.plannedKw ?? []), ...plan.heating.flatMap((h) => h.baselineKw ?? []));
     const tankMax = Math.max(0.1, ...(plan.hotWater?.plannedKw ?? []), ...(plan.hotWater?.baselineKw ?? []));
-    return { price, carbon, planned, baseline, p10, p90, priceMin, priceMax, carbonMax, demandMax, heatMax, tankMax };
+    return { price, carbon, planned, baseline, p10, p90, priceMin, priceMax, carbonMin, carbonMax, demandMax, heatMax, tankMax };
   }, [plan]);
 
   const scale = (min: number, max: number) => (v: number) => 100 - ((v - min) / (max - min || 1)) * 100;
   const roomName = (id: string) => rooms.find((room) => room.id === id)?.name ?? id;
   const demandForecast = market?.forecasts?.find((f) => f.unit === "kW");
+  const flexible = useMemo(() => plan.loads.filter((load) => load.flexible), [plan.loads]);
 
   const onMove = (event: React.MouseEvent) => {
     const rect = overlay.current?.getBoundingClientRect();
@@ -242,11 +294,11 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
     <div className="flex h-full min-h-0 flex-col gap-2">
       <div
         data-tour="day-planner"
-        className="scroll-quiet relative flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto"
+        className="scroll-quiet relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto"
         onMouseMove={onMove}
         onMouseLeave={() => setHover(null)}
       >
-        <Row label="Half-hour" readout={slotLabel(focus)} className="h-9 shrink-0">
+        <Row inline label={hover === null ? "Now" : "At cursor"} readout={slotLabel(focus)} className="h-8 shrink-0">
           {Array.from({ length: 9 }, (_, i) => i * 3).map((hour) => (
             <span
               key={hour}
@@ -256,7 +308,7 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
               )}
               style={{ left: `${(hour / 24) * 100}%` }}
             >
-              {String(hour).padStart(2, "0")}:00
+              {String(hour).padStart(2, "0")}
             </span>
           ))}
         </Row>
@@ -266,10 +318,11 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
           label="Price"
           unit="p/kWh"
           readout={slot?.priceP.toFixed(1)}
-          className="min-h-14 shrink"
-          style={{ flex: "4 1 4rem" }}
+          className="min-h-12 shrink"
+          style={{ flex: "5 1 4rem" }}
         >
           <Plot n={n} min={series.priceMin} max={series.priceMax}>
+            <LoadWindows loads={flexible} base={base} n={n} fill="var(--electricity)" />
             <path
               d={stepPath(series.price, scale(series.priceMin, series.priceMax))}
               fill="none"
@@ -286,12 +339,13 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
           label="Grid carbon"
           unit="g/kWh"
           readout={slot ? Math.round(slot.carbonG) : undefined}
-          className="min-h-12 shrink"
-          style={{ flex: "3 1 3.25rem" }}
+          className="min-h-10 shrink"
+          style={{ flex: "4 1 3rem" }}
         >
-          <Plot n={n} max={series.carbonMax}>
+          <Plot n={n} min={series.carbonMin} max={series.carbonMax}>
+            <LoadWindows loads={flexible} base={base} n={n} fill="var(--ink-2)" />
             <path
-              d={stepPath(series.carbon, scale(0, series.carbonMax))}
+              d={stepPath(series.carbon, scale(series.carbonMin, series.carbonMax))}
               fill="none"
               stroke="var(--ink-2)"
               strokeWidth={2}
@@ -306,8 +360,8 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
           label="Electricity"
           unit="kW planned"
           readout={slot?.plannedKw.toFixed(2)}
-          className="min-h-16 shrink"
-          style={{ flex: "5 1 4.75rem" }}
+          className="min-h-12 shrink"
+          style={{ flex: "5 1 4rem" }}
         >
           <Plot n={n} max={series.demandMax}>
             {series.p10 && series.p90 && (
@@ -316,8 +370,7 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
             <path
               d={stepPath(series.baseline, scale(0, series.demandMax))}
               fill="none"
-              stroke="var(--chart-truth)"
-              strokeOpacity={0.75}
+              stroke="var(--chart-neutral)"
               strokeWidth={1.5}
               strokeDasharray="4 3"
               vectorEffect="non-scaling-stroke"
@@ -339,12 +392,9 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
             <Row
               key={load.appliance}
               label={load.label}
-              readout={
-                load.plannedStart === load.baselineStart
-                  ? slotLabel(slotOf(load.plannedStart, base))
-                  : `${slotLabel(slotOf(load.baselineStart, base))} → ${slotLabel(slotOf(load.plannedStart, base))}`
-              }
-              className="h-10"
+              inline
+              readout={slotLabel(slotOf(load.plannedStart, base))}
+              className="h-7"
             >
               <span className="absolute inset-0 rounded-tag bg-[var(--chart-grid)] opacity-50" aria-hidden />
               <LoadBar load={load} base={base} n={n} />
@@ -357,9 +407,9 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
           )}
         </div>
 
-        <div data-tour="heating-strips" className="flex shrink-0 flex-col gap-1 border-t border-line-soft pt-1.5">
+        <div data-tour="heating-strips" className="flex shrink-0 flex-col gap-0.5 border-t border-line-soft pt-1.5">
           {plan.hotWater && (
-            <Row label="Hot water" readout={`${(plan.hotWater.plannedKw[focus] ?? 0).toFixed(1)}`} unit="kW" className="h-6 [&>div:first-child]:flex-row [&>div:first-child]:items-baseline [&>div:first-child]:justify-between [&>div:first-child]:gap-2">
+            <Row inline label="Hot water" readout={`${(plan.hotWater.plannedKw[focus] ?? 0).toFixed(1)} kW`} className="h-4">
               <HeatStrip planned={plan.hotWater.plannedKw} baseline={plan.hotWater.baselineKw} max={series.tankMax} />
             </Row>
           )}
@@ -367,9 +417,10 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
             <Tooltip key={heating.room} side="left" content={heating.reason ?? "Heating for this room"}>
               <div tabIndex={0} className="rounded-tag">
                 <Row
+                  inline
                   label={roomName(heating.room)}
                   readout={`${(heating.plannedC[focus] ?? 0).toFixed(1)}°`}
-                  className="h-6 [&>div:first-child]:flex-row [&>div:first-child]:items-baseline [&>div:first-child]:justify-between [&>div:first-child]:gap-2"
+                  className="h-4"
                 >
                   <HeatStrip
                     planned={heating.plannedKw ?? heating.plannedC.map(() => 0)}
@@ -383,7 +434,7 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
           ))}
         </div>
 
-        <div ref={overlay} className="pointer-events-none absolute inset-y-0 right-0" style={{ left: GUTTER }} aria-hidden>
+        <div ref={overlay} className="pointer-events-none absolute inset-y-0" style={{ left: GUTTER, right: TICKS }} aria-hidden>
           {nowFraction !== null && (
             <span data-tour="now-cursor" className="absolute inset-y-0 w-px bg-ink" style={{ left: `${nowFraction * 100}%` }}>
               <span className="readout absolute top-0 left-1/2 -translate-x-1/2 rounded-tag bg-ink px-1 text-meta leading-4 font-medium whitespace-nowrap text-ink-inverse">
@@ -400,33 +451,35 @@ export function DayPlanner({ plan, market }: { plan: DayPlan; market: MarketResp
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-line-soft pt-2 text-meta text-ink-2">
-        <LegendKey swatch={<span className="h-0.5 w-5 bg-electricity" />}>planned</LegendKey>
-        <LegendKey swatch={<span className="h-0 w-5 border-t-2 border-dashed border-ink-2" />}>usual routine</LegendKey>
-        <LegendKey swatch={<span className="h-3 w-5 bg-electricity opacity-25" />}>forecast P10 to P90</LegendKey>
-        <LegendKey swatch={<span className="h-3 w-5 rounded-tag border border-dashed border-ink-3" />}>usual slot</LegendKey>
-        <LegendKey swatch={<span className="h-3 w-5 bg-heat" />}>heating</LegendKey>
-        <LegendKey swatch={<span className="h-0.5 w-5 bg-ink" />}>room in use</LegendKey>
-        <LegendKey swatch={<span className="h-0.5 w-5 bg-[var(--chart-neutral)]" />}>usual timer</LegendKey>
+      <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1 border-t border-line-soft pt-2 text-label text-ink-2">
+        <span className="text-ink-3">Curves</span>
+        <span className="flex flex-wrap items-center gap-x-5">
+          <LegendKey swatch={<span className="h-0.5 w-6 bg-electricity" />}>planned</LegendKey>
+          <LegendKey swatch={<span className="h-0 w-6 border-t-2 border-dashed border-[var(--chart-neutral)]" />}>usual routine</LegendKey>
+          <LegendKey swatch={<span className="h-3.5 w-6 bg-electricity opacity-30" />}>forecast P10–P90, and where a load runs</LegendKey>
+        </span>
+        <span className="text-ink-3">Strips</span>
+        <span className="flex flex-wrap items-center gap-x-5">
+          <LegendKey swatch={<span className="h-3.5 w-6 rounded-tag border border-dashed border-ink-3" />}>usual slot</LegendKey>
+          <LegendKey swatch={<span className="h-3.5 w-6 bg-heat" />}>heating</LegendKey>
+          <LegendKey swatch={<span className="h-0.5 w-6 bg-ink" />}>room in use</LegendKey>
+          <LegendKey swatch={<span className="h-0.5 w-6 bg-[var(--chart-neutral)]" />}>usual timer</LegendKey>
+        </span>
       </div>
 
-      <div data-tour="plan-sources" className="grid shrink-0 grid-cols-3 gap-x-4 gap-y-1">
+      <div data-tour="plan-sources" className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
         {market ? (
           <>
-            <SourceLine
-              label="Prices"
-              source={market.priceSource}
-              detail={`Octopus ${market.product ?? "Agile"}, region ${market.region}`}
-            />
-            <SourceLine label="Carbon" source={market.carbonSource} detail="Carbon Intensity API" />
+            <SourceLine source={market.priceSource} detail={`Octopus ${market.product ?? "Agile"} · ${market.region}`} />
+            <SourceLine source={market.carbonSource} detail="Carbon Intensity API" />
             {demandForecast ? (
-              <SourceLine label="Forecast" source={demandForecast.source} detail={demandForecast.model} />
+              <SourceLine source={demandForecast.source} detail={`Demand forecast ${demandForecast.model.split("/").pop()}`} />
             ) : (
-              <SourceLine label="Plan" source={plan.source} />
+              <SourceLine source={plan.source} />
             )}
           </>
         ) : (
-          <SourceLine label="Plan" source={plan.source} />
+          <SourceLine source={plan.source} />
         )}
       </div>
     </div>

@@ -1,10 +1,10 @@
 import { Activity, CalendarClock } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ViewFrame } from "@/app/ViewFrame";
-import { useFlows } from "@/data";
+import { useFlows, usePeople } from "@/data";
 import { DOMAINS } from "@/design/tokens";
 import { cn } from "@/lib/utils";
-import { EmptyState, Panel } from "@/primitives";
+import { EmptyState, Panel, PersonChip } from "@/primitives";
 import { DayPlanner } from "./DayPlanner";
 import { Headline } from "./Headline";
 import { Sankey } from "./Sankey";
@@ -48,6 +48,8 @@ function FlowPanel() {
   useEffect(() => () => clearTimeout(clear.current), []);
 
   const rates = flows?.rates;
+  const people = usePeople();
+  const shares = (flows?.attribution ?? []).filter((share) => people.some((person) => person.id === share.person));
   const key = (value: number) => `${Math.max(2, Math.min(22, Math.round(value)))}px`;
 
   return (
@@ -105,6 +107,29 @@ function FlowPanel() {
           />
         )}
       </div>
+
+      {shares.length > 0 && (
+        <div data-tour="flow-people" className="flex shrink-0 items-center gap-x-4 border-t border-line-soft pt-2">
+          <span className="text-meta text-ink-3">Used by</span>
+          {shares.map((share) => {
+            const person = people.find((p) => p.id === share.person)!;
+            const kw = share.electricityKw + share.heatKw;
+            return (
+              <PersonChip
+                key={share.person}
+                person={person}
+                size="sm"
+                className="flex-1"
+                detail={
+                  <span className="readout">
+                    {kw.toFixed(2)} kW · £{share.costGbpPerH.toFixed(2)}/h
+                  </span>
+                }
+              />
+            );
+          })}
+        </div>
+      )}
 
       {rates && (
         <div data-tour="flow-rates" className="grid shrink-0 grid-cols-5 divide-x divide-line-soft border-t border-line-soft pt-2">

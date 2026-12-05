@@ -53,6 +53,7 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
   const target = useRef<Layout>({ nodes: [], links: [], pxPerKw: 0 });
   const size = useRef({ width: 0, height: 0, rem: 16 });
   const seeded = useRef(false);
+  const known = useRef<Set<string> | null>(null);
   const lastFrame = useRef(0);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
@@ -62,7 +63,7 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
   useEffect(() => {
     const { width, height, rem } = size.current;
     if (!graph || width === 0) return;
-    const labelRoom = 9.5 * rem;
+    const labelRoom = 11 * rem;
     const layout = layoutFlows(
       graph,
       enabled,
@@ -74,6 +75,9 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
     onScale?.(layout.pxPerKw);
     const now = performance.now();
     const born: string[] = [];
+    const active = new Set(graph.links.filter((link) => link.value > 0).flatMap((link) => [link.source, link.target]));
+    const before = known.current;
+    known.current = active;
 
     const seenNodes = new Set<string>();
     for (const node of layout.nodes) {
@@ -81,7 +85,7 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
       const live = nodes.current.get(node.id);
       if (!live || live.dying) {
         const mid = (node.y0 + node.y1) / 2;
-        const fresh = seeded.current && node.kind === "appliance";
+        const fresh = before !== null && !before.has(node.id) && node.kind === "appliance";
         if (fresh) born.push(node.id);
         nodes.current.set(node.id, {
           ...node,
@@ -91,6 +95,10 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
           dying: false,
         });
       } else {
+        if (before !== null && !before.has(node.id) && node.kind === "appliance") {
+          live.bornAt = now;
+          born.push(node.id);
+        }
         live.label = node.label;
         live.totals = node.totals;
         live.column = node.column;
@@ -217,12 +225,13 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
     const font = Math.round(0.8125 * rem);
     const lineHeight = Math.round(1.1 * rem);
     ctx.textBaseline = "middle";
-    const placed: { column: number; top: number; bottom: number }[] = [];
+    const placed: { left: number; right: number; top: number; bottom: number }[] = [];
+    const columnX = [...new Set(liveNodes.map((node) => Math.round(node.x0)))].sort((a, b) => a - b);
     const ordered = [...liveNodes].sort((a, b) => Number(b.bornAt > 0) - Number(a.bornAt > 0) || b.y1 - b.y0 - (a.y1 - a.y0));
 
     for (const node of liveNodes) {
-      const h = Math.max(1, node.y1 - node.y0);
-      ctx.fillStyle = node.kind === "person" || node.kind === "room" ? tokens.ink2 : node.kind === "sink" ? tokens.neutral : groupColor(tokens, node.group);
+      const h = Math.max(2, node.y1 - node.y0);
+      ctx.fillStyle = node.kind === "person" ? tokens.ink : node.kind === "room" ? tokens.ink2 : node.kind === "sink" ? tokens.line : groupColor(tokens, node.group);
       ctx.fillRect(node.x0, node.y0, node.x1 - node.x0, h);
       const fresh = node.bornAt > 0 && now - node.bornAt < NEW_MS;
       if (fresh || node === hoverNode) {
@@ -239,18 +248,35 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
       if (h < 1.5 && !forced) continue;
       const mid = (node.y0 + node.y1) / 2;
       const twoLines = h >= lineHeight * 2 - 2 || forced;
-      const blockHeight = twoLines ? lineHeight * 2 : lineHeight;
-      const top = Math.max(2, Math.min(height - blockHeight - 2, mid - blockHeight / 2));
-      const bottom = top + blockHeight;
-      const clash = placed.some((p) => p.column === node.column && top < p.bottom - 1 && bottom > p.top + 1);
-      if (clash && !forced) continue;
-      placed.push({ column: node.column, top, bottom });
-
+      const top = mid - lineHeight / 2;
+      const bottom = mid + lineHeight / 2;
       let x = node.x1 + 0.45 * rem;
+      const nextColumn = columnX.find((cx) => cx > node.x1 + 1);
+      const room = (nextColumn ?? width) - x - 0.4 * rem - (node.kind === "person" ? 1.7 * rem : 0);
+      let name = fresh ? `${node.label} on` : node.label;
+      const value = totalsText(node);
+      ctx.font = `${fresh ? 700 : 500} ${font}px ${tokens.fontSans}`;
+      while (name.length > 4 && ctx.measureText(name).width > room) name = `${name.slice(0, -2).trimEnd()}…`;
+      const nameWidth = ctx.measureText(name).width;
+      ctx.font = `400 ${font}px ${tokens.fontMono}`;
+      const valueWidth = ctx.measureText(value).width;
+      const stacked = twoLines || nameWidth + 0.45 * rem + valueWidth > room;
+      if (stacked && !twoLines && !forced) {
+        const spare = placed.some((p) => x < p.right && x + room > p.left && top - lineHeight / 2 < p.bottom && bottom + lineHeight / 2 > p.top);
+        if (spare) continue;
+      }
+      const boxHeight = stacked ? lineHeight * 2 : lineHeight;
+      const boxTop = Math.max(2, Math.min(height - boxHeight - 2, mid - boxHeight / 2));
+      const textWidth = stacked ? Math.max(nameWidth, valueWidth) : nameWidth + 0.45 * rem + valueWidth;
+      const box = { left: x - 4, right: x + textWidth + (node.kind === "person" ? 1.7 * rem : 0) + 4, top: boxTop, bottom: boxTop + boxHeight };
+      const clash = placed.some((p) => box.left < p.right && box.right > p.left && box.top < p.bottom - 1 && box.bottom > p.top + 1);
+      if (clash && !forced) continue;
+      placed.push(box);
+
       if (node.kind === "person") {
         const r = 0.62 * rem;
         const cx = x + r;
-        const cy = top + blockHeight / 2;
+        const cy = box.top + boxHeight / 2;
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fillStyle = tokens.person(node.id.replace("person:", ""));
@@ -262,24 +288,18 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
         x = cx + r + 0.4 * rem;
       }
       ctx.textAlign = "left";
-      const name = fresh ? `${node.label} on` : node.label;
-      const value = totalsText(node);
-      ctx.font = `${fresh ? 700 : 500} ${font}px ${tokens.fontSans}`;
-      const nameWidth = ctx.measureText(name).width;
-      ctx.font = `400 ${font}px ${tokens.fontMono}`;
-      const valueWidth = ctx.measureText(value).width;
-      const textWidth = twoLines ? Math.max(nameWidth, valueWidth) : nameWidth + 0.45 * rem + valueWidth;
       ctx.fillStyle = tokens.well;
-      ctx.globalAlpha = 0.78;
-      ctx.fillRect(x - 3, top, textWidth + 6, blockHeight);
+      ctx.globalAlpha = 0.8;
+      ctx.fillRect(x - 3, box.top, textWidth + 6, boxHeight);
       ctx.globalAlpha = 1;
-      ctx.font = `${fresh ? 700 : 500} ${font}px ${tokens.fontSans}`;
-      ctx.fillStyle = tokens.ink;
-      ctx.fillText(name, x, twoLines ? top + lineHeight / 2 : top + blockHeight / 2);
+      const quiet = node.kind === "sink";
+      ctx.font = `${fresh || node.kind === "person" ? 700 : quiet ? 400 : 500} ${font}px ${tokens.fontSans}`;
+      ctx.fillStyle = quiet ? tokens.ink3 : tokens.ink;
+      ctx.fillText(name, x, stacked ? box.top + lineHeight / 2 : box.top + boxHeight / 2);
       ctx.font = `400 ${font}px ${tokens.fontMono}`;
-      ctx.fillStyle = tokens.ink2;
-      if (twoLines) ctx.fillText(value, x, top + lineHeight * 1.5);
-      else ctx.fillText(value, x + nameWidth + 0.45 * rem, top + blockHeight / 2);
+      ctx.fillStyle = quiet ? tokens.ink3 : tokens.ink2;
+      if (stacked) ctx.fillText(value, x, box.top + lineHeight * 1.5);
+      else ctx.fillText(value, x + nameWidth + 0.45 * rem, box.top + boxHeight / 2);
     }
 
     const next: Hover | null = hoverNode
