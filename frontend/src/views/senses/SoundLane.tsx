@@ -97,7 +97,7 @@ export function SoundLane() {
               ))}
             </ul>
           ) : (
-            <p className="text-label text-ink-2">No sound event yet. Use the Door slam or Tap trigger above.</p>
+            <p className="text-label text-ink-2">No sound event yet.</p>
           )}
         </Stage>
       }

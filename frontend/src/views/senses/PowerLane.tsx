@@ -8,6 +8,7 @@ import { Lane, Meaning, ModelChip, Stage } from "./Lane";
 import { pretty, useSenses } from "./state";
 
 const SHORT: Record<string, string> = { washing_machine: "Washer" };
+const MAX_LISTED = 4;
 const WINDOW_MS = 10 * 60 * 1000;
 const IMPLIES_PERSON = new Set(["kettle", "toaster", "microwave", "hob", "oven", "tv", "console", "laptop", "shower", "hairdryer", "dishwasher", "washing_machine"]);
 
@@ -22,6 +23,11 @@ export function PowerLane() {
   const appliances = frame?.appliances ?? [];
   const running = appliances.filter((a) => a.on).sort((a, b) => b.estimateW - a.estimateW);
   const selected = appliances.find((a) => a.id === chosen) ?? running[0] ?? appliances[0];
+  const listed = useMemo(() => {
+    const rank = (a: (typeof appliances)[number]) => (a.id === selected?.id ? 0 : a.on ? 1 : 2);
+    const keep = new Set([...appliances].sort((a, b) => rank(a) - rank(b)).slice(0, MAX_LISTED));
+    return appliances.filter((a) => keep.has(a));
+  }, [appliances, selected?.id]);
   const estimate = useApplianceSeries(selected?.id ?? "", "estimate");
   const truth = useApplianceSeries(selected?.id ?? "", "truth");
 
@@ -69,8 +75,8 @@ export function PowerLane() {
         <Stage tour="senses-appliances" caption={selected ? `${pretty(selected.label)}, filled dot = on` : "Per appliance"} source={selected?.source}>
           {selected ? (
             <div className="grid h-full min-h-0 grid-cols-[6.5rem_minmax(0,1fr)] gap-3">
-              <div className="flex flex-col justify-center gap-0.5" role="radiogroup" aria-label="Appliance plotted">
-                {appliances.map((a) => (
+              <div className="flex min-h-0 flex-col justify-center gap-0.5 overflow-hidden" role="radiogroup" aria-label="Appliance plotted">
+                {listed.map((a) => (
                   <button
                     key={a.id}
                     role="radio"
@@ -88,6 +94,7 @@ export function PowerLane() {
                     <span className="sr-only">{a.on ? "on" : "off"}</span>
                   </button>
                 ))}
+                {appliances.length > listed.length && <span className="pl-2 text-meta text-ink-3">+{appliances.length - listed.length} more, off</span>}
               </div>
               <TimeSeries series={splitSeries} unit="W" windowMs={WINDOW_MS} yTicks={3} label={`${selected.label}: estimate against twin truth`} />
             </div>
@@ -105,7 +112,7 @@ export function PowerLane() {
             <span className="text-ink-2">Waiting for a signal.</span>
           ) : lead ? (
             <span>
-              {lead.label} on{IMPLIES_PERSON.has(lead.id) && leadRoom ? `, so someone is in the ${leadRoom.toLowerCase()}` : ", nobody needed for that"}
+              {SHORT[lead.id] ?? pretty(lead.label)} on{IMPLIES_PERSON.has(lead.id) && leadRoom ? `, so someone is in the ${leadRoom.toLowerCase()}` : ", nobody needed for that"}
             </span>
           ) : (
             <span>No appliance running</span>

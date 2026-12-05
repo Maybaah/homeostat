@@ -7,6 +7,7 @@ import { PersonChip } from "@/primitives";
 import { REPLAY_REASON, useSenses, useSupports } from "./state";
 
 const PLAN_REM = 10;
+const MAX_WIDTH_REM = 12.5;
 
 function Disc({ person, truth }: { person: { id: string; name: string; color?: string }; truth?: boolean }) {
   const color = personColor(person);
@@ -42,6 +43,8 @@ export function MiniPlan({ person, onError }: { person: string | null; onError: 
   }, [rooms]);
   const width = Math.max(1, ...rooms.map((r) => r.plan.x + r.plan.w));
   const height = Math.max(1, ...rooms.map((r) => r.plan.y + r.plan.h));
+  const naturalWidth = ((PLAN_REM * width) / height) * floors.length + 0.75 * Math.max(0, floors.length - 1);
+  const planHeight = PLAN_REM * Math.min(1, MAX_WIDTH_REM / naturalWidth);
   const selected = people.find((p) => p.id === person);
   const probs = person ? beliefs[person]?.probs : undefined;
 
@@ -88,7 +91,7 @@ export function MiniPlan({ person, onError }: { person: string | null; onError: 
     <div className="flex gap-3" title={canMove ? undefined : REPLAY_REASON}>
       {floors.map(([floor, floorRooms]) => (
         <div key={floor} className="flex flex-col gap-1">
-          <div className="relative" style={{ height: `${PLAN_REM}rem`, width: `${(PLAN_REM * width) / height}rem` }}>
+          <div className="relative" style={{ height: `${planHeight}rem`, width: `${(planHeight * width) / height}rem` }}>
             {floorRooms.map((room) => {
               const p = probs?.[room.id] ?? 0;
               const narrow = room.plan.w / room.plan.h < 0.45;

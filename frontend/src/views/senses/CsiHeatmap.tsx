@@ -83,7 +83,7 @@ export function CsiHeatmap({ window: win }: { window?: CsiWindow }) {
           <span aria-label="low amplitude">−</span>
           <span className="flex h-2.5 overflow-hidden rounded-[2px] border border-line">
             {rampStops("var(--radio)").map((background) => (
-              <span key={background} className="w-2" style={{ background }} />
+              <span key={background} className="w-1.5" style={{ background }} />
             ))}
           </span>
           <span aria-label="high amplitude">+</span>

@@ -110,16 +110,18 @@ export function ModelChip({ module, fallbackName, latencyMs, tour }: { module?: 
         stub && "hatch border-dashed",
       )}
     >
-      <p className="line-clamp-2 text-label leading-tight font-semibold text-ink">{module.label}</p>
+      <p className="line-clamp-2 shrink-0 text-label leading-tight font-semibold text-ink">{module.label}</p>
       {stub && <p className="text-meta leading-tight text-ink">Stub: no trained model behind this output.</p>}
+      <div className="flex min-h-0 flex-col gap-1 overflow-hidden">
       {metrics.map((key, i) => (
-        <p key={key} className="flex flex-wrap items-baseline gap-x-2 leading-tight">
+        <p key={key} className="flex shrink-0 flex-wrap items-baseline gap-x-2 leading-tight">
           <span className={cn("readout text-ink", i === 0 ? "text-readout-sm" : "text-label")}>{metricValue(key, module.card!.metrics[key])}</span>
           <span className="text-meta text-ink-2">{METRIC_LABEL[key] ?? key}</span>
         </p>
       ))}
+      </div>
       {!stub && metrics.length === 0 && <p className="text-meta text-ink-2">{module.kind === "model" ? "No measured metrics published." : "Signal processing, nothing trained."}</p>}
-      <div className="mt-auto flex items-center justify-between gap-2 pt-0.5">
+      <div className="mt-auto flex shrink-0 items-center justify-between gap-2 pt-0.5">
         <span className="readout truncate text-meta text-ink-3">{latency !== undefined ? formatLatency(latency) : ""}</span>
         <SourceBadge source={module.source} size="dot" />
       </div>
@@ -129,9 +131,9 @@ export function ModelChip({ module, fallbackName, latencyMs, tour }: { module?: 
 
 export function Meaning({ children, detail, tour }: { children: ReactNode; detail?: ReactNode; tour?: string }) {
   return (
-    <div data-tour={tour} className="flex h-full min-h-0 min-w-0 flex-col justify-center gap-1.5">
-      <div className="text-title leading-snug font-semibold text-ink">{children}</div>
-      {detail && <div className="text-meta text-ink-2">{detail}</div>}
+    <div data-tour={tour} className="flex h-full min-h-0 min-w-0 flex-col justify-center gap-1.5 overflow-hidden">
+      <div className="shrink-0 text-title leading-snug font-semibold text-ink">{children}</div>
+      {detail && <div className="min-h-0 overflow-hidden text-meta text-ink-2">{detail}</div>}
     </div>
   );
 }
