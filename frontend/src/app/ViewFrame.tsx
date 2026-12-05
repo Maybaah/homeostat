@@ -12,7 +12,7 @@ export type ViewFrameProps = {
 export function ViewFrame({ view, actions, children, className }: ViewFrameProps) {
   const info = VIEWS.find((v) => v.id === view)!;
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 p-4">
+    <div className="flex h-full min-h-[40rem] flex-col gap-3 p-4">
       <header className="flex min-h-10 shrink-0 items-baseline gap-4">
         <h1 className="shrink-0 text-view font-[650] tracking-[-0.01em] text-ink">{info.label}</h1>
         <p className="min-w-0 flex-1 truncate text-body text-ink-2">{info.purpose}</p>

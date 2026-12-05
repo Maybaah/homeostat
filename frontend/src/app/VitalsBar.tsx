@@ -1,5 +1,5 @@
 import { Box, CircleCheck, CircleDashed, Cpu, History, Moon, Pause, Play, Route, Sun, TriangleAlert, Unplug, type LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -165,18 +165,13 @@ function ThemeToggle() {
 
 function TourButton() {
   const { active, start, stop } = useTour();
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && useTour.getState().active) stop();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [stop]);
   return (
-    <Button variant={active ? "primary" : "outline"} onClick={active ? stop : start} aria-pressed={active}>
-      <Route />
-      {active ? "End tour" : "Tour"}
-    </Button>
+    <Tooltip content={active ? "End the guided tour (Esc)" : "Eight steps through the product, with the scene set for each"}>
+      <Button variant={active ? "primary" : "outline"} onClick={active ? stop : start} aria-pressed={active} data-tour-toggle>
+        <Route />
+        {active ? "End tour" : "Tour"}
+      </Button>
+    </Tooltip>
   );
 }
 
