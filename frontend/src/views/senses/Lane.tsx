@@ -1,0 +1,144 @@
+import type { DataSource, ModuleInfo } from "@hackathon418/shared";
+import { ChevronRight, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { Link } from "react-router";
+import { DOMAINS, type Domain } from "@/design/tokens";
+import { formatLatency } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { SourceBadge } from "@/primitives";
+import { moduleHref } from "@/trace/navigation";
+
+export const LANE_GRID =
+  "grid grid-cols-[6.5rem_minmax(0,1.35fr)_1rem_minmax(0,1fr)_1rem_minmax(0,1.9fr)_1rem_minmax(0,1.15fr)] gap-x-2";
+
+const STEPS = ["Raw signal", "Model", "Inference", "What the home learns"];
+
+export function LaneHeader() {
+  return (
+    <div className={cn(LANE_GRID, "items-center px-3 py-2")}>
+      <span />
+      {STEPS.map((step, i) => (
+        <span key={step} className="contents">
+          {i > 0 && <ChevronRight className="size-4 text-ink-3" aria-hidden />}
+          <span className="truncate text-label font-semibold text-ink-2">{step}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export type LaneProps = {
+  domain: Domain;
+  icon: LucideIcon;
+  name: string;
+  tour: string;
+  control?: ReactNode;
+  raw: ReactNode;
+  model: ReactNode;
+  inference: ReactNode;
+  meaning: ReactNode;
+};
+
+function Arrow() {
+  return <ChevronRight className="size-4 self-center text-ink-3" aria-hidden />;
+}
+
+export function Lane({ domain, icon: Icon, name, tour, control, raw, model, inference, meaning }: LaneProps) {
+  return (
+    <section data-tour={tour} aria-label={`${name} lane`} className={cn(LANE_GRID, "min-h-0 border-t border-line px-3 py-2.5")}>
+      <div className="flex min-w-0 flex-col gap-2 border-l-4 pl-2.5" style={{ borderColor: `var(${DOMAINS[domain].cssVar})` }}>
+        <h2 className="flex items-center gap-1.5 text-title font-semibold text-ink">
+          <Icon className="size-5 shrink-0" aria-hidden />
+          {name}
+        </h2>
+        {control}
+      </div>
+      {raw}
+      <Arrow />
+      {model}
+      <Arrow />
+      {inference}
+      <Arrow />
+      {meaning}
+    </section>
+  );
+}
+
+export function Stage({ caption, source, children, className, tour }: { caption?: ReactNode; source?: DataSource; children: ReactNode; className?: string; tour?: string }) {
+  return (
+    <div data-tour={tour} className="flex min-h-0 min-w-0 flex-col gap-1.5">
+      {(caption || source) && (
+        <div className="flex min-h-6 items-center gap-2">
+          <span className="min-w-0 flex-1 truncate text-meta text-ink-2">{caption}</span>
+          {source && <SourceBadge source={source} size="tag" />}
+        </div>
+      )}
+      <div className={cn("min-h-0 flex-1", className)}>{children}</div>
+    </div>
+  );
+}
+
+const METRIC_ORDER = ["accuracy", "macroF1", "clipAccuracy", "clipMacroF1", "f1", "maeW", "f1Online", "syntheticMaeBpm"];
+const METRIC_LABEL: Record<string, string> = {
+  accuracy: "held-out accuracy",
+  macroF1: "macro-F1",
+  clipAccuracy: "clip accuracy",
+  clipMacroF1: "clip macro-F1",
+  f1: "on/off F1",
+  f1Online: "on/off F1, live",
+  maeW: "error, W (MAE)",
+  syntheticMaeBpm: "error, bpm (MAE)",
+};
+
+function metricValue(key: string, value: number): string {
+  if (key === "maeW") return value.toFixed(1);
+  return Math.abs(value) < 10 ? value.toFixed(2) : value.toFixed(0);
+}
+
+export function ModelChip({ module, fallbackName, latencyMs, tour }: { module?: ModuleInfo; fallbackName?: string; latencyMs?: number; tour?: string }) {
+  if (!module) {
+    return (
+      <div data-tour={tour} className="flex h-full min-h-0 flex-col justify-center rounded-panel border border-dashed border-line px-3 py-2">
+        <p className="text-label font-semibold text-ink">{fallbackName ?? "No model yet"}</p>
+        <p className="text-meta text-ink-2">Its card appears when the engine registers the module.</p>
+      </div>
+    );
+  }
+  const stub = module.status === "stub";
+  const metrics = module.card ? METRIC_ORDER.filter((key) => module.card!.metrics[key] !== undefined).slice(0, 2) : [];
+  const latency = latencyMs ?? (module.stats.calls > 0 ? module.stats.avgLatencyMs : undefined);
+  return (
+    <Link
+      to={moduleHref(module.id)}
+      data-tour={tour}
+      title="Open the full model card"
+      className={cn(
+        "flex h-full min-h-0 flex-col gap-1 overflow-hidden rounded-panel border border-line-strong bg-raised px-3 py-2 transition-colors duration-100 hover:bg-hover",
+        stub && "hatch border-dashed",
+      )}
+    >
+      <p className="line-clamp-2 text-label leading-tight font-semibold text-ink">{module.label}</p>
+      {stub && <p className="text-meta leading-tight text-ink">Stub: no trained model behind this output.</p>}
+      {metrics.map((key, i) => (
+        <p key={key} className="flex flex-wrap items-baseline gap-x-2 leading-tight">
+          <span className={cn("readout text-ink", i === 0 ? "text-readout-sm" : "text-label")}>{metricValue(key, module.card!.metrics[key])}</span>
+          <span className="text-meta text-ink-2">{METRIC_LABEL[key] ?? key}</span>
+        </p>
+      ))}
+      {!stub && metrics.length === 0 && <p className="text-meta text-ink-2">{module.kind === "model" ? "No measured metrics published." : "Signal processing, nothing trained."}</p>}
+      <div className="mt-auto flex items-center justify-between gap-2 pt-0.5">
+        <span className="readout truncate text-meta text-ink-3">{latency !== undefined ? formatLatency(latency) : ""}</span>
+        <SourceBadge source={module.source} size="dot" />
+      </div>
+    </Link>
+  );
+}
+
+export function Meaning({ children, detail, tour }: { children: ReactNode; detail?: ReactNode; tour?: string }) {
+  return (
+    <div data-tour={tour} className="flex h-full min-h-0 min-w-0 flex-col justify-center gap-1.5">
+      <div className="text-title leading-snug font-semibold text-ink">{children}</div>
+      {detail && <div className="text-meta text-ink-2">{detail}</div>}
+    </div>
+  );
+}

@@ -3,9 +3,6 @@ import {
   useAudioEvents,
   useFlows,
   useHardware,
-  useLatestCsi,
-  useLatestPowerFrame,
-  useMethods,
   useModules,
   usePeople,
   usePlan,
@@ -16,24 +13,7 @@ import { Placeholder } from "./Placeholder";
 
 export { HomeView } from "./home/HomeView";
 
-export function SensesView() {
-  const csi = useLatestCsi();
-  const power = useLatestPowerFrame();
-  const audio = useAudioEvents();
-  const methods = useMethods();
-  return (
-    <Placeholder
-      view="senses"
-      plan="Three live lanes, Wi-Fi CSI, power and sound, each drawn as raw signal, model, inference and what it tells the home, with the sensing-method toggles."
-      feeds={[
-        { hook: "useLatestCsi()", value: csi ? `${csi.subcarriers} x ${csi.samples}, ${csi.inference.activity.label}` : "none" },
-        { hook: "useLatestPowerFrame()", value: power ? `${Math.round(power.aggregateW)} W` : "none" },
-        { hook: "useAudioEvents()", value: `${audio.length} events` },
-        { hook: "useMethods()", value: methods ? Object.entries(methods).filter(([, on]) => on).map(([m]) => m).join(", ") : "none" },
-      ]}
-    />
-  );
-}
+export { SensesView } from "./senses/SensesView";
 
 export function PeopleView() {
   const people = usePeople();
