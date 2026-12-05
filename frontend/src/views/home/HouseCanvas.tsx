@@ -267,6 +267,9 @@ const RoomShape = memo(function RoomShape({ room, box, rx, t, rem, light, tempC,
       <text x={cx} y={nameY} textAnchor="middle" className={narrow ? "text-meta font-semibold select-none" : "text-label font-semibold select-none"} fill={occupied || selected || light > 0 ? "var(--ink)" : "var(--ink-2)"}>
         {room.name}
       </text>
+      {t > 0 && (prob !== null || tempC !== undefined) && (
+        <rect x={cx - 1.9 * rem} y={subY - 0.95 * rem} width={3.8 * rem} height={1.3 * rem} rx={3} fill="var(--well)" opacity={t} />
+      )}
       <text x={cx} y={subY} textAnchor="middle" className="readout text-meta select-none" fill="var(--ink-2)" stroke="var(--well)" strokeWidth={4 * t} paintOrder="stroke">
         {prob !== null ? `${Math.round(prob * 100)}%` : tempC !== undefined ? `${tempC.toFixed(1)}°C` : ""}
       </text>

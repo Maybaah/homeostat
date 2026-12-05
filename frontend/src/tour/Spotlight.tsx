@@ -113,7 +113,8 @@ export function Spotlight({ spots }: { spots: TourSpot[] }) {
   const bottom = box.top + box.height;
   const right = box.left + box.width;
   const above = box.top >= 34;
-  const fromRight = box.left > vw * 0.6;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const fromRight = box.left + (label.length * 0.62 + 1.5) * rem > vw;
 
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-40" aria-hidden data-tour-spotlight={label}>
