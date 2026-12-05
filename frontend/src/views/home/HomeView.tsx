@@ -189,7 +189,7 @@ export function HomeView() {
     ? `The engine refused: ${error}`
     : (notice ??
       (!sensing
-        ? "No sensors anywhere: nobody is located and nothing reacts. Pick a room and add a sensing method."
+        ? "No sensors: nobody is located and nothing reacts. Add a sensing method to a room."
         : mistaken
           ? `The home has ${mistaken.name} ${beliefs[mistaken.id].room === "away" ? "out of the house" : `in the ${roomName(beliefs[mistaken.id].room).toLowerCase()}`}, the twin says ${truth[mistaken.id].room === "away" ? "out of the house" : `the ${roomName(truth[mistaken.id].room).toLowerCase()}`}.`
           : canMove

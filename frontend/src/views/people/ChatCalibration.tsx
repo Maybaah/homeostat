@@ -15,11 +15,13 @@ const UNIT: Record<ComfortDimension, string> = { temperature: "°C", light: "%",
 const summaryOf = (summary: { tempC: number; light: number; volume: number }, d: ComfortDimension): number =>
   d === "temperature" ? summary.tempC : percent(d === "light" ? summary.light : summary.volume);
 
+const bare = (value: number, unit: string): string => formatTarget(value, unit).replace(unit, "");
+
 export type ChatResult = { response: FeedbackResponse; text: string; targetBefore?: number; targetAfter?: number } | null;
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="min-w-0">
+    <div className="shrink-0 whitespace-nowrap">
       <p className="text-meta text-ink-2">{label}</p>
       <p className="readout flex items-center gap-1.5 text-label text-ink">{children}</p>
     </div>
@@ -51,6 +53,7 @@ export function ChatCalibration({
 }) {
   const [text, setText] = useState("");
   const [settled, setSettled] = useState(true);
+  const [sent, setSent] = useState("");
   const response = result?.response;
   const traceId = response?.traceId;
   useEffect(() => {
@@ -67,11 +70,12 @@ export function ChatCalibration({
     const clean = value.trim();
     if (!clean || busy || blocked) return;
     onSend(clean);
+    setSent(clean);
     setText("");
   };
 
   return (
-    <section className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_minmax(0,0.9fr)] rounded-panel border border-line bg-well" data-tour="people-chat">
+    <section className="grid min-w-0 grid-cols-[minmax(0,0.95fr)_minmax(0,1.6fr)_minmax(0,0.8fr)] rounded-panel border border-line bg-well" data-tour="people-chat">
       <div className="flex min-w-0 flex-col gap-2 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-title font-semibold text-ink">Tell the home</h2>
@@ -104,7 +108,8 @@ export function ChatCalibration({
             value={text}
             onChange={(e) => setText(e.target.value)}
             disabled={blocked !== null}
-            placeholder={speaker ? `As ${speaker.name}, ${whereabouts}` : "Say how it feels"}
+            placeholder="How does it feel?"
+            title={speaker ? `Speaking as ${speaker.name}, ${whereabouts}` : undefined}
             aria-label="What to tell the home"
             maxLength={120}
             data-tour="people-chat-input"
@@ -129,7 +134,12 @@ export function ChatCalibration({
       </div>
 
       <div className="flex min-w-0 flex-col gap-2 border-l border-line-soft px-4 py-3" data-tour="people-chat-result" data-trace={traceId ?? ""}>
-        {!response || !intent ? (
+        {busy ? (
+          <>
+            <h3 className="text-label font-semibold text-ink">Working out what “{sent}” means</h3>
+            <p className="text-label text-ink-2">The engine asks Gemini through the Worker first and falls back to its own parser when that is not running.</p>
+          </>
+        ) : !response || !intent ? (
           <>
             <h3 className="text-label font-semibold text-ink">What the home understood</h3>
             <p className="text-label text-ink-2">Nothing sent yet. Say how it feels and the parsed intent, the nudge to the preference vector and the new target appear here.</p>
@@ -142,7 +152,7 @@ export function ChatCalibration({
                 parsed by {intent.parser === "gemini" ? "Gemini" : "the local parser"}
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-3" data-intent={`${intent.person}:${intent.dimension}:${intent.direction}`}>
+            <div className="flex flex-wrap gap-x-6 gap-y-1" data-intent={`${intent.person}:${intent.dimension}:${intent.direction}`}>
               <Fact label="Who">{subject ? <PersonChip person={subject} size="sm" /> : intent.person}</Fact>
               <Fact label="About">{intent.dimension}</Fact>
               <Fact label="Wants it">{DIRECTION[intent.dimension][intent.direction > 0 ? 1 : 0]}</Fact>
@@ -159,30 +169,30 @@ export function ChatCalibration({
                 />
                 <p className="text-meta text-ink-3">vector, lines = before</p>
               </div>
-              <div className="grid min-w-0 flex-1 grid-cols-3 gap-x-4 gap-y-1">
+              <div className="grid min-w-0 flex-1 grid-cols-[auto_auto] justify-start gap-x-6 gap-y-1">
                 {response.idealBefore !== undefined && response.idealAfter !== undefined && (
                   <Fact label="Ideal here">
-                    {formatTarget(response.idealBefore, response.unit ?? UNIT[intent.dimension])}
-                    <ArrowRight className="size-4 text-ink-3" />
+                    {bare(response.idealBefore, response.unit ?? UNIT[intent.dimension])}
+                    <ArrowRight className="size-4 shrink-0 text-ink-3" />
                     {formatTarget(response.idealAfter, response.unit ?? UNIT[intent.dimension])}
                   </Fact>
                 )}
                 {result.targetBefore !== undefined && result.targetAfter !== undefined && (
                   <Fact label="Room target">
-                    {formatTarget(result.targetBefore, UNIT[intent.dimension])}
-                    <ArrowRight className="size-4 text-ink-3" />
+                    {bare(result.targetBefore, UNIT[intent.dimension])}
+                    <ArrowRight className="size-4 shrink-0 text-ink-3" />
                     {formatTarget(result.targetAfter, UNIT[intent.dimension])}
                   </Fact>
                 )}
                 <Fact label="Usually likes">
-                  {formatTarget(summaryOf(response.before.summary, intent.dimension), UNIT[intent.dimension])}
-                  <ArrowRight className="size-4 text-ink-3" />
+                  {bare(summaryOf(response.before.summary, intent.dimension), UNIT[intent.dimension])}
+                  <ArrowRight className="size-4 shrink-0 text-ink-3" />
                   {formatTarget(summaryOf(response.after.summary, intent.dimension), UNIT[intent.dimension])}
                 </Fact>
                 {response.measured !== undefined && <Fact label="Room is now">{formatTarget(response.measured, response.unit ?? UNIT[intent.dimension])}</Fact>}
                 <Fact label="Confidence">
                   {Math.round(response.before.confidence * 100)}%
-                  <ArrowRight className="size-4 text-ink-3" />
+                  <ArrowRight className="size-4 shrink-0 text-ink-3" />
                   {Math.round(response.after.confidence * 100)}%
                 </Fact>
               </div>
@@ -199,6 +209,7 @@ export function ChatCalibration({
 
       <div className="flex min-h-0 min-w-0 flex-col border-l border-line-soft px-4 py-3" data-tour="people-history">
         <h3 className="text-label font-semibold text-ink">{speaker ? `What ${speaker.name} has taught it` : "Update history"}</h3>
+        {speaker && <p className="text-meta text-ink-2">{speaker.name} is {whereabouts} now</p>}
         <ul className="scroll-quiet mt-1 max-h-[8.5rem] min-h-0 flex-1 overflow-y-auto">
           {updates.length === 0 && <li className="text-label text-ink-2">Nothing yet. Each message is kept here with what it changed.</li>}
           {updates.map((update, i) => {
@@ -206,7 +217,7 @@ export function ChatCalibration({
             return (
               <li key={`${update.t}-${i}`} className="flex items-baseline gap-2 border-t border-line-soft py-1 first:border-t-0">
                 <span className="readout shrink-0 text-meta text-ink-3">{formatClockShort(update.t)}</span>
-                <span className="min-w-0 flex-1 truncate text-label text-ink" title={update.text}>
+                <span className="min-w-0 flex-1 text-label leading-tight text-ink">
                   {update.text ? `“${update.text}”` : `${DIRECTION[update.dimension][update.direction > 0 ? 1 : 0]}`}
                 </span>
                 <span className="readout shrink-0 text-meta text-ink-2">{formatDelta(delta, UNIT[update.dimension])}</span>

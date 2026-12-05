@@ -267,7 +267,7 @@ const RoomShape = memo(function RoomShape({ room, box, rx, t, rem, light, tempC,
       <text x={cx} y={nameY} textAnchor="middle" className={narrow ? "text-meta font-semibold select-none" : "text-label font-semibold select-none"} fill={occupied || selected || light > 0 ? "var(--ink)" : "var(--ink-2)"}>
         {room.name}
       </text>
-      <text x={cx} y={subY} textAnchor="middle" className="readout text-meta select-none" fill="var(--ink-2)">
+      <text x={cx} y={subY} textAnchor="middle" className="readout text-meta select-none" fill="var(--ink-2)" stroke="var(--well)" strokeWidth={4 * t} paintOrder="stroke">
         {prob !== null ? `${Math.round(prob * 100)}%` : tempC !== undefined ? `${tempC.toFixed(1)}°C` : ""}
       </text>
       {shown.map((output, i) => {
@@ -449,6 +449,34 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
     }, {}),
   );
 
+  const edgeMarks = edges.map((edge) => {
+          const quad = edgeQuad(layout, edge, t);
+          if (!quad) return null;
+          const adjacent = layout.edgeAdjacent[edge.id];
+          const d = `M${quad.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("L")}`;
+          const label = edge.via === "stairs" ? "stairs" : null;
+          const mid = { x: (quad[1].x + quad[2].x) / 2, y: (quad[1].y + quad[2].y) / 2 };
+          return (
+            <g key={edge.id} data-edge={edge.id}>
+              <path
+                d={d}
+                fill="none"
+                stroke={adjacent ? (t < 0.5 ? "var(--ink)" : "var(--ink-2)") : "var(--ink-2)"}
+                strokeWidth={adjacent ? lerp(edge.via === "open" ? 3 : 5, 2, t) : 2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray={edge.via === "stairs" ? "2 6" : edge.via === "open" && t > 0.5 ? "10 6" : undefined}
+                opacity={adjacent ? lerp(edge.via === "open" ? 0.55 : 0.9, 0.8, t) : 0.8}
+              />
+              {label && (
+                <text x={mid.x} y={mid.y - 0.45 * rem} textAnchor="middle" className="text-meta select-none" fill="var(--ink-3)">
+                  {label}
+                </text>
+              )}
+            </g>
+          );
+        });
+
   return (
     <div ref={wrap} className="relative h-full w-full select-none" data-tour="home-house" data-morph={t.toFixed(2)}>
       <svg ref={svg} width={size.w} height={size.h} viewBox={`0 0 ${size.w} ${size.h}`} className="block" role="img" aria-label="The house: rooms, doors and where each person is believed to be">
@@ -465,6 +493,8 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
             {floor.label}
           </text>
         ))}
+
+        {t >= 0.5 && edgeMarks}
 
         {rooms.map((room) => {
           const box = roomBox(layout, room.id, t);
@@ -495,33 +525,7 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
           );
         })}
 
-        {edges.map((edge) => {
-          const quad = edgeQuad(layout, edge, t);
-          if (!quad) return null;
-          const adjacent = layout.edgeAdjacent[edge.id];
-          const d = `M${quad.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("L")}`;
-          const label = edge.via === "stairs" ? "stairs" : null;
-          const mid = { x: (quad[1].x + quad[2].x) / 2, y: (quad[1].y + quad[2].y) / 2 };
-          return (
-            <g key={edge.id} data-edge={edge.id}>
-              <path
-                d={d}
-                fill="none"
-                stroke={adjacent ? (t < 0.5 ? "var(--ink)" : "var(--ink-2)") : "var(--ink-2)"}
-                strokeWidth={adjacent ? lerp(edge.via === "open" ? 3 : 5, 2, t) : 2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray={edge.via === "stairs" ? "2 6" : edge.via === "open" && t > 0.5 ? "10 6" : undefined}
-                opacity={adjacent ? lerp(edge.via === "open" ? 0.55 : 0.9, 0.8, t) : 0.8}
-              />
-              {label && (
-                <text x={mid.x} y={mid.y - 0.45 * rem} textAnchor="middle" className="text-meta select-none" fill="var(--ink-3)">
-                  {label}
-                </text>
-              )}
-            </g>
-          );
-        })}
+        {t < 0.5 && edgeMarks}
 
         {(["unknown", "away"] as const).map((id) => {
           const box = layout.trays[id];
@@ -563,13 +567,14 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
             markerEnd={`url(#head-${person.id})`}
           />
         ))}
-        {arrowLabels.map((group) => {
+        {arrowLabels.map((group, index) => {
           const dots = group.people.length * 0.8 * rem;
           const text = `${Math.round(group.prob * 100)}% in ${formatEta(group.etaS)}`;
           const width = dots + (text.length * 0.5 + 1.1) * rem;
           const side = width / 2 + 0.7 * rem;
           const inGraph = { x: group.along.x - (group.vertical ? side : 0), y: group.along.y - (group.vertical ? 0 : 1.5 * rem) };
-          const at = lerpPt(group.near, inGraph, t);
+          const stack = arrowLabels.filter((other, j) => j < index && other.key.split(">")[0] === group.key.split(">")[0]).length;
+          const at = lerpPt({ x: group.near.x, y: group.near.y + stack * 1.75 * rem }, { x: inGraph.x, y: inGraph.y + stack * 1.75 * rem }, t);
           return (
             <g
               key={group.key}

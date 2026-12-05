@@ -98,7 +98,7 @@ function formatOutput(output: RoomOutput): string {
   return "on";
 }
 
-const shortNeed = (need: string): string => need.replace(/\s*\(.*?\)/g, "").replace(/^a light, radiator, speaker or TV$/, "an output");
+const shortNeed = (need: string): string => need.replace(/\s*\(.*?\)/g, "").replace(/^a light, radiator, speaker or TV$/, "an output").replace(/^presence sensing$/, "presence");
 
 function unlockedWith(skill: SkillDefinition, tokens: Set<string>): boolean {
   return skill.requires.every((req) => req.anyOf.some((token) => tokens.has(token)));
@@ -276,7 +276,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
   const [hover, setHover] = useState<{ col: "in" | "skill" | "out"; id: string } | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const [delta, setDelta] = useState<number | null>(null);
-  const burstBase = useRef<number | null>(null);
+  const burstBase = useRef<{ iq: number; at: number } | null>(null);
   const burstTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(burstTimer.current), []);
   const baseline = useRef<{ room: string; unlocked: Set<string>; iq: number; loaded: boolean } | null>(null);
@@ -289,9 +289,10 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
   const unlockedKey = skills.filter((s) => s.unlocked).map((s) => s.id).join(",");
 
   useEffect(() => {
+    if (!intelligence) return;
     const now = new Set(unlockedKey ? unlockedKey.split(",") : []);
     const prev = baseline.current;
-    baseline.current = { room: room.id, unlocked: now, iq, loaded: intelligence !== undefined };
+    baseline.current = { room: room.id, unlocked: now, iq, loaded: true };
     if (!prev || prev.room !== room.id || !prev.loaded) {
       clearTimeout(burstTimer.current);
       burstBase.current = null;
@@ -302,9 +303,11 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
     const gained = [...now].filter((id) => !prev.unlocked.has(id));
     const lost = [...prev.unlocked].some((id) => !now.has(id));
     if (gained.length === 0 && !lost) return;
-    burstBase.current ??= prev.iq;
+    const at = performance.now();
+    if (!burstBase.current || at - burstBase.current.at > 1500) burstBase.current = { iq: prev.iq, at };
+    burstBase.current.at = at;
     setFresh((current) => new Set([...current].filter((id) => now.has(id)).concat(gained)));
-    setDelta(iq - burstBase.current);
+    setDelta(iq - burstBase.current.iq);
     clearTimeout(burstTimer.current);
     burstTimer.current = setTimeout(() => {
       burstBase.current = null;
@@ -312,7 +315,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
       setDelta(null);
     }, 6000);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [room.id, unlockedKey]);
+  }, [room.id, unlockedKey, intelligence === undefined]);
 
   const layoutKey = `${inputs.map((i) => i.id).join()}|${outputs.map((o) => `${o.id}${o.on}`).join()}|${skills.map((k) => `${k.id}${k.unlocked}${k.active}${k.missing.length}`).join()}|${[...fresh].join()}`;
   useLayoutEffect(() => {
@@ -350,7 +353,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
   }, [catalog]);
 
   const isHot = (kind: "in" | "skill" | "out", inputIndex: number, skillIndex: number, outputIndex: number): boolean => {
-    if (!hover) return fresh.has(skills[skillIndex]?.id ?? "");
+    if (!hover) return fresh.size <= 3 && fresh.has(skills[skillIndex]?.id ?? "");
     if (hover.col === "skill") return skills[skillIndex]?.id === hover.id;
     if (hover.col === "in") return kind !== "out" && inputs[inputIndex]?.id === hover.id;
     return kind !== "in" && outputs[outputIndex]?.id === hover.id;
@@ -530,7 +533,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
               );
             })}
           </ul>
-          <Links from={ys.in} to={ys.skill} height={ys.h} links={inLinks} active={hover !== null || fresh.size > 0} />
+          <Links from={ys.in} to={ys.skill} height={ys.h} links={inLinks} active={hover !== null || (fresh.size > 0 && fresh.size <= 3)} />
           <ul data-tour="home-skills" data-col="skill">
             {skills.map((skill) => (
               <Row key={skill.id} hot={hotSkills.has(skill.id)} fresh={fresh.has(skill.id)} onHover={(on) => setHover(on ? { col: "skill", id: skill.id } : null)}>
@@ -552,7 +555,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
               </Row>
             ))}
           </ul>
-          <Links from={ys.skill} to={ys.out} height={ys.h} links={outLinks} active={hover !== null || fresh.size > 0} />
+          <Links from={ys.skill} to={ys.out} height={ys.h} links={outLinks} active={hover !== null || (fresh.size > 0 && fresh.size <= 3)} />
           <ul data-tour="home-outputs" data-col="out">
             {outputs.length === 0 && (
               <li className="px-2 py-2 text-label text-ink-2">
