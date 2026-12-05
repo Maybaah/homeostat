@@ -1,0 +1,129 @@
+{
+  "test": {
+    "mpjpeMm": 134.6,
+    "pck@50mm": 30.0,
+    "pck@100mm": 52.9,
+    "pck@150mm": 69.1
+  },
+  "meanPoseBaseline": {
+    "mpjpeMm": 124.2,
+    "pck@50mm": 34.3,
+    "pck@100mm": 58.9,
+    "pck@150mm": 71.0
+  },
+  "perAction": {
+    "A01": {
+      "model": 114.8,
+      "meanPose": 110.8
+    },
+    "A02": {
+      "model": 108.3,
+      "meanPose": 91.8
+    },
+    "A03": {
+      "model": 122.5,
+      "meanPose": 121.3
+    },
+    "A04": {
+      "model": 117.4,
+      "meanPose": 106.3
+    },
+    "A05": {
+      "model": 122.3,
+      "meanPose": 114.0
+    },
+    "A06": {
+      "model": 132.2,
+      "meanPose": 130.2
+    },
+    "A07": {
+      "model": 127.6,
+      "meanPose": 80.5
+    },
+    "A08": {
+      "model": 99.3,
+      "meanPose": 90.4
+    },
+    "A09": {
+      "model": 172.6,
+      "meanPose": 151.7
+    },
+    "A10": {
+      "model": 198.0,
+      "meanPose": 160.1
+    },
+    "A11": {
+      "model": 105.7,
+      "meanPose": 88.2
+    },
+    "A12": {
+      "model": 200.3,
+      "meanPose": 156.8
+    },
+    "A13": {
+      "model": 98.3,
+      "meanPose": 96.4
+    },
+    "A14": {
+      "model": 132.5,
+      "meanPose": 110.5
+    },
+    "A15": {
+      "model": 134.3,
+      "meanPose": 123.6
+    },
+    "A16": {
+      "model": 137.4,
+      "meanPose": 120.6
+    },
+    "A17": {
+      "model": 127.2,
+      "meanPose": 108.9
+    },
+    "A18": {
+      "model": 119.8,
+      "meanPose": 120.6
+    },
+    "A19": {
+      "model": 221.0,
+      "meanPose": 232.9
+    },
+    "A20": {
+      "model": 122.7,
+      "meanPose": 122.1
+    },
+    "A21": {
+      "model": 120.1,
+      "meanPose": 122.8
+    },
+    "A22": {
+      "model": 136.5,
+      "meanPose": 132.6
+    },
+    "A23": {
+      "model": 132.8,
+      "meanPose": 127.0
+    },
+    "A24": {
+      "model": 131.4,
+      "meanPose": 135.7
+    },
+    "A25": {
+      "model": 144.5,
+      "meanPose": 152.1
+    },
+    "A26": {
+      "model": 125.3,
+      "meanPose": 110.4
+    },
+    "A27": {
+      "model": 128.9,
+      "meanPose": 134.2
+    }
+  },
+  "onnxMaxAbsDiff": 7.599592208862305e-07,
+  "trainFrames": 24057,
+  "testFrames": 8019,
+  "trainSeconds": 561.8,
+  "device": "cuda"
+}
