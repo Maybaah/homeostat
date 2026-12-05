@@ -267,10 +267,10 @@ export function ConflictStage({
 
   return (
     <section className="flex min-h-0 min-w-0 flex-col rounded-panel border border-line bg-well" data-tour="people-conflict" data-room={stage.room} data-dimension={stage.dimension} data-method={decision?.method ?? "none"}>
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-3 pb-2">
+      <header className="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-4 pt-3 pb-2">
         <h2 className="shrink-0 text-title font-semibold text-ink">The compromise</h2>
         <Select value={stage.room} onValueChange={(value) => onStage({ ...stage, room: value })}>
-          <SelectTrigger className="h-9 min-w-[10rem]" aria-label="Room" data-tour="people-room">
+          <SelectTrigger className="h-9 min-w-[9rem]" aria-label="Room" data-tour="people-room">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -290,7 +290,7 @@ export function ConflictStage({
         </ToggleGroup>
         <span className="flex-1" />
         <span className="flex items-center gap-2" data-tour="people-scenarios" title={scenarioBlocked ?? "Sets the twin to a scripted evening"}>
-          <span className="text-meta text-ink-2">Set the scene</span>
+          <span className="hidden text-meta text-ink-2 2xl:inline">Set the scene</span>
           <Button size="sm" disabled={scenarioBlocked !== null} onClick={() => onScenario("hoodie-day")} data-scenario="hoodie-day">
             Hoodie day
           </Button>

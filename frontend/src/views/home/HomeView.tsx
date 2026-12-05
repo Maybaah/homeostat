@@ -237,7 +237,7 @@ export function HomeView() {
         <header className="flex min-h-8 items-center gap-3 px-4 pt-3 pb-1">
           <h2 className="shrink-0 text-title font-semibold text-ink">Who is where</h2>
           <span className="flex-1" />
-          <span className="flex min-w-0 items-center gap-x-2.5 text-meta whitespace-nowrap text-ink-2">
+          <span className="flex min-w-0 items-center gap-x-2.5 overflow-hidden text-meta whitespace-nowrap text-ink-2">
             <span className="flex items-center gap-1">
               <LegendMark kind="belief" />
               believed
@@ -255,7 +255,8 @@ export function HomeView() {
               {selected ? `chance of ${selected.name}` : "light"}
             </span>
           </span>
-          <SourceBadge source={source} size="tag" />
+          <SourceBadge source={source} size="tag" className="max-2xl:hidden" />
+          <SourceBadge source={source} size="dot" className="2xl:hidden" />
         </header>
         <div className="min-h-0 flex-1">
           <HouseCanvas graph={graph} selectedRoom={room.id} selectedPerson={personId} canMove={canMove} onSelectRoom={setRoomId} onSelectPerson={selectPerson} onMove={move} />

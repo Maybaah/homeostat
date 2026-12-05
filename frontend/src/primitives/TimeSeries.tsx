@@ -130,7 +130,11 @@ export function TimeSeries({
       ctx.font = font;
       ctx.textBaseline = "middle";
       ctx.lineWidth = 1;
-      for (const tick of y.ticks(yTicks)) {
+      const ticks = y.ticks(yTicks);
+      const tickGap = ticks.length > 1 ? Math.abs(y(ticks[1]) - y(ticks[0])) : Infinity;
+      const every = Math.max(1, Math.ceil((1.05 * rem) / tickGap));
+      for (const [i, tick] of ticks.entries()) {
+        if (i % every !== 0) continue;
         const py = Math.round(y(tick)) + 0.5;
         ctx.strokeStyle = tokens.grid;
         ctx.setLineDash([]);

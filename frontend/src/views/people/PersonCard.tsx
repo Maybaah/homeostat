@@ -31,7 +31,7 @@ export function PersonCard({ person, roomName, source, previousLatent, onChanged
   const where = belief && belief.room !== "unknown" ? roomName(belief.room) : "not located";
 
   return (
-    <article className="flex min-h-0 min-w-0 flex-col justify-between gap-2 rounded-panel border border-line bg-well px-4 py-3" data-tour={`people-card-${person.id}`}>
+    <article className="flex min-h-0 min-w-0 flex-col justify-between gap-2 rounded-panel border border-line bg-well px-4 py-3 [@media(max-height:800px)]:gap-1 [@media(max-height:800px)]:py-2" data-tour={`people-card-${person.id}`}>
       <header className="flex items-center gap-3">
         <PersonChip person={person} size="lg" showName={false} />
         <div className="min-w-0 flex-1 leading-tight">
@@ -45,8 +45,8 @@ export function PersonCard({ person, roomName, source, previousLatent, onChanged
           </p>
         </div>
         <div className="flex flex-col items-end" title="The preference vector the comfort model learns for this person">
-          <VectorGlyph values={person.prefs.latent} before={previousLatent} color={personColor(person)} label={`${person.name}'s preference vector`} className="h-12 w-auto" />
-          <span className="text-meta text-ink-3">preference vector</span>
+          <VectorGlyph values={person.prefs.latent} before={previousLatent} color={personColor(person)} label={`${person.name}'s preference vector`} className="h-12 w-auto [@media(max-height:800px)]:h-8" />
+          <span className="text-meta text-ink-3 [@media(max-height:800px)]:hidden">preference vector</span>
         </div>
       </header>
 
@@ -72,7 +72,7 @@ export function PersonCard({ person, roomName, source, previousLatent, onChanged
           value={person.clothing.label}
           disabled={!canEdit}
           aria-label={`What ${person.name} is wearing`}
-          className="h-9 min-w-0 flex-1 justify-between px-1.5 whitespace-nowrap"
+          className="h-9 min-w-0 flex-1 justify-between px-1.5 whitespace-nowrap [@media(max-height:800px)]:h-8"
           onValueChange={(label) => {
             const next = options.find((c) => c.label === label);
             if (next) void run(() => engine.patch(`/people/${person.id}`, { clothing: { label: next.label, clo: next.clo } })).then(onChanged);

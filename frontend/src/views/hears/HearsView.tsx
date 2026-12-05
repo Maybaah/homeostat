@@ -68,7 +68,7 @@ function ListenPanel() {
       <div data-tour="hears-spectrogram" className="relative min-h-0 flex-1">
         <MelSpectrogram seconds={10} />
         {(idle || loading) && (
-          <div className="absolute inset-x-0 top-0 bottom-6 flex flex-col items-start justify-center gap-3 rounded-[3px] bg-well/90 px-6">
+          <div className="absolute inset-x-0 top-0 bottom-6 flex flex-col items-start justify-center gap-3 rounded-[3px] bg-well/90 px-6 [@media(max-height:800px)]:bottom-0 [@media(max-height:800px)]:gap-2">
             {loading ? (
               <div className="w-full max-w-md" role="status">
                 <p className="text-title font-semibold text-ink">Loading the sound model into this tab</p>
@@ -96,7 +96,7 @@ function ListenPanel() {
                     <p className="max-w-[52ch] text-label text-ink-2">{problem.body}</p>
                   </div>
                 ) : (
-                  <p className="text-title font-semibold text-ink">Let the home hear this room</p>
+                  <p className="text-title font-semibold text-ink [@media(max-height:800px)]:hidden">Let the home hear this room</p>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="primary" size="lg" disabled={starting} onClick={() => void audioSession.enableMicrophone()} data-tour="hears-mic">
@@ -110,7 +110,7 @@ function ListenPanel() {
                     </Button>
                   )}
                 </div>
-                <Privacy className="max-w-[62ch]" />
+                <Privacy className="max-w-[62ch] [@media(max-height:800px)]:max-w-none [@media(max-height:800px)]:text-meta" />
               </>
             )}
           </div>
@@ -306,7 +306,7 @@ function RoomPicker() {
   return (
     <label className="flex items-center gap-2 text-label text-ink-2" data-tour="hears-room">
       This laptop is in
-      <Select value={room ?? undefined} onValueChange={(next) => audioSession.setRoom(next)} disabled={rooms.length === 0}>
+      <Select value={room ?? ""} onValueChange={(next) => audioSession.setRoom(next)} disabled={rooms.length === 0}>
         <SelectTrigger className="min-w-40" aria-label="Room this laptop is in">
           <SelectValue placeholder="a room" />
         </SelectTrigger>

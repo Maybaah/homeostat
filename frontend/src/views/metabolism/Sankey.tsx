@@ -48,6 +48,25 @@ export type SankeyProps = {
   onNewNodes?: (ids: string[]) => void;
 };
 
+const SHORT_LABELS: [RegExp, string][] = [
+  [/^always-on.*/i, "Always-on"],
+  [/^washing machine$/i, "Washer"],
+  [/^hot water cylinder$/i, "Cylinder"],
+  [/^electric (.+)$/i, "$1"],
+  [/^(.+) room$/i, "$1"],
+];
+
+// A narrow column gets the housemate's short word for the thing before any ellipsis.
+function shortLabel(label: string): string {
+  for (const [pattern, short] of SHORT_LABELS) {
+    if (pattern.test(label)) {
+      const next = label.replace(pattern, short);
+      return next.charAt(0).toUpperCase() + next.slice(1);
+    }
+  }
+  return label;
+}
+
 export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
   const nodes = useRef(new Map<string, LiveNode>());
   const links = useRef(new Map<string, LiveLink>());
@@ -262,6 +281,10 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
       let name = fresh ? `${node.label} on` : node.label;
       const value = totalsText(node);
       ctx.font = `${fresh ? 700 : 500} ${font}px ${tokens.fontSans}`;
+      if (ctx.measureText(name).width > room) {
+        const short = shortLabel(node.label);
+        if (short !== node.label) name = fresh ? `${short} on` : short;
+      }
       while (name.length > 4 && ctx.measureText(name).width > room) name = `${name.slice(0, -2).trimEnd()}…`;
       const nameWidth = ctx.measureText(name).width;
       ctx.font = `400 ${font}px ${tokens.fontMono}`;
@@ -351,18 +374,20 @@ export function Sankey({ graph, enabled, onScale, onNewNodes }: SankeyProps) {
           ))}
         </div>
       )}
-      <table className="sr-only">
-        <caption>Flows right now</caption>
-        <tbody>
-          {summary.map((link) => (
-            <tr key={link.key} data-flow={link.key}>
-              <td>{link.sourceLabel}</td>
-              <td>{link.targetLabel}</td>
-              <td>{formatFlow(link.value, link.unit)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>Flows right now</caption>
+          <tbody>
+            {summary.map((link) => (
+              <tr key={link.key} data-flow={link.key}>
+                <td>{link.sourceLabel}</td>
+                <td>{link.targetLabel}</td>
+                <td>{formatFlow(link.value, link.unit)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
