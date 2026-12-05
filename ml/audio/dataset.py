@@ -76,3 +76,24 @@ def fsd50k_clips():
 
 def all_clips():
     return esc50_clips() + fsd50k_clips()
+
+
+def extra_clips():
+    """Second FSD50K pull (fetch_fsd50k_extra.py); split 'fa' is non-target audio kept out of training and tuning."""
+    path = FSD / "extra.csv"
+    if not path.exists():
+        return []
+    out = []
+    with open(path, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            folder = "dev" if r["role"] == "train" else "eval"
+            wav = FSD / "clips" / folder / f"{r['fname']}.wav"
+            if not wav.exists():
+                continue
+            if r["role"] == "fa":
+                cls, split = ("speech" if r["class"] == "fa:Speech" else "other"), "fa"
+            else:
+                cls = FSD_MAP[r["class"]]
+                split = "test" if r["role"] == "test" else ("val" if r["split"] == "val" else "train")
+            out.append(Clip(f"fsd50k:{r['fname']}", wav, cls, split, "FSD50K", r["class"], r["license"]))
+    return out

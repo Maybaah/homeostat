@@ -84,9 +84,15 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 - Selection: clips whose ground-truth labels map to the home-event classes (Water_tap_and_faucet, Sink, Bathtub, Fill, Pour, Drip, Boiling, Slam, Door, Thump_and_thud, Shatter, Alarm, Speech, household "other" labels) plus Freesound-tag matches for fridge, washing machine, kettle, smoke alarm and beep; capped per class, clips <= 2.6 MB.
 - Path: `data/raw/fsd50k/clips/{dev,eval}/<fname>.wav`. Demo clips derived from CC0 / CC BY eval clips are in `frontend/public/audio-samples/` with attribution in `LICENSES.md` there.
 
+## FSD50K second pull (audio, owner: audio agent)
+
+- Source and licence: as above (Zenodo record 4060432, per-clip Freesound licences: 403 CC0, 323 CC BY 3.0, 65 CC BY-NC 3.0, 18 Sampling+), pulled by `ml/audio/fetch_fsd50k_extra.py` with the same range-request reader.
+- Size: 809 clips, 0.51 GB, 7 minutes of downloading. List with role, labels, licence, uploader and byte size in `data/raw/fsd50k/extra.csv`, SHA-256 `02cdf45caac7780bcefc3bc32f452ccbdc011170acd52168da63687bcf6778d0`.
+- Content: weak classes for training (dev: 160 door slam, 149 thump/impact, 100 appliance beep, 81 drip), the same classes added to the held-out set (eval: 50 door, 60 impact, 15 drip, 4 beep), and 190 non-target eval clips (60 music, 50 speech, 35 applause, 35 crowd, 10 cheering, none carrying a target label) used only to count false alarms per hour. No further fridge clips exist in FSD50K under the fridge/refrigerator/freezer tags (all were already in the first pull).
+
 ## DESED, SINS (audio)
 
-- Not downloaded (see `docs/decisions/audio.md`): FSD50K + ESC-50 already covered every class within budget.
+- Not downloaded. DESED's real recordings are distributed as YouTube IDs and its synthetic soundbank is largely FSD50K/Freesound material we already pull directly; SINS (DCASE 2018 task 5) is a 4-channel activity corpus whose zips are several GB each and labels activities, not events. Both would share Zenodo's per-IP rate limit with the FSD50K pull inside a 15-minute window. Domestic background for room simulation comes from ESC-50 background categories and FSD50K household "other" clips instead (split-disjoint pools, see `ml/audio/embed_room.py`).
 
 ## YAMNet weights (audio)
 
