@@ -8,6 +8,7 @@ import { formatClock, formatCount, formatLatency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PersonChip, SourceBadge, StageMark } from "@/primitives";
 import { getTraceEvent, useTraceBuffer } from "./buffer";
+import { prefersReducedMotion } from "@/app/settings";
 import { CausalChain } from "./CausalChain";
 import { dataFacts } from "./chain";
 
@@ -212,7 +213,9 @@ export function TraceExplorer({ selectedId, onSelect, onOpenModule, className }:
     if (index < 0) return;
     pendingScroll.current = null;
     const top = index * viewport.row;
-    if (top < el.scrollTop || top + viewport.row > el.scrollTop + el.clientHeight) el.scrollTop = Math.max(0, top - viewport.row);
+    if (top < el.scrollTop || top + viewport.row > el.scrollTop + el.clientHeight) {
+      el.scrollTo({ top: Math.max(0, top - viewport.row), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }
   }, [selectedId, rows, viewport.row]);
 
   const pending = useMemo(() => {

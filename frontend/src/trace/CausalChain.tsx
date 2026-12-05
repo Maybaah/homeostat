@@ -175,6 +175,8 @@ export function CausalChain({ traceId, selectedId, onSelect, density = "full", f
   const at = new Map(layout.placed.map((p) => [p.node.event.id, p]));
   const firstCause = layout.xs.find((c) => c.depth < 0);
   const firstEffect = layout.xs.find((c) => c.depth > 0);
+  const order = [...new Set(layout.placed.map((p) => p.x))].sort((a, b) => a - b);
+  const stepDelay = (x: number) => `${Math.max(0, order.indexOf(x)) * 60}ms`;
 
   return (
     <div
@@ -187,7 +189,7 @@ export function CausalChain({ traceId, selectedId, onSelect, density = "full", f
       }}
       className={cn("scroll-quiet min-h-0 overflow-auto", className)}
     >
-      <div className="relative" style={{ width: `${layout.width}rem`, height: `${layout.height}rem` }}>
+      <div key={chain.rootId} className="relative" style={{ width: `${layout.width}rem`, height: `${layout.height}rem` }}>
         <svg aria-hidden className="absolute inset-0 size-full text-ink-3" viewBox={`0 0 ${layout.width} ${layout.height}`} preserveAspectRatio="none">
           {chain.links.map((link) => {
             const from = at.get(link.from);
@@ -199,7 +201,7 @@ export function CausalChain({ traceId, selectedId, onSelect, density = "full", f
             const y2 = to.y + size.h / 2;
             const bend = Math.max(0.6, (x2 - x1) / 2);
             return (
-              <g key={`${link.from}>${link.to}`}>
+              <g key={`${link.from}>${link.to}`} className="fade-enter" style={{ animationDelay: stepDelay(to.x) }}>
                 <path
                   d={`M${x1},${y1} C${x1 + bend},${y1} ${x2 - bend},${y2} ${x2 - 0.35},${y2}`}
                   fill="none"
@@ -229,7 +231,12 @@ export function CausalChain({ traceId, selectedId, onSelect, density = "full", f
           )}
         </div>
         {layout.placed.map(({ node, x, y }) => (
-          <div key={node.event.id} className="absolute" style={{ left: `${x}rem`, top: `${y}rem`, width: `${size.w}rem`, height: `${size.h}rem` }}>
+          <div
+            key={node.event.id}
+            data-chain-step={order.indexOf(x)}
+            className="view-enter absolute"
+            style={{ left: `${x}rem`, top: `${y}rem`, width: `${size.w}rem`, height: `${size.h}rem`, animationDelay: stepDelay(x) }}
+          >
             <StepCard node={node} compact={size.compact} selected={node.event.id === selectedId} onSelect={select} />
           </div>
         ))}

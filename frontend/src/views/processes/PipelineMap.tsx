@@ -123,17 +123,59 @@ export function PipelineMap({
     [model.signature, size],
   );
 
+  const nodeById = useMemo(() => new Map(model.nodes.map((n) => [n.id, n])), [model.nodes]);
   const counts = useMemo(() => new Map(model.edges.map((e) => [`${e.from}>${e.to}`, e.count])), [model.edges]);
   const focus = hovered ?? selectedId;
   const related = useMemo(() => {
     if (!focus) return null;
-    const set = new Set<string>([focus]);
-    for (const e of model.edges) {
-      if (e.from === focus) set.add(e.to);
-      if (e.to === focus) set.add(e.from);
-    }
-    return set;
+    const nodes = new Set<string>([focus]);
+    const edges = new Set<string>();
+    const walk = (from: "from" | "to", to: "from" | "to") => {
+      const queue = [focus];
+      const seen = new Set(queue);
+      while (queue.length > 0) {
+        const id = queue.pop()!;
+        for (const e of model.edges) {
+          if (e[from] !== id) continue;
+          edges.add(`${e.from}>${e.to}`);
+          nodes.add(e[to]);
+          if (!seen.has(e[to])) {
+            seen.add(e[to]);
+            queue.push(e[to]);
+          }
+        }
+      }
+    };
+    walk("to", "from");
+    walk("from", "to");
+    return { nodes, edges };
   }, [focus, model.edges]);
+
+  const onArrow = (event: React.KeyboardEvent) => {
+    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!dir || !layout || event.altKey || event.ctrlKey || event.metaKey) return;
+    const active = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("[data-module]")?.dataset.module;
+    const from = layout.nodes.get(active ?? "") ?? (selectedId ? layout.nodes.get(selectedId) : undefined);
+    if (!from) return;
+    const cx = from.x + from.w / 2;
+    const cy = from.y + from.h / 2;
+    let best: { id: string; score: number } | null = null;
+    for (const box of layout.nodes.values()) {
+      if (box.id === from.id) continue;
+      const dx = box.x + box.w / 2 - cx;
+      const dy = box.y + box.h / 2 - cy;
+      const along = dx * dir[0] + dy * dir[1];
+      const across = Math.abs(dx * dir[1]) + Math.abs(dy * dir[0]);
+      if (along < 4) continue;
+      const score = along + across * 3;
+      if (!best || score < best.score) best = { id: box.id, score };
+    }
+    if (!best) return;
+    event.preventDefault();
+    const next = [...(frame.current?.querySelectorAll<HTMLElement>("[data-module]") ?? [])].find((el) => el.dataset.module === best.id);
+    next?.focus();
+    if (selectedId) onSelect(nodeById.get(best.id)?.echoOf ?? best.id);
+  };
 
   const samples = useRef(new Map<string, Float32Array>());
   const marks = useRef<Mark[]>([]);
@@ -240,8 +282,6 @@ export function PipelineMap({
     };
   }, [draw]);
 
-  const nodeById = useMemo(() => new Map(model.nodes.map((n) => [n.id, n])), [model.nodes]);
-
   return (
     <div
       ref={frame}
@@ -250,6 +290,7 @@ export function PipelineMap({
       onClick={(e) => {
         if (e.target === e.currentTarget) onSelect(null);
       }}
+      onKeyDown={onArrow}
     >
       {layout && (
         <>
@@ -290,7 +331,7 @@ export function PipelineMap({
             {layout.edges
               .filter((edge) => edge.kind === "assumed")
               .map((edge) => (
-                <g key={edge.key} className="text-ink-3" opacity={related ? 0.3 : 0.6}>
+                <g key={edge.key} className="text-ink-3 transition-opacity duration-[120ms] ease-instrument" style={{ opacity: related ? 0.2 : 0.6 }}>
                   <path d={edge.d} fill="none" stroke="currentColor" strokeWidth={1.25} strokeDasharray="2 4" />
                   {edge.arrow && <Arrow arrow={edge.arrow} className="fill-current" />}
                 </g>
@@ -298,9 +339,14 @@ export function PipelineMap({
             {layout.edges
               .filter((edge) => edge.kind === "observed")
               .map((edge) => {
-                const active = !!focus && (edge.from === focus || edge.to === focus);
+                const active = related?.edges.has(edge.key) ?? false;
                 return (
-                  <g key={edge.key} className={active ? "text-ink" : "text-ink-3"} opacity={related && !active ? 0.25 : 1}>
+                  <g
+                    key={edge.key}
+                    data-edge-active={active || undefined}
+                    className={cn("transition-[opacity,color] duration-[120ms] ease-instrument", active ? "text-ink" : "text-ink-3")}
+                    style={{ opacity: related && !active ? 0.15 : 1 }}
+                  >
                     <path
                       data-edge={edge.key}
                       d={edge.d}
@@ -325,7 +371,7 @@ export function PipelineMap({
                 box={box}
                 oneLine={box.h < layout.rem * 3.2}
                 selected={(node.echoOf ?? box.id) === selectedId}
-                dimmed={!!related && !related.has(box.id)}
+                dimmed={!!related && !related.nodes.has(node.echoOf ?? box.id) && !related.nodes.has(box.id)}
                 onSelect={onSelect}
                 onHover={setHovered}
               />
