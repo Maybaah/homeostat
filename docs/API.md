@@ -338,3 +338,71 @@ Repeated identical feedback converges.
 
 `comfort.thermal` (model, dataset, card from `engine/artifacts/comfort/card.json`), `comfort.levels` (synthetic:
 documented defaults learned from interaction), `comfort.conflict` (algorithm), `comfort.parser` (io).
+
+## Hardware (`homeostat/hardware`)
+
+Device-facing routes (`register`, `ingest/*`, `camera/frame`) require the header `X-Homeostat-Key` when the engine runs
+with env `HOMEOSTAT_KEY`; without it (dev) they are open. UI routes never need the key. The registry (ids, kinds, labels,
+rooms, firmware, IP) persists in `data/hardware/devices.json` (env `HOMEOSTAT_HARDWARE_STATE`, empty string = memory
+only). A device is `online` while it posts, `offline` after 15 s of silence (cameras: 200 s), `calibrating` during a BLE
+walk. `ratePerMin` counts readings over the last 60 s. The mode switch is the core's `POST /engine/mode`.
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| POST | `/hardware/register` | `RegisterDeviceRequest` `{id?, kind, label?, room?, firmware?, capabilities?, ip?, simulated?}` | `RegisterDeviceResponse`; 409 if the id exists with another kind |
+| GET | `/hardware/devices` | | `HardwareDevicesResponse` (status, `firstSeen`, `lastSeen`, `readings`, `ratePerMin`, `lastReading` summary, `room`, `ip`, `firmware`, `source`) |
+| GET / PATCH / DELETE | `/hardware/devices/{id}` | PATCH `UpdateDeviceRequest` `{room?: string \| null, label?}` | `HardwareDevice` |
+| POST | `/hardware/ingest/{ble\|csi\|thermal\|motion\|power}` | one reading, a JSON array of readings, or `{device, ..., batch: [...]}` (fields of the outer object are inherited) | `IngestResponse`; 422 invalid (range, shape), 409 kind mismatch, 401 key |
+| POST | `/hardware/camera/frame` | raw JPEG/PNG body (max 4 MB); headers `X-Device-Id` (or `?device=`), optional `X-Trigger` (`boot`, `interval`, `door`, `button`, `manual`) | `CameraLatestResponse` |
+| GET | `/hardware/camera/latest?device=` | | `CameraLatestResponse` JSON; the JPEG itself with `Accept: image/*` or `?format=jpeg` |
+| GET | `/hardware/camera/latest.jpg?device=` | | JPEG bytes (404 before the first frame) |
+| GET | `/hardware/camera/stream?device=&max_s=600` | | MJPEG (`multipart/x-mixed-replace`), a part per new frame; usable as `<img src>` |
+| GET | `/hardware/camera/frames` | | last 8 frames' metadata |
+| POST | `/hardware/camera/capture?device=&flash=` | | asks a real camera at its registered IP for `GET /capture` now |
+| GET / POST | `/hardware/calibration` | POST `CalibrationRequest` `{person?, room, beacon?}` (start, or move the walker) | `CalibrationState` (`fingerprints[room][scanner room or id] = mean RSSI`) |
+| POST | `/hardware/calibration/stop` | | `CalibrationState`; also bus `hardware.calibration` |
+| GET | `/hardware/stats` | | `{emitted: {kind: count}, lastAt, devices, online, frames, keyRequired}` |
+
+### Ingest payloads (the contract with `firmware/` and `tools/sim-devices/`)
+
+`t` (ISO time) is optional everywhere; the engine stamps readings with its clock when absent.
+
+- `ble`: `{device, windowMs?, readings: [{beacon, rssi, max?, n?}]}`: one entry per known beacon heard in the window,
+  `rssi` = mean dBm (-127..20), `n` adverts. Beacon ids are `<person>-<phone|watch|beacon>` (or `mac:<addr>` for
+  unknown devices when the scanner reports them).
+- `csi`: `{device, rateHz?, channel?, mac?, rssi?, subcarriers?, dropped?, amplitude: [[...], ...]}`: frames x
+  subcarriers amplitude (|H| per LLTF subcarrier, 64 on 20 MHz, null subcarriers are 0); max 500 x 256.
+- `thermal`: `{device, w, h, pixels: [...], unit?: "C"}`: row-major, w*h values, max 64 x 64 (AMG8833 is 8 x 8).
+- `motion`: `{device, motion: bool}` (PIR level at post time).
+- `power`: `{device, watts, voltage?, kwh?}` (mains or plug).
+
+### Bus topics
+
+- `hardware.reading`: `{deviceId, device, kind, deviceKind, room, t, payload, reading, source, simulated}`. `payload` is
+  the validated reading without `device`; `reading` is the same plus `t`. `room` is the device's assigned room (null
+  until assigned). `source` is `live-hardware` for real devices and `synthetic` for simulators.
+- `hardware.device`: `{device, kind, event: "new" | "room", room?}`. `hardware.frame`: `{deviceId, room, frame, source}`.
+- `hardware.calibration`: `CalibrationState` when a walk stops.
+- WebSocket `hardware`: the full device list on change and every 2 s while rates change.
+
+### Modules
+
+`hardware.ingest` (io), `hardware.camera` (io), `hardware.calibration` (algorithm). First contact of a device, room
+assignment, door/button photos and calibration steps are traced.
+
+## Fridge (`homeostat/fridge`)
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| POST | `/fridge/analyze?path=auto\|gemini\|local` | raw image body (`Content-Type: image/*`), or `FridgeAnalyzeRequest` `{image?: base64 or data URL}`; with no image the latest camera frame is used (409 if none) | `FridgeAnalyzeResponse` |
+| GET | `/fridge/status` | | `{gemini: {available, reason, worker}, local: {available, model, missing}, recipes}` |
+| GET | `/fridge/card` | | `engine/artifacts/fridge/card.json` |
+
+`FridgeAnalysis`: `path` says who produced it (`gemini`, `local-clip`, or `fallback` = nothing available, empty lists),
+`ingredients: [{name, confidence, box?: {x, y, w, h} (fractions)}]`, `dishes: [{name, uses, missing, minutes?, steps?,
+url?, coverage?}]`, `imageSource` (`upload` | `camera`), `imageUrl` for camera frames, `note` (why a path was skipped),
+`model`, `source` (`api` for Gemini, `dataset` for local CLIP + bundled recipes, `synthetic` for `fallback`; the
+photo's own origin, `browser` upload or `live-hardware` camera, is on the `sense` trace). `auto` tries Gemini through the Worker (`HOMEOSTAT_WORKER_URL`, default
+`http://localhost:8787`; used when `GET /api/health` reports a key) and falls back to the local path. Identical images
+are answered from a 16-entry cache. Modules: `fridge.clip` (model card with measured precision/recall),
+`fridge.recipes` (algorithm), `fridge.gemini` (model, `ready` only while the Worker has a key). Bus `fridge.analysis`.
