@@ -1,0 +1,69 @@
+{
+  "real": {
+    "Empty": {
+      "durationS": 80.9,
+      "windows": 13,
+      "bpmMedian": 10.25,
+      "bpmIqr": [
+        8.2,
+        13.48
+      ],
+      "confidenceMedian": 0.435
+    },
+    "Empty_for_WiSENSE26Paper": {
+      "durationS": 60.6,
+      "windows": 8,
+      "bpmMedian": 18.75,
+      "bpmIqr": [
+        18.71,
+        19.59
+      ],
+      "confidenceMedian": 0.635
+    },
+    "OneSitting_for_WiSENSE26Paper": {
+      "durationS": 92.2,
+      "windows": 16,
+      "bpmMedian": 25.2,
+      "bpmIqr": [
+        24.68,
+        26.48
+      ],
+      "confidenceMedian": 0.787
+    },
+    "OneSitting_IFcomputer": {
+      "durationS": 68.6,
+      "windows": 10,
+      "bpmMedian": 23.73,
+      "bpmIqr": [
+        23.18,
+        24.02
+      ],
+      "confidenceMedian": 0.363
+    },
+    "OneSitting_IFcomputer_for_WiSENSE26Paper": {
+      "durationS": 57.8,
+      "windows": 7,
+      "bpmMedian": 9.67,
+      "bpmIqr": [
+        9.38,
+        12.82
+      ],
+      "confidenceMedian": 0.591
+    },
+    "confidenceAucSittingVsEmpty": 0.5592,
+    "note": "Intel Wi-Fi CSI Respiratory Sensing Dataset has no reference respiration rate: these are estimates, not errors."
+  },
+  "synthetic": {
+    "description": "Modelled chest-motion modulation (8-24 bpm, +-4% rate drift, depth 0.1-3% of amplitude, log-uniform, random per-subcarrier gain) multiplied onto real empty-room CSI from the Intel dataset; 400 random 32 s windows.",
+    "maeBpm": 1.591,
+    "medianAbsErrBpm": 0.407,
+    "within1BpmPct": 78.8,
+    "maeBpmWhenConfidence>=0.5": 1.059,
+    "shareConfidence>=0.5": 0.89,
+    "maeByDepth": {
+      "0.1-0.3%": 4.389,
+      "0.3-1.0%": 0.377,
+      "1.0-3.0%": 0.344
+    }
+  }
+}
