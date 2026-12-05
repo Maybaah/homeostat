@@ -227,13 +227,11 @@ export function createAudioEngine(options: AudioEngineOptions = {}): AudioEngine
     const scoreMap: Record<string, number> = { ...probMap };
     const config: Record<string, Hysteresis> = { ...th.hysteresis };
     let fewShot: AudioFrame["fewShot"];
-    if (!silent) {
-      for (const p of protos) {
-        const sim = cosine(embedding, p.vector);
-        if (!fewShot || sim > fewShot.similarity) fewShot = { label: p.label, similarity: round(sim) };
-        scoreMap[`custom:${p.label}`] = sim;
-        config[`custom:${p.label}`] = { on: p.threshold, off: p.threshold - 0.05, ...FEW_SHOT_HYSTERESIS };
-      }
+    for (const p of protos) {
+      const sim = silent ? 0 : cosine(embedding, p.vector);
+      if (!silent && (!fewShot || sim > fewShot.similarity)) fewShot = { label: p.label, similarity: round(sim) };
+      scoreMap[`custom:${p.label}`] = sim;
+      config[`custom:${p.label}`] = { on: p.threshold, off: p.threshold - 0.05, ...FEW_SHOT_HYSTERESIS };
     }
     let fridgeAnomaly: AudioFrame["fridgeAnomaly"];
     if (probMap.fridge_hum >= 0.3 || detector.isActive("fridge_hum")) {

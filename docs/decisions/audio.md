@@ -21,3 +21,4 @@
 - Twin sounds replay the stored output of the exported pipeline on randomly drawn held-out clips, including misses, so the twin shows real model behaviour.
 - Demo clips are CC0 / CC BY FSD50K eval clips the pipeline labels correctly (happy path for a stage button); this selection is stated in their manifest and LICENSES file.
 - Rolling 5-minute detection timeline exposed by the library (`getTimeline()`), from the reference-repo survey suggestion.
+- Verified in Chromium (Browser pane): onnxruntime-web 1.31.1 loads the self-hosted wasm from /models/audio/ort/ (both .mjs and .wasm requested), YAMNet session 1.0 s, about 28 ms per 0.96 s window single-threaded.
