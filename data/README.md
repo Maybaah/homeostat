@@ -143,3 +143,15 @@ Downloaded 2026-12-05 while looking for a published LPG day; none of it drives t
 - `chr14/Results_CHH_13.zip`: https://www.loadprofilegenerator.de/results2/Results_CHH_13.zip, LPG 5.8.0 example result of CHR14 "3+ adults: couple both at work + senior at home", 2016, 1-minute household sum profiles (electricity, cold water, warm water). Licence: none stated for result files (the site's licence page covers the program: free use, link back to loadprofilegenerator.de). 9,077,124 bytes, sha256 `5f319009dcd4841f44ac911c9f0634834f45a177f3e8e0fcbb17ec591a09ed30`.
 - `chr14/CHR14_overview.pdf`: https://www.loadprofilegenerator.de/results2/Overview.CHR143adultsCouple.30-64years.bothatworkSeniorathome.pdf, report of the same run. 8,625,145 bytes, sha256 `e922c632495b56e39fee644747be07b457890ee06f2b6e598eddf904c5746891`.
 - `maintal/`: Zenodo 10513886 (CC BY 4.0), `example_output_data.zip` (HiSIM output for CHR01) 1,002,603 bytes, sha256 `593de5d50aac57534a700c904762a35192d1dcf76e05f456aab5f84b1af6de45`; `data_description.csv` sha256 `1053d1ccfb0f86b36d0db2ed4c3d9e660ec2ecf9f6aa7f85382945a5b424008b`; `HaushalteTemplates.csv` sha256 `0330a9201bc5661edaac72e2a429e3b19e5afeddff52284ae3ab6f97a6a647b1`.
+
+## MM-Fi subset (CSI pose, owner: csi agent)
+
+- Source: MM-Fi (Yang et al., NeurIPS 2023 Datasets and Benchmarks), official Google Drive part `MMFi_Dataset_E04.zip` (id 1-XTwxO0ymJ1AtI5HsOOjD-XTrIHKPaA1, 20,953,639,005 bytes). Licence CC BY-NC 4.0 (research, non-commercial).
+- Fetched 2026-12-05 07:18-07:28 with `uv run --project ml/csi python ml/csi/mmfi_fetch.py --subjects 4 --minutes 17`: HTTP range requests read only the zip central directory, the `wifi-csi/frame*.mat` members and `ground_truth.npy` (about 1.5 GB transferred); no other modality, nothing executed.
+- Stored: `data/raw/mm-fi/E04/S31..S34/A01..A27/wifi.npz` (108 files, 659,130,643 bytes; amp/phase [297, 3, 114, 10] + 3D keypoints [297, 17, 3]). sha256 of the sorted `sha256sum` listing of the 108 files: `24e35ed4253579b7af2c76cc6c1445b23920788b5e9d1c4f3ceb56c959d4c0bf`. Zip index: `data/raw/mm-fi/E04_index.json`.
+
+## NIST BreatheSmart v2 (CSI breathing reference, owner: csi agent)
+
+- Source: data.nist.gov mds2-2963 (DOI 10.1109/ACCESS.2022.3230003), NIST open licence (https://www.nist.gov/open/license). Real 802.11n 3x3 CSI of an anatomically correct breathing manikin with programmed rate (3-30 bpm), 60 s per recording at 10 frames/s.
+- `data/raw/nist-breathesmart/BreatheSmartv2.zip`: 212,364,941 bytes, sha256 `512eca8a0c5994b0e95bbebffb2ad3cebcf963fc56ebc785533a10f73e35798f` (matches the NIST record).
+- `data/raw/nist-breathesmart/ReadMe_v2.docx`: 148,376 bytes, sha256 `8339752fc73850c433494223f90dc9b72e5b7f152ba57028c7e8dc30c901d25d`.
