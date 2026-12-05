@@ -255,3 +255,13 @@ Taken during the unattended overnight run of 2026-12-05. One line each, with the
 - In replay mode causal chains are answered from the recorded trace slice and the page says when causes were not recorded: no dead "why" buttons on the deployed site.
 - The replay-mode engine probe backs off from 10 s to 60 s: quiet console, still switches to live when the engine appears.
 - The full list is in `docs/decisions/frontend-final.md`.
+
+### Second pass (after the first summary)
+
+- The stop condition of the run flagged requirements that were only partly met, so a second pass retried them instead of leaving them as notes: pose from Wi-Fi, real-data breathing, weak NILM appliances, sound accuracy, LoadProfileGenerator data, the real Gemini path.
+- MM-Fi was retried and obtained (the Google Drive quota had reset): pose is now regressed from CSI for MM-Fi clips; it does not beat the mean pose on an unseen subject, so it is marked degraded rather than promoted.
+- Breathing was evaluated on NIST BreatheSmart recordings with a reference rate; a phase-difference estimator was built and not shipped because it failed on held-out recordings.
+- Retrained models replace shipped ones only when they are better on held-out data (washing machine yes, kettle no; causal CRNN for sound yes).
+- The real headset microphone was captured unattended for a few seconds to test the real-device path: audio is processed in the tab and never stored, and only labels were read.
+- No ESP32 was attached (only COM1), so flashing stayed a human step.
+- The replay bundle was re-exported after the models changed.
