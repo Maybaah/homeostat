@@ -1,5 +1,6 @@
 import type { TraceEvent } from "@hackathon418/shared";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { engine } from "@/data";
 import { formatClock, formatLatency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SourceBadge, StageMark } from "@/primitives";
@@ -158,11 +159,17 @@ export function CausalChain({ traceId, selectedId, onSelect, density = "full", f
     el.scrollTop = Math.max(0, (rootY + size.h / 2) * rem - el.clientHeight / 2);
   }, [traceId, rootX, rootY, layout, size]);
 
+  const recorded = engine.kind() === "replay";
+
   if (!traceId) {
     return <p className={cn("text-label text-ink-3", className)}>Select an event to see what caused it.</p>;
   }
   if (!chain?.root || !layout) {
-    return <p className={cn("text-label text-ink-3", className)}>Looking for event {traceId}. It may have left the trace buffer.</p>;
+    return (
+      <p className={cn("text-label text-ink-3", className)}>
+        {recorded ? `Event ${traceId} is not in the recording, which keeps a sample of the trace.` : `Looking for event ${traceId}. It may have left the trace buffer.`}
+      </p>
+    );
   }
 
   const at = new Map(layout.placed.map((p) => [p.node.event.id, p]));
@@ -209,6 +216,7 @@ export function CausalChain({ traceId, selectedId, onSelect, density = "full", f
           {firstCause && (
             <span className="absolute top-0 text-meta font-semibold whitespace-nowrap text-ink-2" style={{ left: `${firstCause.x}rem` }}>
               {chain.reachesSense ? "From the raw signal" : "Because"}
+              {recorded && chain.missing.length > 0 && <span className="font-normal text-ink-3"> · earlier causes are not in the recording</span>}
             </span>
           )}
           <span className="absolute top-0 text-meta font-semibold whitespace-nowrap text-ink" style={{ left: `${rootX}rem` }}>

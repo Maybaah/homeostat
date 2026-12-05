@@ -5,6 +5,7 @@ import type {
   HomeState,
   ModulesResponse,
   Tick,
+  TraceChainResponse,
   TraceEvent,
   TraceResponse,
   TwinControlRequest,
@@ -23,6 +24,7 @@ import {
 import { REPLAY_BASE, REPLAY_MANIFEST, stableJson, type ReplayFrame, type ReplayManifest } from "./replay-format";
 import { parseTime } from "@/lib/format";
 
+const TRACE_CHAIN = /^\/trace\/([^/?]+)\/chain$/;
 const STEP_MS = 100;
 const HEARTBEAT_MS = 500;
 const SEEK_TRACE_BACKFILL = 40;
@@ -43,6 +45,7 @@ export class ReplayEngineClient implements EngineClient {
   private manifest: ReplayManifest | null = null;
   private snapshot: HomeState | null = null;
   private frames: ReplayFrame[] = [];
+  private traceIndex: Map<string, TraceEvent> | null = null;
   private cursor = 0;
   private position = 0;
   private speed = 1;
@@ -84,6 +87,7 @@ export class ReplayEngineClient implements EngineClient {
   supports(method: HttpMethod, path: string): boolean {
     if (method === "POST" && path === "/twin/control") return true;
     if (method === "GET" && ["/health", "/state", "/modules", "/trace"].includes(path.split("?")[0])) return true;
+    if (method === "GET" && TRACE_CHAIN.test(path)) return true;
     return this.restFile(method, path, undefined) !== undefined;
   }
 
@@ -98,6 +102,8 @@ export class ReplayEngineClient implements EngineClient {
       if (bare === "/state") return this.snapshot as T;
       if (bare === "/modules") return { modules: this.snapshot.modules } satisfies ModulesResponse as T;
       if (bare === "/trace") return { events: this.traceBefore(this.position, 200) } satisfies TraceResponse as T;
+      const chainOf = TRACE_CHAIN.exec(bare);
+      if (chainOf) return this.traceChain(decodeURIComponent(chainOf[1])) as T;
       if (bare === "/health") {
         const health: EngineHealthResponse = {
           ok: true,
@@ -181,6 +187,30 @@ export class ReplayEngineClient implements EngineClient {
   private clock(): ClockState {
     const base = this.snapshot!.clock;
     return { ...base, t: this.timeAt(this.position), speed: this.speed, playing: this.playing };
+  }
+
+  // The recording keeps a sample of the trace, so a chain stops where a cause was not recorded.
+  private traceChain(root: string): TraceChainResponse {
+    if (!this.traceIndex) {
+      this.traceIndex = new Map();
+      for (const frame of this.frames) if (frame.msg.type === "trace") this.traceIndex.set(frame.msg.event.id, frame.msg.event);
+    }
+    const events: TraceEvent[] = [];
+    const seen = new Set<string>([root]);
+    const queue = [root];
+    while (queue.length > 0 && events.length < 200) {
+      const event = this.traceIndex.get(queue.shift()!);
+      if (!event) continue;
+      events.push(event);
+      for (const cause of event.causes ?? []) {
+        if (!seen.has(cause)) {
+          seen.add(cause);
+          queue.push(cause);
+        }
+      }
+    }
+    if (events.length === 0) throw new EngineRequestError("That event is not in the recording.", 404, `/trace/${root}/chain`);
+    return { root, events };
   }
 
   private traceBefore(position: number, limit: number): TraceEvent[] {

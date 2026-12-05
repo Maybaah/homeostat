@@ -165,9 +165,10 @@ export function traceTotals(): { total: number; perSecond: number[]; buffered: n
 export function fetchTraceChain(id: string): Promise<void> {
   const running = pendingChains.get(id);
   if (running) return running;
-  if (engine.kind() !== "live") return Promise.resolve();
+  const path = `/trace/${encodeURIComponent(id)}/chain`;
+  if (!engine.supports("GET", path)) return Promise.resolve();
   const request = engine
-    .get<TraceChainResponse>(`/trace/${encodeURIComponent(id)}/chain`)
+    .get<TraceChainResponse>(path)
     .then(({ events }) => {
       let added = false;
       for (const event of events) {
