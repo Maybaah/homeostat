@@ -2,8 +2,8 @@ import type { TraceStage } from "@hackathon418/shared";
 import { MAIN_STAGES, type ProcessEdge, type ProcessNode } from "./model";
 
 export type LaneStage = "learn" | "plan";
-export type NodeBox = { id: string; x: number; y: number; w: number; h: number; band: "main" | LaneStage };
-export type ColumnBox = { stage: TraceStage; x: number; w: number; count: number };
+export type NodeBox = { id: string; x: number; y: number; w: number; h: number; band: "main" | LaneStage; col: number; sub: number; row: number };
+export type ColumnBox = { stage: TraceStage; x: number; w: number; count: number; subs: number; rows: number; top: number };
 export type LaneBox = { stage: LaneStage; x: number; y: number; w: number; h: number; count: number; captionW: number };
 export type EdgePath = {
   key: string;
@@ -29,25 +29,63 @@ export type MapLayout = {
   legend: { x: number; y: number; w: number; h: number };
 };
 
-type Point = { x: number; y: number };
+const TIP = 6;
+const f = (n: number): string => n.toFixed(1);
 
-function cubic(a: Point, c1: Point, c2: Point, b: Point): { d: string; arrow: EdgePath["arrow"] } {
-  const angle = Math.atan2(b.y - c2.y, b.x - c2.x);
-  const tip = 5;
-  const end = { x: b.x - Math.cos(angle) * tip, y: b.y - Math.sin(angle) * tip };
-  const r = (n: number): string => n.toFixed(1);
-  return {
-    d: `M${r(a.x)},${r(a.y)} C${r(c1.x)},${r(c1.y)} ${r(c2.x)},${r(c2.y)} ${r(end.x)},${r(end.y)}`,
-    arrow: { x: b.x, y: b.y, angle },
-  };
+class Route {
+  private parts: string[];
+  x: number;
+  y: number;
+
+  constructor(x: number, y: number) {
+    this.parts = [`M${f(x)},${f(y)}`];
+    this.x = x;
+    this.y = y;
+  }
+
+  line(x: number, y: number): this {
+    this.parts.push(`L${f(x)},${f(y)}`);
+    this.x = x;
+    this.y = y;
+    return this;
+  }
+
+  curve(x: number, y: number): this {
+    const dx = (x - this.x) / 2;
+    this.parts.push(`C${f(this.x + dx)},${f(this.y)} ${f(x - dx)},${f(y)} ${f(x)},${f(y)}`);
+    this.x = x;
+    this.y = y;
+    return this;
+  }
+
+  bend(c1x: number, c1y: number, c2x: number, c2y: number, x: number, y: number): this {
+    this.parts.push(`C${f(c1x)},${f(c1y)} ${f(c2x)},${f(c2y)} ${f(x)},${f(y)}`);
+    this.x = x;
+    this.y = y;
+    return this;
+  }
+
+  elbow(turnX: number, y: number, endX: number): this {
+    const dy = y - this.y;
+    if (Math.abs(dy) < 2) return this.line(endX, y);
+    const s = Math.sign(dy);
+    const r = Math.min(Math.abs(turnX - this.x), Math.abs(endX - turnX), Math.abs(dy) / 2, 7);
+    const dir = Math.sign(endX - turnX) || 1;
+    this.line(turnX - Math.sign(turnX - this.x) * r, this.y);
+    this.parts.push(`Q${f(turnX)},${f(this.y)} ${f(turnX)},${f(this.y + s * r)}`);
+    this.parts.push(`L${f(turnX)},${f(y - s * r)}`);
+    this.parts.push(`Q${f(turnX)},${f(y)} ${f(turnX + dir * r)},${f(y)}`);
+    this.x = turnX + dir * r;
+    this.y = y;
+    return this.line(endX, y);
+  }
+
+  get d(): string {
+    return this.parts.join(" ");
+  }
 }
 
-function orderColumn(
-  ids: string[],
-  areaOf: Map<string, string>,
-  neighbours: Map<string, string[]>,
-  position: Map<string, number>,
-): string[] {
+function orderColumn(ids: string[], areaOf: Map<string, string>, neighbours: Map<string, string[]>, position: Map<string, number>): string[] {
   const index = new Map(ids.map((id, i) => [id, i]));
   const own = new Set(ids);
   const bary = new Map<string, number>();
@@ -100,14 +138,16 @@ function flowOrder(ids: string[], edges: ProcessEdge[]): string[] {
 
 export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: number, height: number, rem: number): MapLayout {
   const gy = 0.375 * rem;
-  const subGap = 0.625 * rem;
-  const gutter = Math.max(2 * rem, Math.min(3.25 * rem, width * 0.035));
-  const lanePad = 0.5 * rem;
-  const laneNodeH = 2.75 * rem;
+  const subGap = 1 * rem;
+  const pad = 4;
+  const gutter = Math.max(2.25 * rem, Math.min(3.25 * rem, width * 0.035));
+  const lanePad = 0.375 * rem;
+  const laneNodeH = 2.5 * rem;
   const laneH = laneNodeH + lanePad * 2;
-  const header = { y: laneH + 0.625 * rem, h: 1.5 * rem };
+  const loopGap = 1.25 * rem;
+  const header = { y: laneH + loopGap, h: 1.5 * rem };
   const band = { y: header.y + header.h + 0.25 * rem, h: 0 };
-  band.h = Math.max(4 * rem, height - band.y - laneH - 0.75 * rem);
+  band.h = Math.max(4 * rem, height - band.y - laneH - loopGap);
 
   const areaOf = new Map(nodes.map((n) => [n.id, n.area]));
   const byStage = new Map<TraceStage, string[]>();
@@ -127,7 +167,7 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
     link(e.to, e.from);
   }
 
-  const minH = 2.9 * rem;
+  const minH = 2.8 * rem;
   const maxH = 3.5 * rem;
   const columnIds = MAIN_STAGES.map((stage) => byStage.get(stage) ?? []);
   const rowsFor = (n: number, sub: number): number => Math.max(1, Math.ceil(n / sub));
@@ -167,37 +207,42 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
   columnIds.forEach((ids, c) => {
     const sub = subs[c];
     const w = sub * nodeW + (sub - 1) * subGap;
-    columns.push({ stage: MAIN_STAGES[c], x, w, count: ids.length });
     const rows = rowsFor(ids.length, sub);
+    const top = band.y + (band.h - (rows * nodeH + (rows - 1) * gy)) / 2;
+    columns.push({ stage: MAIN_STAGES[c], x, w, count: ids.length, subs: sub, rows, top });
     ids.forEach((id, i) => {
       const s = Math.floor(i / rows);
       const row = i % rows;
-      const inColumn = Math.min(rows, ids.length - s * rows);
-      const top = band.y + (band.h - (inColumn * nodeH + (inColumn - 1) * gy)) / 2;
-      boxes.set(id, { id, x: x + s * (nodeW + subGap), y: top + row * (nodeH + gy), w: nodeW, h: nodeH, band: "main" });
+      boxes.set(id, { id, x: x + s * (nodeW + subGap), y: top + row * (nodeH + gy), w: nodeW, h: nodeH, band: "main", col: c, sub: s, row });
     });
     x += w + gutter;
   });
+  const gapY = (c: number, row: number): number => columns[c].top + row * (nodeH + gy) - gy / 2;
+  const nearestGap = (c: number, y: number): number => {
+    let best = gapY(c, 0);
+    for (let row = 1; row <= columns[c].rows; row += 1) if (Math.abs(gapY(c, row) - y) < Math.abs(best - y)) best = gapY(c, row);
+    return best;
+  };
+  const right = (c: number): number => columns[c].x + columns[c].w;
 
   const decide = columns[3];
   const act = columns[4];
-  const captionW = 6.25 * rem;
-  const lanes: LaneBox[] = [];
+  const sense = columns[0];
+  const captionW = 8.25 * rem;
   const learnIds = flowOrder(byStage.get("learn") ?? [], edges);
   const planIds = flowOrder(byStage.get("plan") ?? [], edges);
   const learnLane: LaneBox = { stage: "learn", x: decide.x, y: 0, w: act.x + act.w - decide.x, h: laneH, count: learnIds.length, captionW };
   const planLane: LaneBox = { stage: "plan", x: 0, y: height - laneH, w: width, h: laneH, count: planIds.length, captionW };
-  lanes.push(learnLane, planLane);
 
-  const laneGap = 1.75 * rem;
+  const laneGap = 2 * rem;
   const placeLane = (lane: LaneBox, ids: string[], fromRight: boolean): void => {
     if (ids.length === 0) return;
     const avail = lane.w - captionW - lanePad * 2;
-    const w = Math.min(nodeW, (avail - (ids.length - 1) * laneGap) / ids.length);
+    const w = Math.min(nodeW * 1.5, 17 * rem, (avail - (ids.length - 1) * laneGap) / ids.length);
     ids.forEach((id, i) => {
       const offset = i * (w + laneGap);
-      const nx = fromRight ? lane.x + lane.w - lanePad - w - offset : lane.x + captionW + lanePad + offset;
-      boxes.set(id, { id, x: nx, y: lane.y + lanePad, w, h: laneNodeH, band: lane.stage });
+      const nx = fromRight ? lane.x + lane.w - lanePad - w - offset : lane.x + captionW + offset;
+      boxes.set(id, { id, x: nx, y: lane.y + lanePad, w, h: laneNodeH, band: lane.stage, col: -1, sub: 0, row: i });
     });
   };
   placeLane(learnLane, learnIds, true);
@@ -208,6 +253,32 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
   const observedPair = new Set<string>();
   const facing = (box: NodeBox): number => (box.band === "learn" ? box.y + box.h : box.y);
   const away = (box: NodeBox): number => (box.band === "learn" ? 1 : -1);
+  const cy = (box: NodeBox): number => box.y + box.h / 2;
+
+  const leave = (a: NodeBox, towardY: number): Route => {
+    const route = new Route(a.x + a.w, cy(a));
+    if (a.sub < columns[a.col].subs - 1) {
+      const channel = gapY(a.col, towardY < cy(a) ? a.row : a.row + 1);
+      route.elbow(a.x + a.w + subGap / 2, channel, right(a.col) + pad);
+    }
+    return route;
+  };
+
+  const forward = (a: NodeBox, b: NodeBox): { d: string; arrow: EdgePath["arrow"] } => {
+    const route = leave(a, cy(b));
+    const startY = route.y;
+    for (let c = a.col + 1; c < b.col; c += 1) {
+      if (columns[c].count === 0) continue;
+      const t = (c - a.col) / (b.col - a.col);
+      const channel = nearestGap(c, startY + (cy(b) - startY) * t);
+      route.curve(columns[c].x - pad, channel).line(right(c) + pad, channel);
+    }
+    if (b.sub > 0) {
+      const channel = gapY(b.col, route.y < cy(b) ? b.row : b.row + 1);
+      route.curve(columns[b.col].x - pad, channel).elbow(b.x - subGap / 2, cy(b), b.x - TIP);
+    } else route.curve(b.x - TIP, cy(b));
+    return { d: route.d, arrow: { x: b.x, y: cy(b), angle: 0 } };
+  };
 
   for (const edge of edges) {
     const a = boxes.get(edge.from);
@@ -216,75 +287,75 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
     linked.add(edge.from);
     linked.add(edge.to);
     observedPair.add(`${edge.from}>${edge.to}`);
-    const out = { x: a.x + a.w, y: a.y + a.h / 2 };
-    const into = { x: b.x, y: b.y + b.h / 2 };
     let shape: { d: string; arrow: EdgePath["arrow"] };
     if (a.band === "main" && b.band === "main") {
-      if (out.x <= into.x) {
-        const dx = Math.max(12, (into.x - out.x) * 0.5);
-        shape = cubic(out, { x: out.x + dx, y: out.y }, { x: into.x - dx, y: into.y }, into);
-      } else if (Math.abs(a.x - b.x) < 1) {
-        const bulge = Math.min(gutter * 0.45, 1.4 * rem);
-        const from = { x: a.x, y: a.y + a.h / 2 };
-        shape = cubic(from, { x: a.x - bulge, y: from.y }, { x: b.x - bulge, y: into.y }, into);
+      if (a.col < b.col) shape = forward(a, b);
+      else if (a.col === b.col && a.sub === b.sub) {
+        const bulge = a.sub === 0 ? Math.min(gutter * 0.42, 1.3 * rem) : subGap * 0.5;
+        const route = new Route(a.x, cy(a)).bend(a.x - bulge * 1.6, cy(a), b.x - bulge * 1.6, cy(b), b.x - TIP, cy(b));
+        shape = { d: route.d, arrow: { x: b.x, y: cy(b), angle: 0 } };
+      } else if (a.col === b.col && a.sub + 1 === b.sub) {
+        const route = new Route(a.x + a.w, cy(a)).elbow(a.x + a.w + subGap / 2, cy(b), b.x - TIP);
+        shape = { d: route.d, arrow: { x: b.x, y: cy(b), angle: 0 } };
       } else {
         const from = { x: a.x + a.w / 2, y: a.y };
         const to = { x: b.x + b.w / 2, y: b.y };
-        shape = cubic(from, { x: from.x, y: from.y - 2.5 * rem }, { x: to.x, y: to.y - 2.5 * rem }, to);
+        const route = new Route(from.x, from.y).bend(from.x, from.y - 2.5 * rem, to.x, to.y - 2.5 * rem, to.x, to.y - TIP);
+        shape = { d: route.d, arrow: { x: to.x, y: to.y, angle: Math.PI / 2 } };
       }
     } else if (a.band === "main") {
       const to = { x: b.x + b.w / 2, y: facing(b) };
-      shape = cubic(out, { x: out.x + gutter * 0.6, y: out.y }, { x: to.x, y: to.y + away(b) * 2.5 * rem }, to);
+      const route = leave(a, to.y);
+      route.bend(route.x + gutter * 0.6, route.y, to.x, to.y + away(b) * 2.5 * rem, to.x, to.y + away(b) * TIP);
+      shape = { d: route.d, arrow: { x: to.x, y: to.y, angle: (-away(b) * Math.PI) / 2 } };
     } else if (b.band === "main") {
       const from = { x: a.x + a.w / 2, y: facing(a) };
-      shape = cubic(from, { x: from.x, y: from.y + away(a) * 2.5 * rem }, { x: into.x - gutter * 0.6, y: into.y }, into);
+      const route = new Route(from.x, from.y);
+      if (b.sub > 0) {
+        const channel = gapY(b.col, from.y < cy(b) ? b.row : b.row + 1);
+        route.bend(from.x, from.y + away(a) * 2.5 * rem, columns[b.col].x - pad - gutter * 0.6, channel, columns[b.col].x - pad, channel);
+        route.elbow(b.x - subGap / 2, cy(b), b.x - TIP);
+      } else route.bend(from.x, from.y + away(a) * 2.5 * rem, b.x - gutter * 0.6, cy(b), b.x - TIP, cy(b));
+      shape = { d: route.d, arrow: { x: b.x, y: cy(b), angle: 0 } };
     } else if (a.band === b.band) {
-      const y = a.y + a.h / 2;
-      const forward = a.x < b.x;
-      const from = { x: forward ? a.x + a.w : a.x, y };
-      const to = { x: forward ? b.x : b.x + b.w, y };
-      const dx = (to.x - from.x) / 2;
-      shape = cubic(from, { x: from.x + dx, y }, { x: to.x - dx, y }, to);
+      const fwd = a.x < b.x;
+      const to = fwd ? b.x : b.x + b.w;
+      const route = new Route(fwd ? a.x + a.w : a.x, cy(a)).line(to - (fwd ? TIP : -TIP), cy(b));
+      shape = { d: route.d, arrow: { x: to, y: cy(b), angle: fwd ? 0 : Math.PI } };
     } else {
       const from = { x: a.x + a.w / 2, y: facing(a) };
       const to = { x: b.x + b.w / 2, y: facing(b) };
-      shape = cubic(from, { x: from.x, y: (from.y + to.y) / 2 }, { x: to.x, y: (from.y + to.y) / 2 }, to);
+      const mid = (from.y + to.y) / 2;
+      const route = new Route(from.x, from.y).bend(from.x, mid, to.x, mid, to.x, to.y + away(b) * TIP);
+      shape = { d: route.d, arrow: { x: to.x, y: to.y, angle: (-away(b) * Math.PI) / 2 } };
     }
     paths.push({ key: `${edge.from}>${edge.to}`, from: edge.from, to: edge.to, count: edge.count, kind: "observed", ...shape });
   }
 
+  const headerMid = header.y + header.h / 2;
   columnIds.forEach((ids, c) => {
     if (c === columnIds.length - 1) return;
     const loose = ids.filter((id) => !linked.has(id));
     if (loose.length === 0) return;
-    const column = columns[c];
-    const next = columns[c + 1];
-    const centres = loose.map((id) => boxes.get(id)!.y + boxes.get(id)!.h / 2);
-    const hub = { x: column.x + column.w + gutter * 0.5, y: centres.reduce((s, v) => s + v, 0) / centres.length };
+    const busX = right(c) + gutter / 2;
+    let lowest = headerMid;
     for (const id of loose) {
       const box = boxes.get(id)!;
-      const out = { x: box.x + box.w, y: box.y + box.h / 2 };
-      const dx = Math.max(8, (hub.x - out.x) * 0.55);
-      const r = (n: number): string => n.toFixed(1);
-      paths.push({
-        key: `assumed:${id}`,
-        from: id,
-        to: null,
-        count: 0,
-        kind: "assumed",
-        d: `M${r(out.x)},${r(out.y)} C${r(out.x + dx)},${r(out.y)} ${r(hub.x - dx * 0.6)},${r(hub.y)} ${r(hub.x)},${r(hub.y)}`,
-        arrow: null,
-      });
+      const route = leave(box, 0);
+      route.line(busX, route.y);
+      lowest = Math.max(lowest, route.y);
+      paths.push({ key: `assumed:${id}`, from: id, to: null, count: 0, kind: "assumed", d: route.d, arrow: null });
     }
-    const end = { x: next.x - 2, y: hub.y };
+    const next = columns[c + 1];
+    const r = Math.min(8, gutter / 4);
     paths.push({
-      key: `assumed-trunk:${column.stage}`,
+      key: `assumed-bus:${columns[c].stage}`,
       from: null,
       to: null,
       count: 0,
       kind: "assumed",
-      d: `M${hub.x.toFixed(1)},${hub.y.toFixed(1)} L${(end.x - 5).toFixed(1)},${end.y.toFixed(1)}`,
-      arrow: { x: end.x, y: end.y, angle: 0 },
+      d: `M${f(busX)},${f(lowest)} L${f(busX)},${f(headerMid + r)} Q${f(busX)},${f(headerMid)} ${f(busX + r)},${f(headerMid)} L${f(next.x - 2 - TIP)},${f(headerMid)}`,
+      arrow: { x: next.x - 2, y: headerMid, angle: 0 },
     });
   });
 
@@ -296,33 +367,31 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
       to: null,
       count: 0,
       kind: "assumed",
-      d: `M${xAt.toFixed(1)},${y1.toFixed(1)} L${xAt.toFixed(1)},${(y2 - dir * 5).toFixed(1)}`,
+      d: `M${f(xAt)},${f(y1)} L${f(xAt)},${f(y2 - dir * TIP)}`,
       arrow: { x: xAt, y: y2, angle: (dir * Math.PI) / 2 },
     });
   };
-  const sense = columns[0];
-  vertical("loop:act-learn", act.x + act.w * 0.5, header.y, laneH);
-  vertical("loop:learn-decide", decide.x + decide.w * 0.5, laneH, header.y);
-  vertical("loop:sense-plan", sense.x + captionW * 0.5, band.y + band.h + 0.125 * rem, planLane.y);
-  vertical("loop:plan-act", act.x + act.w * 0.5, planLane.y, band.y + band.h + 0.125 * rem);
+  const bandBottom = band.y + band.h + 2;
+  vertical("loop:act-learn", act.x + act.w * 0.72, header.y - 2, laneH + 2);
+  vertical("loop:learn-decide", decide.x + decide.w * 0.5, laneH + 2, header.y - 2);
+  vertical("loop:sense-plan", sense.x + captionW * 0.5, bandBottom, planLane.y - 2);
+  vertical("loop:plan-act", act.x + act.w * 0.5, planLane.y - 2, bandBottom);
 
   for (const ids of [learnIds, planIds]) {
     for (let i = 0; i + 1 < ids.length; i += 1) {
       const a = boxes.get(ids[i])!;
       const b = boxes.get(ids[i + 1])!;
       if (observedPair.has(`${a.id}>${b.id}`) || observedPair.has(`${b.id}>${a.id}`)) continue;
-      const forward = a.x < b.x;
-      const y = a.y + a.h / 2;
-      const from = forward ? a.x + a.w : a.x;
-      const to = forward ? b.x : b.x + b.w;
+      const fwd = a.x < b.x;
+      const to = fwd ? b.x : b.x + b.w;
       paths.push({
         key: `assumed:${a.id}>${b.id}`,
         from: a.id,
         to: b.id,
         count: 0,
         kind: "assumed",
-        d: `M${from.toFixed(1)},${y.toFixed(1)} L${(to - (forward ? 5 : -5)).toFixed(1)},${y.toFixed(1)}`,
-        arrow: { x: to, y, angle: forward ? 0 : Math.PI },
+        d: `M${f(fwd ? a.x + a.w : a.x)},${f(cy(a))} L${f(to - (fwd ? TIP : -TIP))},${f(cy(a))}`,
+        arrow: { x: to, y: cy(a), angle: fwd ? 0 : Math.PI },
       });
     }
   }
@@ -334,7 +403,7 @@ export function layoutMap(nodes: ProcessNode[], edges: ProcessEdge[], width: num
     dense,
     nodes: boxes,
     columns,
-    lanes,
+    lanes: [learnLane, planLane],
     edges: paths,
     header,
     band,

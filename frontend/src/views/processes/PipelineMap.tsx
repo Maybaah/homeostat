@@ -264,7 +264,7 @@ export function PipelineMap({
               className="absolute flex items-center rounded-panel border border-line bg-ground"
               style={{ left: lane.x, top: lane.y, width: lane.w, height: lane.h }}
             >
-              <div className="flex shrink-0 flex-col justify-center gap-0.5 px-3" style={{ width: lane.count > 0 ? lane.captionW : undefined }}>
+              <div className="flex shrink-0 flex-col justify-center gap-0.5 pl-3" style={{ width: lane.captionW }} title={`${lane.stage === "learn" ? "Learn" : "Plan"} loop: ${LANE_COPY[lane.stage].path}`}>
                 <span className="inline-flex items-center gap-1.5">
                   <StageMark stage={lane.stage} />
                   <span className="text-meta font-semibold text-ink">loop</span>

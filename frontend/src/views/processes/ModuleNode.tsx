@@ -2,7 +2,6 @@ import type { ModuleKind, ModuleStatus, SensingMethod } from "@hackathon418/shar
 import { Brain, Cable, CircleCheck, CircleDashed, CircleHelp, Dices, Sigma, TriangleAlert, type LucideIcon } from "lucide-react";
 import { memo } from "react";
 import { DOMAINS, METHOD_DOMAIN } from "@/design/tokens";
-import { formatLatency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SourceBadge } from "@/primitives";
 import type { NodeBox } from "./layout";
@@ -27,13 +26,25 @@ export function formatRate(perMinute: number): string {
   return perMinute.toFixed(perMinute > 0 ? 1 : 0);
 }
 
+export function compactLatency(ms: number): string {
+  if (ms >= 1000) return `${(ms / 1000).toFixed(1)}s`;
+  if (ms >= 10) return `${Math.round(ms)}ms`;
+  return `${ms.toFixed(1)}ms`;
+}
+
+function splitLabel(label: string): [string, string] {
+  const at = label.lastIndexOf(" ");
+  if (at < 0 || label.length - at > 14) return [label, ""];
+  return [label.slice(0, at), label.slice(at + 1)];
+}
+
 export function ActivityBars({ values, className }: { values: number[]; className?: string }) {
   const max = Math.max(1, ...values);
   const w = 3;
   const gap = 1.5;
   const h = 14;
   return (
-    <svg aria-hidden viewBox={`0 0 ${values.length * (w + gap) - gap} ${h}`} className={cn("h-3.5 shrink-0", className)} style={{ width: "3.25rem" }} preserveAspectRatio="none">
+    <svg aria-hidden viewBox={`0 0 ${values.length * (w + gap) - gap} ${h}`} className={cn("h-3.5 shrink-0", className)} style={{ width: "2.5rem" }} preserveAspectRatio="none">
       {values.map((v, i) => {
         const bar = v > 0 ? Math.max(2, (v / max) * h) : 1;
         return <rect key={i} x={i * (w + gap)} y={h - bar} width={w} height={bar} fill={v > 0 ? "var(--ink-2)" : "var(--line-strong)"} />;
@@ -66,6 +77,7 @@ export const ModuleNode = memo(function ModuleNode({ node, box, dense, selected,
   const idle = activity.perMinute === 0;
   const hue = domainVar(node.area);
   const oneLine = dense || box.band !== "main";
+  const [head, tail] = splitLabel(node.label);
   const title = node.info
     ? `${node.label} (${node.id}). ${KIND_META[node.info.kind].label}, ${status!.label.toLowerCase()}. ${node.info.description}`
     : `${node.id}. Seen in the trace, not registered as a module.`;
@@ -90,7 +102,7 @@ export const ModuleNode = memo(function ModuleNode({ node, box, dense, selected,
       onFocus={() => onHover(node.id)}
       onBlur={() => onHover(null)}
       className={cn(
-        "absolute flex min-w-0 flex-col justify-center gap-0.5 rounded-panel border bg-well px-2.5 text-left transition-[opacity,background-color] duration-100 ease-instrument hover:bg-hover",
+        "absolute flex min-w-0 flex-col justify-center gap-0.5 rounded-panel border bg-well px-2 text-left transition-[opacity,background-color] duration-100 ease-instrument hover:bg-hover",
         stub && "hatch border-dashed border-ink-3",
         !node.info && "border-dotted border-ink-3",
         !stub && node.info && "border-line-strong",
@@ -102,22 +114,26 @@ export const ModuleNode = memo(function ModuleNode({ node, box, dense, selected,
       <span className="flex w-full min-w-0 items-center gap-1.5">
         <StatusIcon className={cn("size-4 shrink-0", status?.className ?? "text-ink-3")} aria-hidden />
         {hue && <span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ background: hue }} />}
-        <span className="min-w-0 flex-1 truncate text-label leading-tight font-medium text-ink">{node.label}</span>
+        <span className="flex min-w-0 flex-1 items-baseline gap-[0.3em] text-label leading-tight font-medium text-ink">
+          <span className="min-w-[4ch] truncate">{head}</span>
+          {tail && <span className="min-w-0 shrink-[0.15] truncate">{tail}</span>}
+        </span>
         {oneLine ? (
           <>
-            <ActivityBars values={activity.spark} className="hidden xl:block" />
+            <ActivityBars values={activity.spark} />
             {rate}
+            {node.info && <SourceBadge source={node.info.source} size="dot" className="h-5 w-5" />}
           </>
         ) : (
           <KindIcon className="size-4 shrink-0 text-ink-3" aria-hidden />
         )}
       </span>
       {!oneLine && (
-        <span className="flex w-full min-w-0 items-center gap-2">
+        <span className="flex w-full min-w-0 items-center gap-1.5">
           <ActivityBars values={activity.spark} />
           {rate}
-          <span className="readout ml-auto min-w-0 truncate text-meta text-ink-3">
-            {activity.latencyMs !== null && activity.latencyMs > 0 ? formatLatency(activity.latencyMs) : ""}
+          <span className="readout ml-auto shrink-0 text-meta text-ink-3">
+            {activity.latencyMs !== null && activity.latencyMs > 0 ? compactLatency(activity.latencyMs) : ""}
           </span>
           {node.info && <SourceBadge source={node.info.source} size="dot" className="h-5 w-5" />}
         </span>

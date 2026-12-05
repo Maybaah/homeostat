@@ -53,17 +53,17 @@ export function SummaryStrip({ summary }: { summary: ProcessSummary }) {
         <Figure value={summary.degraded} word="degraded" icon={statusIcon("degraded")} tone={summary.degraded === 0 ? "quiet" : undefined} />
         <Figure value={summary.stub} word="stub" icon={statusIcon("stub")} tone={summary.stub === 0 ? "quiet" : undefined} />
       </Cell>
-      <Cell label="Where their data comes from" tour="summary-sources">
-        <Figure value={summary.measured} word="measured or recorded" icon={<Radio className="size-4 text-ink-2" aria-hidden />} />
+      <Cell label="Module data sources" tour="summary-sources">
+        <Figure value={summary.measured} word="measured" icon={<Radio className="size-4 text-ink-2" aria-hidden />} />
         <Figure value={summary.synthetic} word="synthetic" icon={<FlaskConical className="size-4 text-ink-2" aria-hidden />} />
       </Cell>
       <Cell label="Trace events per second" tour="summary-rate">
-        <Figure value={summary.eventsPerSecond.toFixed(1)} word={`${formatCount(summary.buffered)} in the buffer`} />
-        <Sparkline values={summary.rate} label="Trace events per second over the last minute" className="ml-auto h-6 w-24 self-center" domain={[0, Math.max(2, ...summary.rate)]} />
+        <Figure value={summary.eventsPerSecond.toFixed(1)} word={`now, ${formatCount(summary.buffered)} kept`} />
+        <Sparkline values={summary.rate} label="Trace events per second over the last minute" className="ml-auto hidden h-6 w-20 self-center 2xl:block" domain={[0, Math.max(2, ...summary.rate)]} />
       </Cell>
       <Cell label="Sense to act, median" tour="summary-latency">
         {latency ? (
-          <Figure value={latency.value} word={`${latency.unit} of twin time, ${summary.senseToActSamples} traced actions`} />
+          <Figure value={latency.value} word={`${latency.unit} twin time, ${summary.senseToActSamples} actions`} />
         ) : (
           <span className="truncate text-meta text-ink-3">
             {summary.actEvents === 0 ? "No action in the trace yet." : "No action traced back to a raw signal yet."}

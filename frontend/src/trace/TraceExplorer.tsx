@@ -21,7 +21,7 @@ export type TraceExplorerProps = {
 type Filters = { stages: Set<TraceStage>; module: string; room: string; person: string; text: string };
 
 const EMPTY: Filters = { stages: new Set(), module: "", room: "", person: "", text: "" };
-const ROW_REM = 2.75;
+const ROW_REM = 2.625;
 const OVERSCAN = 6;
 
 function matches(event: TraceEvent, filters: Filters, needle: string): boolean {
@@ -80,7 +80,7 @@ function Inspector({
 }) {
   const facts = useMemo(() => dataFacts(event.data, 18), [event.data]);
   return (
-    <div data-tour="trace-inspector" className="scroll-quiet flex max-h-[42%] shrink-0 flex-col gap-2 overflow-y-auto border-t border-line px-4 py-3">
+    <section data-tour="trace-inspector" className="scroll-quiet flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto rounded-panel border border-line bg-well px-4 py-3">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-ink-3">
@@ -122,7 +122,7 @@ function Inspector({
           ))}
         </dl>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -200,15 +200,20 @@ export function TraceExplorer({ selectedId, onSelect, onOpenModule, className }:
     });
   }, []);
 
+  const pendingScroll = useRef<string | null>(selectedId);
   useEffect(() => {
-    if (!selectedId) return;
-    const el = scroller.current;
-    const index = rows.findIndex((event) => event.id === selectedId);
-    if (!el || index < 0) return;
-    const top = index * viewport.row;
-    if (top < el.scrollTop || top + viewport.row > el.scrollTop + el.clientHeight) el.scrollTop = Math.max(0, top - viewport.row * 2);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    pendingScroll.current = selectedId;
   }, [selectedId]);
+  useEffect(() => {
+    const el = scroller.current;
+    const id = pendingScroll.current;
+    if (!el || !id) return;
+    const index = rows.findIndex((event) => event.id === id);
+    if (index < 0) return;
+    pendingScroll.current = null;
+    const top = index * viewport.row;
+    if (top < el.scrollTop || top + viewport.row > el.scrollTop + el.clientHeight) el.scrollTop = Math.max(0, top - viewport.row);
+  }, [selectedId, rows, viewport.row]);
 
   const pending = useMemo(() => {
     if (!frozen) return 0;
@@ -242,15 +247,50 @@ export function TraceExplorer({ selectedId, onSelect, onOpenModule, className }:
     });
 
   return (
-    <div data-tour="trace-explorer" className={cn("grid min-h-0 grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] gap-3", className)}>
+    <div data-tour="trace-explorer" className={cn("flex min-h-0 flex-col gap-3", className)}>
+      <section className="flex min-h-0 min-w-0 flex-[1.15] flex-col rounded-panel border border-line bg-well">
+        <header className="flex shrink-0 items-baseline gap-3 px-4 pt-3 pb-2">
+          <h2 className="shrink-0 text-title font-semibold text-ink">Why it happened</h2>
+          <p className="min-w-0 flex-1 truncate text-label text-ink-2">
+            {rootId
+              ? selectedId
+                ? "Every step from the raw signal to this event, and what it led to."
+                : "Showing the latest action. Select any event below."
+              : "Select an event below."}
+          </p>
+        </header>
+        <CausalChain
+          fit
+          traceId={rootId}
+          selectedId={inspectId ?? rootId}
+          onSelect={(event) => setInspectId(event.id)}
+          className="min-h-0 flex-1 px-4 pb-3"
+        />
+      </section>
+
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-3">
       <section className="flex min-h-0 min-w-0 flex-col rounded-panel border border-line bg-well">
-        <div data-tour="trace-filters" className="flex shrink-0 flex-col gap-2 border-b border-line px-3 py-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-title font-semibold text-ink">Trace</h2>
-            <p className="readout min-w-0 flex-1 truncate text-meta text-ink-3">
-              {formatCount(rows.length)}
-              <span className="font-sans"> of {formatCount(source.length)} events{frozen ? ", held" : ", live"}</span>
-            </p>
+        <div data-tour="trace-filters" className="flex shrink-0 flex-col gap-2 border-b border-line px-3 py-2">
+          <div className="flex items-center gap-1.5" role="group" aria-label="Filter by stage">
+            <h2 className="mr-1.5 text-title font-semibold text-ink">Trace</h2>
+            {STAGES.map((stage) => {
+              const on = filters.stages.has(stage);
+              return (
+                <button
+                  key={stage}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggleStage(stage)}
+                  className={cn(
+                    "h-8 rounded-control border px-2.5 text-meta font-medium transition-colors duration-100",
+                    on ? "border-ink bg-ink text-ink-inverse" : "border-line-strong text-ink-2 hover:bg-hover hover:text-ink",
+                  )}
+                >
+                  {STAGE_LABEL[stage]}
+                </button>
+              );
+            })}
+            <span className="flex-1" />
             {frozen ? (
               <Button data-tour="trace-pause" size="sm" variant="primary" onClick={resume}>
                 {frozen.by === "scroll" ? <ArrowUpToLine /> : <Play />}
@@ -263,36 +303,11 @@ export function TraceExplorer({ selectedId, onSelect, onOpenModule, className }:
               </Button>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by stage">
-            {STAGES.map((stage) => {
-              const on = filters.stages.has(stage);
-              return (
-                <button
-                  key={stage}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggleStage(stage)}
-                  className={cn(
-                    "h-8 rounded-control border px-3 text-meta font-medium transition-colors duration-100",
-                    on ? "border-ink bg-ink text-ink-inverse" : "border-line-strong text-ink-2 hover:bg-hover hover:text-ink",
-                  )}
-                >
-                  {STAGE_LABEL[stage]}
-                </button>
-              );
-            })}
-            {active && (
-              <Button size="sm" variant="quiet" className="ml-auto" onClick={() => setFilters(EMPTY)}>
-                <X />
-                Clear
-              </Button>
-            )}
-          </div>
           <div className="flex items-center gap-1.5">
             <Pick label="Any module" value={filters.module} onChange={(module) => setFilters((f) => ({ ...f, module }))} options={options.modules.map((m) => ({ value: m, label: m }))} />
             <Pick label="Any room" value={filters.room} onChange={(room) => setFilters((f) => ({ ...f, room }))} options={options.rooms.map((r) => ({ value: r, label: roomName(r) }))} />
             <Pick label="Anyone" value={filters.person} onChange={(person) => setFilters((f) => ({ ...f, person }))} options={options.people.map((p) => ({ value: p, label: personOf(p)?.name ?? p }))} />
-            <label className="flex h-8 min-w-0 flex-[1.4] items-center gap-2 rounded-control border border-line-strong px-3 focus-within:border-ink">
+            <label className="flex h-8 min-w-0 flex-[1.2] items-center gap-2 rounded-control border border-line-strong px-3 focus-within:border-ink">
               <Search className="size-3.5 shrink-0 text-ink-3" aria-hidden />
               <input
                 type="search"
@@ -303,6 +318,15 @@ export function TraceExplorer({ selectedId, onSelect, onOpenModule, className }:
                 className="min-w-0 flex-1 bg-transparent text-meta text-ink outline-none placeholder:text-ink-3"
               />
             </label>
+            {active && (
+              <Button size="icon-sm" variant="quiet" aria-label="Clear filters" onClick={() => setFilters(EMPTY)}>
+                <X />
+              </Button>
+            )}
+            <p data-tour="trace-count" className="readout shrink-0 pl-1 text-meta whitespace-nowrap text-ink-3">
+              {formatCount(rows.length)}
+              <span className="font-sans"> of {formatCount(source.length)}{frozen ? ", held" : ", live"}</span>
+            </p>
           </div>
         </div>
 
@@ -367,27 +391,14 @@ export function TraceExplorer({ selectedId, onSelect, onOpenModule, className }:
         </div>
       </section>
 
-      <section className="flex min-h-0 min-w-0 flex-col rounded-panel border border-line bg-well">
-        <header className="flex shrink-0 items-baseline gap-3 px-4 pt-3 pb-2">
-          <h2 className="shrink-0 text-title font-semibold text-ink">Why it happened</h2>
-          <p className="min-w-0 flex-1 truncate text-label text-ink-2">
-            {rootId
-              ? selectedId
-                ? "Every step from the raw signal to this event, and what it led to."
-                : "Showing the latest action. Select any event on the left."
-              : "Select an event on the left."}
-          </p>
-        </header>
-        <CausalChain
-          traceId={rootId}
-          selectedId={inspectId ?? rootId}
-          onSelect={(event) => setInspectId(event.id)}
-          className="min-h-0 flex-1 px-4 pb-3"
-        />
-        {inspected && rootId && (
+        {inspected && rootId ? (
           <Inspector event={inspected} isRoot={inspected.id === rootId} onRoot={() => onSelect(inspected.id)} onOpenModule={onOpenModule} />
+        ) : (
+          <section className="rounded-panel border border-dashed border-line px-4 py-3 text-label text-ink-3">
+            Select a step in the chain to read everything it reported.
+          </section>
         )}
-      </section>
+      </div>
     </div>
   );
 }

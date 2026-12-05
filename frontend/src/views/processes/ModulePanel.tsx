@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { STAGE_LABEL } from "@/design/tokens";
 import { formatCount, formatLatency } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { ModelCard, SourceBadge, TraceItem } from "@/primitives";
+import { ModelCard, TraceItem } from "@/primitives";
 import { useTraceBuffer } from "@/trace";
 import { ActivityBars, formatRate } from "./ModuleNode";
 import type { ProcessModel, ProcessNode } from "./model";
@@ -151,11 +151,6 @@ export function ModulePanel({
             <dd className="readout text-label text-ink">{latency ? formatLatency(latency.p95) : "not reported"}</dd>
           </div>
         </dl>
-        {node.info && (
-          <div className="mt-2">
-            <SourceBadge source={{ kind: "browser", name: "Engine registry and trace", note: "Counted in this tab from /engine/modules and the trace stream" }} size="tag" />
-          </div>
-        )}
       </Section>
 
       <Section title="Connections" note="cause links counted in the trace buffer">
