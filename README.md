@@ -75,6 +75,7 @@ market cache, recipes). Optional fetches for a fresh clone:
 | What | Command | Without it |
 | --- | --- | --- |
 | CLIP image weights for the local fridge path (~330 MB, `data/models/clip/`) | `uv run --project engine python -m homeostat.fridge.fetch_model` | the fridge uses Gemini through the Worker if a key is set, else returns an empty analysis with a note saying which command to run |
+| Fresh NBP GBP/PLN rate for the money display | `uv run --project engine python -m homeostat.energy.currency` | the committed NBP fixing for the demo day is used; `HOMEOSTAT_CURRENCY=GBP` shows pounds |
 | Fresh Agile prices, carbon intensity and weather | `uv run --project engine python -m homeostat.energy.market` | the committed cache for the demo day (2026-12-04) is used |
 | A logged-in Claude Code CLI, or a Gemini key in `backend/.dev.vars` | see LLM providers below | comfort feedback uses the deterministic parser, fridge uses the local CLIP path |
 

@@ -73,9 +73,13 @@ Eight steps, about twenty seconds each. Steps 1, 2, 3, 5, 7 and 8 have more than
 
 - **Set up by the tour:** nothing; the plan for the day is already solved.
 - **Do:** drag the eco slider from `Cheapest` to `Greenest`, then point at the headline.
-- **Say:** "The day is a MILP over 48 half-hours against Octopus Agile prices and grid carbon intensity. Slide towards
+- **Say:** "The day is a MILP over 48 half-hours against real UK Octopus Agile prices and grid carbon intensity.
+  Money is in złoty at the National Bank of Poland rate for that day, the source line says which. Slide towards
   greenest: the dishwasher, the washing machine and the heating move, and the headline is the saving against the usual
-  routine. Prices and carbon are a saved copy of the public APIs, demand is a forecast shown with its band."
+  routine: about −3,33 zł with the gas boiler. Prices and carbon are a saved copy of the public APIs, demand is a
+  forecast shown with its band."
+- **If asked why złoty for UK prices:** the tariff is real and British; only the display is converted (1 GBP = 5,3218 zł,
+  NBP table A, 2026-12-04). The `zł / £` switch next to `Gas boiler / Heat pump` shows the same plan in pounds.
 - **If it does not react:** the solver line under the slider shows the last solve; wait for it to say `optimal`. In
   replay the slider reads eleven pre-solved plans.
 

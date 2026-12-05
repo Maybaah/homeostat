@@ -24,6 +24,8 @@ Taken during the unattended overnight run of 2026-12-05. One line each, with the
 - The Gemini paths were verified against the team's deployed Worker (hackathon.maybaah.com) with bundled test photos and invented phrases, at most 30 requests: no local key exists and mocks had hidden two real failures.
 - Claude through the headless Claude Code CLI is the default LLM provider in the engine, Gemini through the Worker second, local third: requested by the user on the morning of 2026-12-05; the CLI needs no API key but only works on a machine where it is logged in.
 - Extra sound sources are phones running the /node page with multi-microphone fusion; a native Apple Watch app is a design note only: requested by the user on the morning of 2026-12-05, and watchOS cannot be built on this Windows machine.
+- Money is shown in Polish złoty by default, converted from the real UK Agile prices at the National Bank of Poland mid rate for the demo day; the optimizer still works in the tariff's own currency: requested by the user on 2026-12-05, and it keeps the price data real instead of inventing a Polish tariff.
+- The display currency is added as neutral fields (`cost`, `price`, `costPerH`, ... plus a `currency` object) next to the existing `...Gbp` / `...P` fields, which keep the tariff's own GBP and pence: a field named `costGbp` holding złoty would lie, and the additive change keeps older replays readable. Unit prices are shown in zł/kWh with two decimals (as on Polish bills), amounts as "2,95 zł"; in GBP mode the old p/kWh and £ formats stay.
 
 ## By area
 

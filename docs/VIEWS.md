@@ -41,7 +41,7 @@ Triggers: a mini plan to drag a person, and buttons for kettle, tap, door slam, 
 
 ## 4. Metabolism (focal: the day re-planning itself)
 
-- Headline: "Today: -£X · -Y kg CO2 · comfort Z%", baseline against plan.
+- Headline: "Today: −X zł · −Y kg CO2 · comfort Z%" (money in the engine's display currency, PLN by default, with a zł / £ switch next to the heat-source toggle and a source line naming the NBP rate), baseline against plan.
 - **Live Sankey**: grid, gas, mains water -> appliances and heating -> rooms -> people. Carrier colours (electricity, heat, water), particles moving with speed proportional to flow, carrier toggles, live cost and CO2 rate.
 - **Day planner** across 48 half-hours: price curve, carbon intensity, demand baseline vs planned with the forecast band, a Gantt of flexible loads (ghost bar = baseline, solid bar = planned, with the reason on hover), heating strips per room against occupancy.
 - **Eco slider** (cheapest <-> greenest): re-plans on change, bars glide to new slots, headline counts to the new value; solver line ("MILP · N variables · 0.3 s · optimal"). `Apply plan` hands it to the twin.

@@ -43,7 +43,7 @@ Every signal carries a data-source badge; anything simulated is hatched and labe
 | Audio | YAMNet in the browser (ONNX Runtime Web) with a causal CRNN on its embeddings, trained on ESC-50 and FSD50K with room and laptop-microphone simulation; few-shot prototypes | Macro-F1 0.53 on clean clips, 0.33 with simulated stage noise; 5-shot AUROC 0.98 |
 | Comfort | Thermal model on ASHRAE Global Thermal Comfort Database II with a per-person latent vector; minimax compromise with a fairness ledger; chat feedback as gradient steps on the latent | Sensation MAE 0.837 on held-out buildings (gradient boosting baseline 0.824) |
 | Presence | Per-person HMM over the room graph fusing BLE, thermal, PIR, CSI, NILM and sound hints; heading-to from learned habits | Room accuracy 0.954 hybrid against 0.796 for BLE alone; heading-to top-1 0.90 at 10 s |
-| Energy | Octopus Agile prices and Carbon Intensity API for 2026-12-04, Chronos-Bolt zero-shot forecasts, RC thermal model fitted on IDEAL, MILP with HiGHS | Solve 0.2 s (1,524 variables); gas boiler day: -£0.63, -0.64 kg CO2; heat pump: -£2.05 to -£3.01 |
+| Energy | Octopus Agile prices and Carbon Intensity API for 2026-12-04, Chronos-Bolt zero-shot forecasts, RC thermal model fitted on IDEAL, MILP with HiGHS | Solve 0.2 s (1,524 variables); gas boiler day: −3,33 zł (−£0.63), −0.64 kg CO2; heat pump: −10,91 to −16,02 zł (−£2.05 to −£3.01); UK Agile prices shown in zł at 1 GBP = 5,3218 zł, NBP table A mid rate of 2026-12-04 |
 | Language model | Claude through the headless Claude Code CLI by default, Gemini through the Worker second, local parser and local CLIP third; the badge says which one answered | Claude: five indirect chat phrases parsed correctly in about 4 s each, fridge photos in about 9 s. Gemini: verified live against the deployed Worker |
 | Fridge | ESP32-CAM frame or upload to ingredients and dish ideas through the provider chain above | Local CLIP path: precision 0.52, recall 0.40 on 10 photos |
 | Microphone nodes | Any phone or second laptop opens `/node` and becomes an extra microphone; the engine fuses nodes into one event in the loudest room | Two simulated nodes: one WATER LEAK in the kitchen, fused confidence 0.99 |
@@ -70,7 +70,7 @@ Details per area are in `BLOCKERS.md`. The gaps that are visible in a demo:
 - **Breathing is not reliable on real data** (about 8 bpm error against a reference). A second estimator using antenna phase difference did well on development recordings and failed on held-out ones, so it was not shipped.
 - **Dishwasher and microwave disaggregation is weak** on an unseen house; kettle, fridge and washing machine are usable. During a kettle boil only the kettle is flagged now.
 - **Sound detection on a noisy stage is the riskiest live moment.** With simulated room echo and laptop-microphone filtering, running water fires on 55% of held-out clips and impact on 6%, with about 90 false alarms per hour. `Play a sample` is the safe path.
-- **Savings with a gas boiler are small** (£0.63 on a £9.67 day) because only two loads and the heating can move; the heat-pump toggle shows the larger effect.
+- **Savings with a gas boiler are small** (3,33 zł on a 51,48 zł day, i.e. £0.63 on £9.67 at the NBP rate) because only two loads and the heating can move; the heat-pump toggle shows the larger effect.
 - **Heading-to ETA is poor** (median error about 200 s); the predicted room is good.
 - **Light and volume preferences have no public dataset**: they start from documented defaults and learn from interaction only.
 - At 1280x720 a view can scroll while the tour dock is open; 1440x900 and 1920x1080 are clean.
@@ -84,5 +84,5 @@ Details per area are in `BLOCKERS.md`. The gaps that are visible in a demo:
 4. **Phones as microphones** were verified with two simulated browser nodes, not a physical phone: run `npm run dev:lan`, scan the code in the Hardware view, accept the certificate warning.
 5. **Claude on the deployed site.** The CLI cannot run on Cloudflare. The deployed Worker keeps Gemini; Claude there needs an Anthropic API key (the old Claude Worker code is in git history).
 6. **Fresh clones** need `uv run --project engine python -m homeostat.fridge.fetch_model` (330 MB of CLIP weights, not in git) for the local fridge path; datasets (`data/`, about 16 GB) are only needed to retrain.
-7. **Agile prices of 32 to 95 p/kWh** on the demo day look high but match a live re-fetch from Octopus exactly; say so if a judge asks.
+7. **Agile prices of 32 to 95 p/kWh** (1,70 to 5,06 zł/kWh as displayed) on the demo day look high but match a live re-fetch from Octopus exactly; say so if a judge asks.
 8. **Usage limit.** The account limit stopped all agents from about 02:45 to 05:40; the work resumed after the reset.

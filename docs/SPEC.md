@@ -18,7 +18,7 @@ The demo beats that must work end to end:
 3. **Preferences, context, conflict.** Ava likes it cool in a T-shirt but wears a hoodie today, so her target shifts. Ben loves light, Cleo hates it, so the room picks a fair compromise and shows the math.
 4. **Chat calibration.** "I'm too cold" or "too bright" nudges that person's preference vector for the current room, temperature and time; the nudge is drawn.
 5. **No new sensors.** Drag a person into a room: the CSI model finds them in the raw CSI, shows activity, a skeleton and a breathing trace. Switch the kettle on: NILM separates it from the mains total and it appears on a live Sankey.
-6. **Metabolism.** An eco slider re-plans the day with a MILP against real half-hourly prices and grid carbon intensity: "today: -£X, -Y kg CO2".
+6. **Metabolism.** An eco slider re-plans the day with a MILP against real half-hourly prices and grid carbon intensity: "today: −X zł, −Y kg CO2" (UK Agile prices shown in złoty at the NBP rate; a switch shows £).
 7. **Home that hears.** The laptop microphone classifies household sounds in the browser: pour water, get "WATER LEAK · kitchen · 0.94"; drop a chair, get "impact / possible fall". A new sound can be taught from 5 examples. No speech recognition, audio never leaves the browser.
 8. **Extras.** ESP32-CAM photo of the fridge becomes a list of ingredients and dish ideas.
 
