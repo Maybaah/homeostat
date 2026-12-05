@@ -125,7 +125,22 @@ class Automation:
                     why = "asleep" if asleep else "room empty"
             elif out.kind == "heating":
                 c = comfort["temperature"]
-                if "heat_occupied" in skills:
+                plan = self.plan_setpoint(room)
+                tracked = "heat_occupied" in skills
+                if plan is not None and not (tracked and occupants):
+                    want = {"on": plan["on"], "target": plan["target"]}
+                    causes = [plan["traceId"]]
+                    why = f"applied energy plan: {'heat' if plan['on'] else 'coast'} towards {plan['target']:.1f}°C"
+                    if tracked and heading:
+                        pre = c.target if ("personal_prefs" in skills and c is not None and c.method != "empty") else 20
+                        if pre > plan["target"]:
+                            want = {"on": True, "target": round(pre, 1)}
+                            causes += heading_causes
+                            why = f"{heading[0][0]} heading here: pre-heat to {pre:.1f}°C over the plan"
+                            active.add("pre_condition")
+                    if tracked:
+                        active.add("heat_occupied")
+                elif tracked:
                     if occupants or heading:
                         target = 20.0
                         if "personal_prefs" in skills and c is not None and c.method != "empty":
@@ -196,6 +211,17 @@ class Automation:
         if "leak_fall" in skills:
             active.add("leak_fall")
         return active
+
+    def plan_setpoint(self, room: str) -> dict | None:
+        energy = self.e.service("energy")
+        fn = getattr(energy, "heating_setpoint", None)
+        if fn is None:
+            return None
+        try:
+            sp = fn(room)
+        except Exception:
+            return None
+        return sp if sp and sp.get("traceId") else None
 
     def apply(self, out: RoomOutput, want: dict[str, Any], why: str, causes: list[str]) -> str | None:
         changes = {k: v for k, v in want.items() if getattr(out, k) != v}

@@ -28,3 +28,14 @@
   39.94, 40.50, 39.28). Over the 28-day context the range is 23.7-95.2 p/kWh (mean 39.2); the demo day is a
   high-priced winter day with a 16:00-19:00 peak near 90 p/kWh, under the product's 100 p cap.
 - Conclusion: no unit or parsing error; the numbers are genuine. Nothing changed.
+
+## Applied energy plan drives the home
+
+- `home.automation` asks `engine.service("energy").heating_setpoint(room)` for every heating output. With an applied
+  plan, an unoccupied room (or a room without presence + temperature sensing) follows the plan's half-hour
+  on/off and target (the RC model's predicted end-of-slot temperature); the actuation trace lists the plan's trace
+  id in `causes`. An occupied room with the `heat_occupied` skill keeps the comfort decision (spec: comfort wins
+  when someone is there). If someone is heading to an empty room and their comfort target is above the plan's,
+  pre-heating wins and both the plan and the presence traces are causes.
+- Flexible loads were already started by the energy plugin at their planned slot through `twin.trigger`, traced with
+  the plan as cause; `tests/energy/test_plan_drives_home.py` now covers both paths.

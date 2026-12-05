@@ -1,6 +1,6 @@
 # Energy blockers and skipped items
 
-- Heating actuation from the applied plan is exposed as a service only; home automation still drives heating outputs until it reads `engine.service("energy").heating_setpoint`.
+- Resolved by integration: home automation now reads `engine.service("energy").heating_setpoint` (see docs/decisions/integration.md).
 - No live Chronos path in the engine (torch import ~20 s on CPU); forecasts are cached.
 - Optimizer timing on this machine varies with load from other agents' jobs: 0.2-0.5 s when quiet, up to ~3 s observed at 100 % CPU. Tests retry a slow solve before asserting < 2 s.
 - Battery/EV option exists in the library (`Household(battery_kwh=...)`, tested) but has no route parameter.
