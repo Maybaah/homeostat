@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from .fixture import ACTIVITY_POSTURE, Day, fixture_devices, full_install, make_day
-from .fusion import FusionBank, RoomCommitter
+from .fusion import FusionBank, RoomCommitter, StepEvidence
 from .heading import HabitModel, predict_heading
 from .motion import pir_bucket
 from .pipeline import EvidenceBuilder
@@ -19,7 +19,7 @@ from .sim import SYNTHETIC_NOTE, Device, PresenceSim, TruthPerson
 from .tables import C_MAX, K_MAX, METHODS, EvidenceTables, fit_confusion, fit_csi, fit_pir
 
 ARTIFACT_DIR = Path(__file__).resolve().parents[2] / "artifacts" / "presence"
-WEIGHT_GRID = (0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 1.0)
+WEIGHT_GRID = (0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 1.0, 1.5)
 HORIZONS = (10, 30)
 ARCHITECTURE = (
     "Per-person HMM forward filter over rooms + away; transition matrix from the room graph (expm of a "
@@ -69,6 +69,7 @@ def run_pass(
     collect_calib: bool = False,
     habits: HabitModel | None = None,
     heading_config: int | None = None,
+    cache: list | None = None,
 ) -> PassResult:
     g = day.graph
     sim = PresenceSim(g, devices, installed, seed=sim_seed)
@@ -87,9 +88,18 @@ def run_pass(
     for k in range(n):
         t = day.t0 + k
         truth = truth_at(day, k)
-        readings = sim.step(t, 1.0, truth, day.events.get(k))
-        builder.ingest(readings)
-        ev = builder.evidence(t)
+        if cache is not None and len(cache) > k:
+            ev = cache[k]
+        else:
+            readings = sim.step(t, 1.0, truth, day.events.get(k))
+            builder.ingest(readings)
+            ev = builder.evidence(t)
+            if cache is not None:
+                ev = StepEvidence(
+                    identity={m: a.astype(np.float32) for m, a in ev.identity.items()},
+                    anon={m: a.astype(np.float32) for m, a in ev.anon.items()},
+                )
+                cache.append(ev)
         B = bank.step(1.0, ev)
         tr = day.rooms[:, k]
         pred[:, :, k] = B.argmax(-1)
@@ -142,6 +152,12 @@ def accuracy(day: Day, res: PassResult) -> np.ndarray:
 
 def log_score(res: PassResult) -> np.ndarray:
     return np.log(np.maximum(res.ptrue, 1e-6)).mean(axis=(1, 2))
+
+
+def objective(day: Day, res: PassResult) -> np.ndarray:
+    """Weight-fitting score: half overall room accuracy, half accuracy in the 30 s after each room change,
+    with the log score as a small tie-breaker."""
+    return 0.5 * accuracy(day, res) + 0.5 * transition_accuracy(day, res) + 1e-3 * log_score(res)
 
 
 def change_points(day: Day, min_stay_s: int = 20) -> list[tuple[int, int, int]]:
@@ -303,8 +319,9 @@ def evaluate(setup: EvalSetup, log=lambda *a: print(*a, flush=True)) -> dict:
     log(f"  {cal.seconds:.0f}s")
     singles = [{m: w} for m in METHODS for w in WEIGHT_GRID]
     log("single-method weight search")
-    r1 = run_pass(setup.calib_day, setup.devices, setup.installed, singles, tables, sim_seed=11)
-    ls = log_score(r1)
+    cache: list = []
+    r1 = run_pass(setup.calib_day, setup.devices, setup.installed, singles, tables, sim_seed=11, cache=cache)
+    ls = objective(setup.calib_day, r1)
     single_w = {}
     for m in METHODS:
         idx = [i for i, c in enumerate(singles) if m in c]
@@ -314,13 +331,13 @@ def evaluate(setup: EvalSetup, log=lambda *a: print(*a, flush=True)) -> dict:
     log(f"  {r1.seconds:.0f}s single weights {single_w}")
     scales = (0.25, 0.4, 0.55, 0.7, 0.85, 1.0)
     hyb = [{m: single_w[m] * s for m in METHODS} for s in scales]
-    r2 = run_pass(setup.calib_day, setup.devices, setup.installed, hyb, tables, sim_seed=11)
-    best_scale = scales[int(np.argmax(log_score(r2)))]
+    r2 = run_pass(setup.calib_day, setup.devices, setup.installed, hyb, tables, sim_seed=11, cache=cache)
+    best_scale = scales[int(np.argmax(objective(setup.calib_day, r2)))]
     base = {m: single_w[m] * best_scale for m in METHODS}
     factors = (0.5, 1.5)
     var = [dict(base)] + [{**base, m: base[m] * f} for m in METHODS for f in factors]
-    r3 = run_pass(setup.calib_day, setup.devices, setup.installed, var, tables, sim_seed=11)
-    ls3 = log_score(r3)
+    r3 = run_pass(setup.calib_day, setup.devices, setup.installed, var, tables, sim_seed=11, cache=cache)
+    ls3 = objective(setup.calib_day, r3)
     weights = dict(base)
     for m in METHODS:
         cands = [0] + [i for i, c in enumerate(var) if i > 0 and c[m] != base[m]]
