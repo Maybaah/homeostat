@@ -1,0 +1,94 @@
+{
+  "dataset": "NIST BreatheSmart v2 (data.nist.gov mds2-2963, NIST open licence): anatomically correct breathing manikin, programmed rate 3-30 bpm, 60 s per recording at 10 CSI frames/s, 802.11n 3x3, 40 MHz",
+  "tuneSplit": [
+    "Table 5/Att10dB"
+  ],
+  "heldOutSplit": [
+    "Table 5/Att0dB",
+    "Table 5/Att20dB",
+    "Table 5/Att30dB"
+  ],
+  "tuningMaeBpmByBand": {
+    "0.05-0.5 Hz": 9.035,
+    "0.08-0.5 Hz": 8.76,
+    "0.1-0.5 Hz": 8.386,
+    "0.1-0.6 Hz": 8.908
+  },
+  "bestBandOnTuneSplit": [
+    0.1,
+    0.5
+  ],
+  "heldOut": {
+    "defaultBand": {
+      "allRates": {
+        "windows": 672,
+        "maeBpm": 8.247,
+        "medianAbsErrBpm": 7.162,
+        "within2BpmPct": 14.0,
+        "within1BpmPct": 7.9,
+        "shareConfidence>=0.5": 0.347,
+        "maeBpmWhenConfidence>=0.5": 8.855
+      },
+      "ratesInBand": {
+        "windows": 600,
+        "maeBpm": 8.091,
+        "medianAbsErrBpm": 6.893,
+        "within2BpmPct": 15.5,
+        "within1BpmPct": 8.8,
+        "shareConfidence>=0.5": 0.338,
+        "maeBpmWhenConfidence>=0.5": 8.781
+      },
+      "byGroup": {
+        "Table 5/Att0dB": {
+          "windows": 200,
+          "maeBpm": 7.243,
+          "medianAbsErrBpm": 6.672,
+          "within2BpmPct": 19.5,
+          "within1BpmPct": 13.0,
+          "shareConfidence>=0.5": 0.32,
+          "maeBpmWhenConfidence>=0.5": 7.781
+        },
+        "Table 5/Att20dB": {
+          "windows": 200,
+          "maeBpm": 8.549,
+          "medianAbsErrBpm": 6.893,
+          "within2BpmPct": 15.0,
+          "within1BpmPct": 10.0,
+          "shareConfidence>=0.5": 0.315,
+          "maeBpmWhenConfidence>=0.5": 8.046
+        },
+        "Table 5/Att30dB": {
+          "windows": 200,
+          "maeBpm": 8.482,
+          "medianAbsErrBpm": 7.949,
+          "within2BpmPct": 12.0,
+          "within1BpmPct": 3.5,
+          "shareConfidence>=0.5": 0.38,
+          "maeBpmWhenConfidence>=0.5": 10.233
+        }
+      }
+    },
+    "tunedBand": {
+      "allRates": {
+        "windows": 672,
+        "maeBpm": 8.247,
+        "medianAbsErrBpm": 7.162,
+        "within2BpmPct": 14.0,
+        "within1BpmPct": 7.9,
+        "shareConfidence>=0.5": 0.347,
+        "maeBpmWhenConfidence>=0.5": 8.855
+      },
+      "ratesInBand": {
+        "windows": 600,
+        "maeBpm": 8.091,
+        "medianAbsErrBpm": 6.893,
+        "within2BpmPct": 15.5,
+        "within1BpmPct": 8.8,
+        "shareConfidence>=0.5": 0.338,
+        "maeBpmWhenConfidence>=0.5": 8.781
+      }
+    }
+  },
+  "recordingsHeldOut": 84,
+  "recordingsTune": 28
+}
