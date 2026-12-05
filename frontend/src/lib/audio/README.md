@@ -72,3 +72,12 @@ npx tsx frontend/src/lib/audio/test/pipeline.test.ts
 It checks log-mel parity with numpy, YAMNet embedding parity with Python (cosine > 0.99), that every demo clip in
 `frontend/public/audio-samples/` yields the same detections as the Python pipeline, speech dropping, teach/forget and the
 timeline. `bash ml/audio/test_all.sh` runs this plus the Python tests.
+
+## Demo clips and honesty
+
+`frontend/public/audio-samples/manifest.json` lists 28 clips (3 each for running water, dripping, kettle, door slam,
+impact, glass break, alarm, washing machine; 2 appliance beeps; 2 speech clips that must be dropped) with the labels the
+pipeline produces and Freesound attribution (`LICENSES.md`). They were chosen among held-out clips the model gets right,
+so they show the happy path. Real held-out metrics (clip macro-F1 0.48, per-class F1 from 0.28 for appliance beep to
+0.76 for glass break; fridge hum has too little data, F1 0) are in `engine/artifacts/audio/card.json` and
+`GET /engine/audio/card`; show them on the model card, not invented numbers. There is no fridge demo clip.
