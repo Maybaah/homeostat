@@ -1,5 +1,22 @@
 import type { DataSource } from "./core";
 
+export type CurrencyCode = "PLN" | "GBP";
+
+/** Display currency. Money fields without a currency suffix are in `code` (amounts in major units, unit prices in major units per kWh); fields suffixed Gbp / P stay in the tariff's own GBP / pence. */
+export type CurrencyInfo = {
+  code: CurrencyCode;
+  symbol: string;
+  minor: string;
+  unitPrice: string;
+  rate: number;
+  rateDate: string;
+  base: "GBP";
+  source: DataSource;
+};
+
+export type EnergySettings = { currency: CurrencyInfo; available: CurrencyCode[] };
+export type EnergySettingsRequest = { currency: CurrencyCode };
+
 export type Carrier = "electricity" | "gas" | "heat" | "water";
 
 export type FlowNodeKind = "source" | "carrier" | "appliance" | "room" | "person" | "sink";
@@ -17,6 +34,8 @@ export type FlowRates = {
   co2KgPerH: number;
   priceP: number;
   carbonG: number;
+  costPerH?: number;
+  price?: number;
 };
 
 export type FlowAttribution = {
@@ -26,6 +45,7 @@ export type FlowAttribution = {
   waterLpm: number;
   costGbpPerH: number;
   co2KgPerH: number;
+  costPerH?: number;
 };
 
 export type FlowGraph = {
@@ -35,9 +55,10 @@ export type FlowGraph = {
   source: DataSource;
   rates?: FlowRates;
   attribution?: FlowAttribution[];
+  currency?: CurrencyInfo;
 };
 
-export type MarketSlot = { start: string; priceP: number; carbonG: number; forecast?: boolean };
+export type MarketSlot = { start: string; priceP: number; carbonG: number; forecast?: boolean; price?: number };
 
 export type MarketResponse = {
   date: string;
@@ -55,6 +76,8 @@ export type MarketResponse = {
   fetchedAt?: Record<string, string>;
   forecasts?: ForecastSeries[];
   forecastCard?: Record<string, unknown>;
+  gasPrice?: number;
+  currency?: CurrencyInfo;
 };
 
 export type PlanSlot = MarketSlot & {
@@ -86,6 +109,8 @@ export type ScheduledLoad = {
   reason?: string;
   baselineCostP?: number;
   plannedCostP?: number;
+  baselineCost?: number;
+  plannedCost?: number;
   baselineCarbonG?: number;
   plannedCarbonG?: number;
 };
@@ -123,6 +148,9 @@ export type PlanSavings = {
   plannedComfort?: number;
   baselineDegreeHoursOutside?: number;
   plannedDegreeHoursOutside?: number;
+  cost?: number;
+  baselineCost?: number;
+  plannedCost?: number;
 };
 
 export type SolverStats = {
@@ -152,6 +180,7 @@ export type DayPlan = {
   hotWater?: HotWaterPlan;
   inputs?: Record<string, DataSource>;
   assumptions?: string[];
+  currency?: CurrencyInfo;
 };
 
 export type PlanResponse = { plan: DayPlan };
