@@ -52,6 +52,12 @@
       "dataset": "MM-Fi",
       "licence": "CC BY-NC 4.0 (MM-Fi, Yang et al., NeurIPS 2023 Datasets and Benchmarks)",
       "hardware": "Atheros CSI tool, TP-Link N750, 5 GHz 40 MHz, 3 antennas x 114 subcarriers, 10 frames/s x 10 packets"
+    },
+    "nist": {
+      "dataset": "NIST BreatheSmart v2",
+      "licence": "NIST open licence (data.nist.gov mds2-2963)",
+      "hardware": "802.11n 5.2 GHz, 3 rx x 2 tx, 56 subcarriers, 10 frames/s",
+      "subject": "breathing manikin with programmed rate, not a person; "
     }
   },
   "samples": [
@@ -1379,6 +1385,106 @@
       "expected": {
         "label": "squat",
         "mpjpeMm": 197.1
+      }
+    },
+    {
+      "id": "nist-figure11b-breathingpattern2",
+      "file": "samples/nist-figure11b-breathingpattern2.npz",
+      "family": "nist",
+      "activity": "breathing manikin",
+      "model": "breathing",
+      "split": "held-out (ml/csi/reports/breathing_nist_split.json)",
+      "recording": "Figure 11 b/BreathingPattern2.tar.gz",
+      "subcarriers": 56,
+      "samples": 624,
+      "sampleRateHz": 10.0,
+      "durationS": 62.4,
+      "rateNote": "packets resampled to 10 Hz by timestamp; amplitude of rx 1 / tx 1, 56 subcarriers",
+      "referenceBpm": 6.0,
+      "expected": {
+        "label": "empty",
+        "bpm": 16.7,
+        "confidence": 0.1748
+      }
+    },
+    {
+      "id": "nist-figure8-bpm13",
+      "file": "samples/nist-figure8-bpm13.npz",
+      "family": "nist",
+      "activity": "breathing manikin",
+      "model": "breathing",
+      "split": "held-out (ml/csi/reports/breathing_nist_split.json)",
+      "recording": "Figure 8/BPM13.tar.gz",
+      "subcarriers": 56,
+      "samples": 635,
+      "sampleRateHz": 10.0,
+      "durationS": 63.5,
+      "rateNote": "packets resampled to 10 Hz by timestamp; amplitude of rx 1 / tx 1, 56 subcarriers",
+      "referenceBpm": 13.0,
+      "expected": {
+        "label": "still",
+        "bpm": 10.25,
+        "confidence": 0.7023
+      }
+    },
+    {
+      "id": "nist-figure8-bpm18",
+      "file": "samples/nist-figure8-bpm18.npz",
+      "family": "nist",
+      "activity": "breathing manikin",
+      "model": "breathing",
+      "split": "held-out (ml/csi/reports/breathing_nist_split.json)",
+      "recording": "Figure 8/BPM18.tar.gz",
+      "subcarriers": 56,
+      "samples": 627,
+      "sampleRateHz": 10.0,
+      "durationS": 62.7,
+      "rateNote": "packets resampled to 10 Hz by timestamp; amplitude of rx 1 / tx 1, 56 subcarriers",
+      "referenceBpm": 18.0,
+      "expected": {
+        "label": "still",
+        "bpm": 25.49,
+        "confidence": 0.505
+      }
+    },
+    {
+      "id": "nist-figure8-bpm22",
+      "file": "samples/nist-figure8-bpm22.npz",
+      "family": "nist",
+      "activity": "breathing manikin",
+      "model": "breathing",
+      "split": "held-out (ml/csi/reports/breathing_nist_split.json)",
+      "recording": "Figure 8/BPM22.tar.gz",
+      "subcarriers": 56,
+      "samples": 628,
+      "sampleRateHz": 10.0,
+      "durationS": 62.8,
+      "rateNote": "packets resampled to 10 Hz by timestamp; amplitude of rx 1 / tx 1, 56 subcarriers",
+      "referenceBpm": 22.0,
+      "expected": {
+        "label": "empty",
+        "bpm": 18.9,
+        "confidence": 0.3253
+      }
+    },
+    {
+      "id": "nist-figure8-bpm28",
+      "file": "samples/nist-figure8-bpm28.npz",
+      "family": "nist",
+      "activity": "breathing manikin",
+      "model": "breathing",
+      "split": "held-out (ml/csi/reports/breathing_nist_split.json)",
+      "recording": "Figure 8/BPM28.tar.gz",
+      "subcarriers": 56,
+      "samples": 635,
+      "sampleRateHz": 10.0,
+      "durationS": 63.5,
+      "rateNote": "packets resampled to 10 Hz by timestamp; amplitude of rx 1 / tx 1, 56 subcarriers",
+      "referenceBpm": 28.0,
+      "expected": {
+        "label": "still",
+        "bpm": 11.43,
+        "confidence": 0.9618
       }
     }
   ]
