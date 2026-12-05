@@ -5,12 +5,12 @@ import { ReplayEngineClient } from "./replay";
 import { useEngine } from "./store";
 import { parseTime } from "@/lib/format";
 
-const PROBE_MS = 10000;
+const PROBE_BACKOFF_MS = [10000, 30000, 60000];
 const TRACE_BACKFILL = 200;
 
 let client: EngineClient | null = null;
 let detach: (() => void) | null = null;
-let probe: ReturnType<typeof setInterval> | undefined;
+let probe: ReturnType<typeof setTimeout> | undefined;
 let started = false;
 
 function forcedKind(): ClientKind | null {
@@ -52,15 +52,24 @@ export async function startEngine(): Promise<void> {
   const forced = forcedKind();
   const live = forced ? forced === "live" : await engineIsUp();
   attach(live ? new LiveEngineClient() : new ReplayEngineClient());
-  if (forced) return;
-  probe = setInterval(async () => {
-    if (client?.kind !== "replay") return;
-    if (await engineIsUp()) attach(new LiveEngineClient());
-  }, PROBE_MS);
+  if (forced || live) return;
+  scheduleProbe(0);
+}
+
+function scheduleProbe(attempt: number): void {
+  const delay = PROBE_BACKOFF_MS[Math.min(attempt, PROBE_BACKOFF_MS.length - 1)];
+  probe = setTimeout(async () => {
+    const watched = client;
+    if (watched?.kind !== "replay") return;
+    const up = await engineIsUp();
+    if (client !== watched) return;
+    if (up) attach(new LiveEngineClient());
+    else scheduleProbe(attempt + 1);
+  }, delay);
 }
 
 export function stopEngine(): void {
-  clearInterval(probe);
+  clearTimeout(probe);
   detach?.();
   client?.stop();
   client = null;
