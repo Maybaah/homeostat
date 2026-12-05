@@ -10,6 +10,7 @@ export type SetupContext = { origin: string; engineUrl: string; local: boolean }
 export type KindInfo = {
   id: SetupKind;
   label: string;
+  short?: string;
   what: string;
   icon: LucideIcon;
   simulator?: string;
@@ -159,6 +160,7 @@ export const KINDS: KindInfo[] = [
   {
     id: "microphone",
     label: "This laptop's microphone",
+    short: "Laptop microphone",
     what: "Household sounds, in this tab",
     icon: Mic,
     calibrates: false,

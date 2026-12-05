@@ -1,5 +1,5 @@
 import type { HardwareDevice } from "@hackathon418/shared";
-import { Trash2 } from "lucide-react";
+import { FlaskConical, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -8,6 +8,7 @@ import { engine, useHardware, useMode, useRooms } from "@/data";
 import { EmptyState, SourceBadge } from "@/primitives";
 import { KIND_LABEL, setupContext, simulatorCommand } from "./deviceKinds";
 import { clockOf, CodeBlock, StatusTag } from "./parts";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const NONE = "__none__";
 
@@ -17,7 +18,7 @@ function summary(device: HardwareDevice): string {
   if (Array.isArray(r.readings)) {
     const rows = r.readings as { beacon: string; rssi: number }[];
     const best = [...rows].sort((a, b) => b.rssi - a.rssi)[0];
-    return best ? `${rows.length} beacons, ${best.beacon} ${best.rssi.toFixed(0)} dBm` : "no beacon in range";
+    return best ? `${rows.length} beacons, best ${best.rssi.toFixed(0)} dBm` : "no beacon in range";
   }
   if (typeof r.watts === "number") return `${r.watts.toFixed(0)} W`;
   if (typeof r.frame === "string") return `${r.frame}, ${String(r.trigger ?? "push")}`;
@@ -31,7 +32,6 @@ export function DeviceList() {
   const devices = useHardware();
   const rooms = useRooms();
   const live = useMode() !== "replay";
-  const ctx = useMemo(setupContext, []);
   const [error, setError] = useState<string | null>(null);
 
   const sorted = useMemo(
@@ -56,14 +56,23 @@ export function DeviceList() {
             className="min-h-24"
           />
         ) : (
-          <table className="w-full border-collapse text-label">
+          <table className="w-full table-fixed border-collapse text-label">
+            <colgroup>
+              <col className="w-[33%]" />
+              <col className="w-[15%]" />
+              <col className="w-[9.5rem]" />
+              <col className="w-[6rem]" />
+              <col className="w-[5rem]" />
+              <col />
+              <col className="w-10" />
+            </colgroup>
             <thead className="sticky top-0 bg-well">
               <tr className="text-left text-meta text-ink-3">
                 <th className="py-1.5 pr-3 font-normal">Device</th>
                 <th className="px-2 py-1.5 font-normal">State</th>
                 <th className="px-2 py-1.5 font-normal">Room</th>
                 <th className="px-2 py-1.5 font-normal">Last seen</th>
-                <th className="px-2 py-1.5 text-right font-normal">Per min</th>
+                <th className="px-2 py-1.5 text-right font-normal">Rate</th>
                 <th className="px-2 py-1.5 font-normal">Latest reading</th>
                 <th className="py-1.5 pl-2 font-normal" />
               </tr>
@@ -72,14 +81,10 @@ export function DeviceList() {
               {sorted.map((device) => (
                 <tr key={device.id} data-device={device.id} data-device-status={device.status} className="border-t border-line-soft">
                   <td className="py-1.5 pr-3">
-                    <span className="flex items-center gap-2">
+                    <span className="flex min-w-0 items-center gap-2 overflow-hidden" title={device.label}>
                       <SourceBadge source={device.source} size="dot" />
-                      <span className="flex min-w-0 flex-col leading-tight">
-                        <span className="truncate font-medium text-ink">{device.label}</span>
-                        <span className="readout truncate text-meta text-ink-3">
-                          {device.id} · {KIND_LABEL[device.kind] ?? device.kind}
-                        </span>
-                      </span>
+                      <span className="readout min-w-0 shrink-0 truncate font-medium text-ink">{device.id}</span>
+                      <span className="truncate text-meta text-ink-3">{KIND_LABEL[device.kind] ?? device.kind}</span>
                     </span>
                   </td>
                   <td className="px-2 py-1.5">
@@ -93,7 +98,7 @@ export function DeviceList() {
                         void run(engine.patch(`/hardware/devices/${encodeURIComponent(device.id)}`, { room: value === NONE ? null : value }))
                       }
                     >
-                      <SelectTrigger className="h-8 w-36 px-3 text-meta" aria-label={`Room of ${device.label}`}>
+                      <SelectTrigger className="h-8 w-32 px-3 text-meta" aria-label={`Room of ${device.label}`}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -107,8 +112,10 @@ export function DeviceList() {
                     </Select>
                   </td>
                   <td className="readout px-2 py-1.5 text-ink-2">{clockOf(device.lastSeen)}</td>
-                  <td className="readout px-2 py-1.5 text-right text-ink">{device.ratePerMin !== undefined ? device.ratePerMin.toFixed(0) : "–"}</td>
-                  <td className="max-w-56 truncate px-2 py-1.5 text-meta text-ink-2">{summary(device)}</td>
+                  <td className="readout px-2 py-1.5 text-right text-ink">{device.ratePerMin !== undefined ? `${device.ratePerMin.toFixed(0)}/min` : "–"}</td>
+                  <td className="truncate px-2 py-1.5 text-meta text-ink-2" title={summary(device)}>
+                    {summary(device)}
+                  </td>
                   <td className="py-1.5 pl-2 text-right">
                     <Tooltip content={live ? "Forget this device. It registers again with its next post." : "This needs the engine."}>
                       <span>
@@ -131,13 +138,30 @@ export function DeviceList() {
         )}
       </div>
       {error && <p className="shrink-0 text-label text-crit">{error}</p>}
-      <div className="flex shrink-0 flex-col gap-1.5 border-t border-line-soft pt-2" data-tour="simulators">
-        <p className="text-label text-ink-2">
-          <span className="font-semibold text-ink">Simulators.</span> All eleven emulated devices against this page's engine, each
-          assigned to its room:
-        </p>
-        <CodeBlock code={simulatorCommand(ctx, undefined, true)} label="simulator command" />
-      </div>
     </div>
+  );
+}
+
+export function SimulatorsNote() {
+  const ctx = useMemo(setupContext, []);
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button size="sm" data-tour="simulators">
+          <FlaskConical className="size-4" />
+          Run the simulators
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="flex w-[34rem] flex-col gap-2">
+        <p className="text-label text-ink-2">
+          <span className="font-semibold text-ink">No boards needed.</span> The simulators emulate eleven devices (five BLE scanners, a
+          CSI node, a thermal array, two motion sensors, a mains meter and the fridge camera) against this page's engine. They use
+          the same routes as the firmware and are labelled synthetic everywhere.
+        </p>
+        <CodeBlock code={simulatorCommand(ctx, undefined, true)} label="simulator command for every device" />
+        <p className="text-meta text-ink-3">One kind only, left unassigned so the setup flow can catch it:</p>
+        <CodeBlock code={simulatorCommand(ctx, "ble")} label="simulator command for the BLE scanners" />
+      </PopoverContent>
+    </Popover>
   );
 }

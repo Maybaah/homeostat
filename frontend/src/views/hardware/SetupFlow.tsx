@@ -94,9 +94,8 @@ function Stepper({ step, reached, kind, onStep }: { step: number; reached: numbe
               >
                 {done ? <Check className="size-3.5" /> : index + 1}
               </span>
-              <span className="min-w-0 truncate">
+              <span className={cn("min-w-0 truncate", skipped && "line-through")} title={skipped ? "Not needed for this device" : undefined}>
                 {label}
-                {skipped && <span className="font-normal"> · not needed</span>}
               </span>
             </button>
           </li>
@@ -124,6 +123,7 @@ export function SetupFlow() {
   const [calibration, setCalibration] = useState<CalibrationState | null>(null);
   const [fit, setFit] = useState<{ samples?: number; fitted?: boolean } | null>(null);
   const snapshot = useRef<Map<string, string> | null>(null);
+  const body = useRef<HTMLDivElement | null>(null);
   const mic = useMicLevel();
 
   const kind = KINDS.find((k) => k.id === kindId)!;
@@ -132,6 +132,7 @@ export function SetupFlow() {
   const person = walker ?? people[0]?.id ?? null;
 
   const go = useCallback((next: number) => {
+    body.current?.scrollTo({ top: 0 });
     setError(null);
     setStep(next);
     setReached((prev) => Math.max(prev, next));
@@ -250,7 +251,7 @@ export function SetupFlow() {
 
   return (
     <div data-tour="setup-flow" data-setup-step={step} data-setup-device={deviceId ?? ""} className="flex h-full min-h-0 flex-col gap-3">
-      <div className="flex shrink-0 flex-wrap gap-2" role="radiogroup" aria-label="Device to set up">
+      <div className="flex shrink-0 flex-wrap gap-1.5" role="radiogroup" aria-label="Device to set up">
         {KINDS.map((item) => (
           <button
             key={item.id}
@@ -260,19 +261,19 @@ export function SetupFlow() {
             data-kind={item.id}
             onClick={() => restart(item.id)}
             className={cn(
-              "inline-flex h-10 items-center gap-2 rounded-control border px-3.5 text-label font-medium transition-colors duration-100",
+              "inline-flex h-9 items-center gap-2 rounded-control border px-3 text-label font-medium transition-colors duration-100",
               item.id === kindId ? "border-ink bg-ink text-ink-inverse" : "border-line-strong text-ink-2 hover:bg-hover hover:text-ink",
             )}
           >
             <item.icon className="size-4" aria-hidden />
-            {item.label}
+            {item.short ?? item.label}
           </button>
         ))}
       </div>
 
       <Stepper step={step} reached={reached} kind={kind} onStep={go} />
 
-      <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto pr-1">
+      <div ref={body} className="scroll-quiet min-h-0 flex-1 overflow-y-auto pr-1">
         {step === 0 && (
           <div className="flex flex-col gap-3">
             <ol className="flex flex-col gap-3">
@@ -394,81 +395,100 @@ export function SetupFlow() {
 
         {step === 3 && (
           <div className="flex flex-col gap-3" data-tour="ble-calibration">
-            <p className="max-w-[72ch] text-label text-ink-2">
-              Carry the phone the scanners know. Stand in a room, press its name, walk around it for a few seconds, then go to the
-              next room and press that one. Every scanner's mean signal per room becomes that room's fingerprint.
+            <p className="text-label text-ink-2">
+              Carry the phone the scanners know. Stand in a room, press its name, walk around it for a few seconds, then do the next
+              room. Each scanner's mean signal per room becomes that room's fingerprint.
             </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-label text-ink-2">Walking:</span>
-              {people.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  aria-pressed={p.id === person}
-                  disabled={calibration?.active}
-                  onClick={() => setWalker(p.id)}
-                  className={cn(
-                    "rounded-control border py-1 pr-3 pl-1 transition-colors duration-100",
-                    p.id === person ? "border-ink" : "border-line-strong opacity-60 hover:opacity-100",
-                  )}
-                >
-                  <PersonChip person={p} size="sm" />
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {rooms.map((room) => {
-                const samples = calibration?.counts[room.id] ?? 0;
-                const here = calibration?.active && calibration.room === room.id;
-                return (
-                  <Button key={room.id} data-walk={room.id} variant={here ? "primary" : "outline"} disabled={!live || !person} onClick={() => void markRoom(room.id)}>
-                    {room.name}
-                    {samples > 0 && <span className={cn("readout", here ? "text-ink-inverse" : "text-ink-3")}>{samples}</span>}
-                  </Button>
-                );
-              })}
-            </div>
-            {calibration && Object.keys(calibration.fingerprints).length > 0 && (
-              <table className="w-full border-collapse text-label" data-tour="fingerprints">
-                <thead>
-                  <tr className="text-left text-meta text-ink-3">
-                    <th className="py-1 pr-3 font-normal">Walked room</th>
-                    {scanners.map((scanner) => (
-                      <th key={scanner} className="px-2 py-1 text-right font-normal">
-                        {roomName(scanner)}
-                      </th>
-                    ))}
-                    <th className="py-1 pl-2 text-right font-normal">samples</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(calibration.fingerprints).map(([room, row]) => {
-                    const best = Math.max(...Object.values(row));
+            <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-5">
+              <div className="flex flex-col gap-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-label text-ink-2">Walking</span>
+                  {people.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={p.id === person}
+                      disabled={calibration?.active}
+                      onClick={() => setWalker(p.id)}
+                      className={cn(
+                        "rounded-control border py-0.5 pr-2.5 pl-0.5 transition-colors duration-100",
+                        p.id === person ? "border-ink" : "border-line-strong opacity-60 hover:opacity-100",
+                      )}
+                    >
+                      <PersonChip person={p} size="sm" />
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {rooms.map((room) => {
+                    const samples = calibration?.counts[room.id] ?? 0;
+                    const here = calibration?.active && calibration.room === room.id;
                     return (
-                      <tr key={room} className="border-t border-line-soft">
-                        <td className="py-1 pr-3 text-ink">{roomName(room)}</td>
-                        {scanners.map((scanner) => (
-                          <td key={scanner} className={cn("readout px-2 py-1 text-right", row[scanner] === best ? "font-semibold text-ink" : "text-ink-2")}>
-                            {row[scanner] === undefined ? "–" : row[scanner].toFixed(0)}
-                          </td>
-                        ))}
-                        <td className="readout py-1 pl-2 text-right text-ink-2">{calibration.counts[room] ?? 0}</td>
-                      </tr>
+                      <Button
+                        key={room.id}
+                        size="sm"
+                        className="text-label"
+                        data-walk={room.id}
+                        variant={here ? "primary" : "outline"}
+                        disabled={!live || !person}
+                        onClick={() => void markRoom(room.id)}
+                      >
+                        {room.name}
+                        {samples > 0 && <span className={cn("readout", here ? "text-ink-inverse" : "text-ink-3")}>{samples}</span>}
+                      </Button>
                     );
                   })}
-                </tbody>
-                <caption className="caption-bottom pt-1 text-left text-meta text-ink-3">
-                  Mean RSSI in dBm heard by the scanner in each column; the strongest per row is bold.
-                </caption>
-              </table>
-            )}
-            <div className="flex gap-2">
-              <Button variant="primary" data-action="finish-walk" disabled={!calibration || Object.keys(calibration.fingerprints).length === 0} onClick={() => void finishWalk()}>
-                Save the fingerprints
-              </Button>
-              <Button variant="quiet" onClick={() => go(4)}>
-                Skip
-              </Button>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="primary"
+                    data-action="finish-walk"
+                    disabled={!calibration || Object.keys(calibration.fingerprints).length === 0}
+                    onClick={() => void finishWalk()}
+                  >
+                    Save the fingerprints
+                  </Button>
+                  <Button variant="quiet" onClick={() => go(4)}>
+                    Skip
+                  </Button>
+                </div>
+              </div>
+              {calibration && Object.keys(calibration.fingerprints).length > 0 ? (
+                <table className="w-full self-start border-collapse text-label" data-tour="fingerprints">
+                  <caption className="pb-1 text-left text-meta text-ink-3">Mean RSSI (dBm) heard by each scanner; strongest in bold.</caption>
+                  <thead>
+                    <tr className="text-left text-meta text-ink-3">
+                      <th className="py-1 pr-2 font-normal">Walked</th>
+                      {scanners.map((scanner) => (
+                        <th key={scanner} className="px-1.5 py-1 text-right font-normal">
+                          {roomName(scanner)}
+                        </th>
+                      ))}
+                      <th className="py-1 pl-1.5 text-right font-normal">n</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(calibration.fingerprints).map(([room, row]) => {
+                      const best = Math.max(...Object.values(row));
+                      return (
+                        <tr key={room} className="border-t border-line-soft">
+                          <td className="py-1 pr-2 text-ink">{roomName(room)}</td>
+                          {scanners.map((scanner) => (
+                            <td key={scanner} className={cn("readout px-1.5 py-1 text-right", row[scanner] === best ? "font-semibold text-ink" : "text-ink-2")}>
+                              {row[scanner] === undefined ? "–" : row[scanner].toFixed(0)}
+                            </td>
+                          ))}
+                          <td className="readout py-1 pl-1.5 text-right text-ink-2">{calibration.counts[room] ?? 0}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="self-start rounded-panel border border-dashed border-line px-3 py-2 text-label text-ink-2">
+                  The fingerprint table fills in here, one row per room you walk.
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -482,6 +502,10 @@ export function SetupFlow() {
                   <StatusTag status={device.status} />
                   <span className="text-label text-ink-2">in {roomName(device.room)}</span>
                   <SourceBadge source={kindId === "microphone" ? MIC_SOURCE : device.source} size="tag" />
+                  <Button size="sm" className="ml-auto" data-action="another" onClick={() => restart(kindId)}>
+                    <RotateCcw className="size-4" />
+                    Set up another
+                  </Button>
                 </div>
                 {kindId === "microphone" ? (
                   <div className="flex flex-col gap-2">
@@ -518,12 +542,6 @@ export function SetupFlow() {
             ) : (
               <p className="text-body text-ink-2">No device selected yet. Go back to first contact.</p>
             )}
-            <div>
-              <Button data-action="another" onClick={() => restart(kindId)}>
-                <RotateCcw />
-                Set up another device
-              </Button>
-            </div>
           </div>
         )}
 

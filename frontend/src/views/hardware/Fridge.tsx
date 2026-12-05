@@ -74,8 +74,8 @@ export function Fridge() {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3" data-tour="fridge" data-fridge-path={analysis?.path ?? ""}>
-      <div className="grid shrink-0 grid-cols-[minmax(0,11rem)_minmax(0,1fr)] gap-4">
-        <div className="relative flex h-52 items-center justify-center overflow-hidden rounded-panel border border-line bg-ground">
+      <div className="grid shrink-0 grid-cols-[minmax(0,13rem)_minmax(0,1fr)] gap-4">
+        <div className="relative flex h-60 items-center justify-center overflow-hidden rounded-panel border border-line bg-ground">
           {image ? (
             <div className="relative h-full">
               <img src={image} alt="The fridge photo being analysed" className="block h-full w-auto object-contain" data-tour="fridge-photo" />
@@ -115,7 +115,7 @@ export function Fridge() {
               <span>
                 <Button variant="primary" data-action="analyze-frame" disabled={!live || !liveFrame || busy !== null} onClick={() => void analyze("camera")}>
                   <Camera />
-                  {busy === "camera" ? "Looking" : "What can I cook?"}
+                  {busy === "camera" ? "Looking" : "Analyze camera frame"}
                 </Button>
               </span>
             </Tooltip>
@@ -143,10 +143,10 @@ export function Fridge() {
           <div className="flex items-center gap-2">
             <span className="text-meta text-ink-3">Recogniser</span>
             <ToggleGroup type="single" className="h-8" value={path} onValueChange={(value) => value && setPath(value as "auto" | "local")} aria-label="Recogniser">
-              <ToggleGroupItem value="auto" className="text-meta">
-                Gemini if available
+              <ToggleGroupItem value="auto" className="text-meta whitespace-nowrap">
+                Gemini first
               </ToggleGroupItem>
-              <ToggleGroupItem value="local" className="text-meta">
+              <ToggleGroupItem value="local" className="text-meta whitespace-nowrap">
                 Local only
               </ToggleGroupItem>
             </ToggleGroup>

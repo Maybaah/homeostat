@@ -5,7 +5,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip } from "@/components/ui/tooltip";
 import { engine, useClock, useHardware, useMode } from "@/data";
 import { Panel } from "@/primitives";
-import { DeviceList } from "./DeviceList";
+import { DeviceList, SimulatorsNote } from "./DeviceList";
 import { Fridge } from "./Fridge";
 import { SetupFlow } from "./SetupFlow";
 
@@ -52,7 +52,7 @@ export function HardwareView() {
     <ViewFrame
       view="hardware"
       actions={<ModeSwitch />}
-      className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] grid-rows-[minmax(0,6fr)_minmax(0,5fr)] gap-3"
+      className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] grid-rows-[minmax(0,13fr)_minmax(0,9fr)] gap-3"
     >
       <Panel title="Add a device" note="from the box to live readings" className="min-h-0" bodyClassName="min-h-0">
         <SetupFlow />
@@ -63,6 +63,7 @@ export function HardwareView() {
       <Panel
         title="Devices"
         note={devices.length === 0 ? "none yet" : `${online} of ${devices.length} online`}
+        actions={<SimulatorsNote />}
         className="min-h-0"
         bodyClassName="min-h-0"
       >
