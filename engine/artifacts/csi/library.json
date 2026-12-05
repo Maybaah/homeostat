@@ -1,0 +1,1308 @@
+{
+ "version": 1,
+ "date": "2026-12-05",
+ "script": "ml/csi/build_library.py",
+ "seed": 5,
+ "selection": "random clips (seeded) from each dataset's held-out test split; not filtered by correctness",
+ "classes": {
+  "activity_ntufi": [
+   "box",
+   "circle",
+   "clean",
+   "fall",
+   "run",
+   "walk"
+  ],
+  "activity_uthar": [
+   "lie_down",
+   "fall",
+   "walk",
+   "pickup",
+   "run",
+   "sit_down",
+   "stand_up"
+  ],
+  "presence_wallhack": [
+   "empty",
+   "occupied"
+  ]
+ },
+ "sources": {
+  "ntufi": {
+   "dataset": "NTU-Fi HAR",
+   "licence": "research use, SenseFi distribution (github.com/xyanchen/WiFi-CSI-Sensing-Benchmark)",
+   "hardware": "Atheros CSI tool, TP-Link N750, 5 GHz 40 MHz, 3 antennas x 114 subcarriers"
+  },
+  "uthar": {
+   "dataset": "UT-HAR",
+   "licence": "research use, SenseFi distribution of Yousefi et al. 2017",
+   "hardware": "Intel 5300, 3 antennas x 30 subcarriers"
+  },
+  "wallhack": {
+   "dataset": "Wallhack1.8k",
+   "licence": "CC BY 4.0 (Zenodo 13950918)",
+   "hardware": "ESP32-S3, 52 L-LTF subcarriers, 100 Hz"
+  },
+  "intel": {
+   "dataset": "Intel Wi-Fi CSI Respiratory Sensing Dataset",
+   "licence": "CC BY 4.0 (Zenodo 20122379)",
+   "hardware": "Intel Wi-Fi, 20 MHz, 52 subcarriers, ~55 Hz"
+  }
+ },
+ "samples": [
+  {
+   "id": "ntufi-box190",
+   "file": "samples/ntufi-box190.npz",
+   "family": "ntufi",
+   "activity": "box",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/box/box190.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "box",
+    "probs": [
+     0.96603,
+     0.00742,
+     0.00433,
+     0.00804,
+     0.00957,
+     0.00461
+    ]
+   }
+  },
+  {
+   "id": "ntufi-box185",
+   "file": "samples/ntufi-box185.npz",
+   "family": "ntufi",
+   "activity": "box",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/box/box185.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "box",
+    "probs": [
+     0.95462,
+     0.00772,
+     0.00921,
+     0.00789,
+     0.01409,
+     0.00648
+    ]
+   }
+  },
+  {
+   "id": "ntufi-box16",
+   "file": "samples/ntufi-box16.npz",
+   "family": "ntufi",
+   "activity": "box",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/box/box16.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "box",
+    "probs": [
+     0.96628,
+     0.00499,
+     0.01098,
+     0.00497,
+     0.00486,
+     0.00791
+    ]
+   }
+  },
+  {
+   "id": "ntufi-circle184",
+   "file": "samples/ntufi-circle184.npz",
+   "family": "ntufi",
+   "activity": "circle",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/circle/circle184.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "circle",
+    "probs": [
+     0.01609,
+     0.94301,
+     0.01334,
+     0.01158,
+     0.00968,
+     0.00631
+    ]
+   }
+  },
+  {
+   "id": "ntufi-circle179",
+   "file": "samples/ntufi-circle179.npz",
+   "family": "ntufi",
+   "activity": "circle",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/circle/circle179.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "circle",
+    "probs": [
+     0.00666,
+     0.9623,
+     0.00891,
+     0.00583,
+     0.0083,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "ntufi-circle170",
+   "file": "samples/ntufi-circle170.npz",
+   "family": "ntufi",
+   "activity": "circle",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/circle/circle170.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "circle",
+    "probs": [
+     0.0069,
+     0.96627,
+     0.00549,
+     0.00729,
+     0.00749,
+     0.00656
+    ]
+   }
+  },
+  {
+   "id": "ntufi-clean182",
+   "file": "samples/ntufi-clean182.npz",
+   "family": "ntufi",
+   "activity": "clean",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/clean/clean182.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "clean",
+    "probs": [
+     0.00439,
+     0.01704,
+     0.94486,
+     0.00859,
+     0.01163,
+     0.01349
+    ]
+   }
+  },
+  {
+   "id": "ntufi-clean17",
+   "file": "samples/ntufi-clean17.npz",
+   "family": "ntufi",
+   "activity": "clean",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/clean/clean17.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "clean",
+    "probs": [
+     0.0052,
+     0.00996,
+     0.96412,
+     0.00679,
+     0.0057,
+     0.00823
+    ]
+   }
+  },
+  {
+   "id": "ntufi-clean174",
+   "file": "samples/ntufi-clean174.npz",
+   "family": "ntufi",
+   "activity": "clean",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/clean/clean174.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "clean",
+    "probs": [
+     0.00428,
+     0.00436,
+     0.97974,
+     0.0029,
+     0.00308,
+     0.00564
+    ]
+   }
+  },
+  {
+   "id": "ntufi-fall161",
+   "file": "samples/ntufi-fall161.npz",
+   "family": "ntufi",
+   "activity": "fall",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/fall/fall161.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "fall",
+    "probs": [
+     0.00737,
+     0.0072,
+     0.00679,
+     0.9647,
+     0.00692,
+     0.00702
+    ]
+   }
+  },
+  {
+   "id": "ntufi-fall16",
+   "file": "samples/ntufi-fall16.npz",
+   "family": "ntufi",
+   "activity": "fall",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/fall/fall16.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "fall",
+    "probs": [
+     0.00752,
+     0.00612,
+     0.0053,
+     0.96908,
+     0.00675,
+     0.00523
+    ]
+   }
+  },
+  {
+   "id": "ntufi-fall160",
+   "file": "samples/ntufi-fall160.npz",
+   "family": "ntufi",
+   "activity": "fall",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/fall/fall160.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "fall",
+    "probs": [
+     0.00791,
+     0.00738,
+     0.00794,
+     0.96063,
+     0.00815,
+     0.00799
+    ]
+   }
+  },
+  {
+   "id": "ntufi-run185",
+   "file": "samples/ntufi-run185.npz",
+   "family": "ntufi",
+   "activity": "run",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/run/run185.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "run",
+    "probs": [
+     0.00998,
+     0.00889,
+     0.00791,
+     0.00945,
+     0.95022,
+     0.01355
+    ]
+   }
+  },
+  {
+   "id": "ntufi-run19",
+   "file": "samples/ntufi-run19.npz",
+   "family": "ntufi",
+   "activity": "run",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/run/run19.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "run",
+    "probs": [
+     0.00433,
+     0.00719,
+     0.00771,
+     0.00653,
+     0.96587,
+     0.00838
+    ]
+   }
+  },
+  {
+   "id": "ntufi-run167",
+   "file": "samples/ntufi-run167.npz",
+   "family": "ntufi",
+   "activity": "run",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/run/run167.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "run",
+    "probs": [
+     0.007,
+     0.00585,
+     0.00688,
+     0.00586,
+     0.96901,
+     0.00539
+    ]
+   }
+  },
+  {
+   "id": "ntufi-walk198",
+   "file": "samples/ntufi-walk198.npz",
+   "family": "ntufi",
+   "activity": "walk",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/walk/walk198.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "run",
+    "probs": [
+     0.0212,
+     0.02254,
+     0.0261,
+     0.02824,
+     0.69712,
+     0.20481
+    ]
+   }
+  },
+  {
+   "id": "ntufi-walk17",
+   "file": "samples/ntufi-walk17.npz",
+   "family": "ntufi",
+   "activity": "walk",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/walk/walk17.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "walk",
+    "probs": [
+     0.0043,
+     0.00559,
+     0.00387,
+     0.00572,
+     0.00315,
+     0.97736
+    ]
+   }
+  },
+  {
+   "id": "ntufi-walk176",
+   "file": "samples/ntufi-walk176.npz",
+   "family": "ntufi",
+   "activity": "walk",
+   "model": "activity_ntufi",
+   "split": "test",
+   "recording": "NTU-Fi_HAR/test_amp/walk/walk176.mat",
+   "subcarriers": 342,
+   "samples": 500,
+   "sampleRateHz": 125.0,
+   "durationS": 4.0,
+   "rateNote": "2000 packets at the 500 Hz stated by EfficientFi, averaged by 4",
+   "expected": {
+    "label": "walk",
+    "probs": [
+     0.00928,
+     0.00742,
+     0.01086,
+     0.00961,
+     0.01276,
+     0.95007
+    ]
+   }
+  },
+  {
+   "id": "uthar-lie_down-51",
+   "file": "samples/uthar-lie_down-51.npz",
+   "family": "uthar",
+   "activity": "lie_down",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[51]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "lie_down",
+    "probs": [
+     0.98453,
+     0.00311,
+     0.00279,
+     0.00608,
+     0.00129,
+     0.0016,
+     0.00061
+    ]
+   }
+  },
+  {
+   "id": "uthar-lie_down-7",
+   "file": "samples/uthar-lie_down-7.npz",
+   "family": "uthar",
+   "activity": "lie_down",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[7]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "lie_down",
+    "probs": [
+     0.9363,
+     0.00524,
+     0.00977,
+     0.00506,
+     0.01809,
+     0.02385,
+     0.0017
+    ]
+   }
+  },
+  {
+   "id": "uthar-lie_down-54",
+   "file": "samples/uthar-lie_down-54.npz",
+   "family": "uthar",
+   "activity": "lie_down",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[54]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "lie_down",
+    "probs": [
+     0.80049,
+     0.10304,
+     0.01818,
+     0.02429,
+     0.00889,
+     0.02077,
+     0.02434
+    ]
+   }
+  },
+  {
+   "id": "uthar-fall-96",
+   "file": "samples/uthar-fall-96.npz",
+   "family": "uthar",
+   "activity": "fall",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[96]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "fall",
+    "probs": [
+     0.00382,
+     0.896,
+     0.00815,
+     0.03176,
+     0.00945,
+     0.04715,
+     0.00368
+    ]
+   }
+  },
+  {
+   "id": "uthar-fall-87",
+   "file": "samples/uthar-fall-87.npz",
+   "family": "uthar",
+   "activity": "fall",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[87]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "lie_down",
+    "probs": [
+     0.95895,
+     0.01438,
+     0.00465,
+     0.00278,
+     0.01111,
+     0.00325,
+     0.00487
+    ]
+   }
+  },
+  {
+   "id": "uthar-fall-95",
+   "file": "samples/uthar-fall-95.npz",
+   "family": "uthar",
+   "activity": "fall",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[95]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "fall",
+    "probs": [
+     0.01149,
+     0.96006,
+     0.0086,
+     0.00547,
+     0.00661,
+     0.00602,
+     0.00176
+    ]
+   }
+  },
+  {
+   "id": "uthar-walk-434",
+   "file": "samples/uthar-walk-434.npz",
+   "family": "uthar",
+   "activity": "walk",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[434]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "walk",
+    "probs": [
+     0.01034,
+     0.00318,
+     0.97046,
+     0.00319,
+     0.00439,
+     0.00635,
+     0.00209
+    ]
+   }
+  },
+  {
+   "id": "uthar-walk-485",
+   "file": "samples/uthar-walk-485.npz",
+   "family": "uthar",
+   "activity": "walk",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[485]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "walk",
+    "probs": [
+     0.00366,
+     0.00184,
+     0.97713,
+     0.00298,
+     0.00365,
+     0.00796,
+     0.00278
+    ]
+   }
+  },
+  {
+   "id": "uthar-walk-492",
+   "file": "samples/uthar-walk-492.npz",
+   "family": "uthar",
+   "activity": "walk",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[492]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "walk",
+    "probs": [
+     0.00604,
+     0.00858,
+     0.97011,
+     0.00215,
+     0.00409,
+     0.00456,
+     0.00446
+    ]
+   }
+  },
+  {
+   "id": "uthar-pickup-153",
+   "file": "samples/uthar-pickup-153.npz",
+   "family": "uthar",
+   "activity": "pickup",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[153]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "pickup",
+    "probs": [
+     0.00139,
+     0.00384,
+     0.00465,
+     0.98127,
+     0.00475,
+     0.00209,
+     0.00202
+    ]
+   }
+  },
+  {
+   "id": "uthar-pickup-114",
+   "file": "samples/uthar-pickup-114.npz",
+   "family": "uthar",
+   "activity": "pickup",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[114]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "pickup",
+    "probs": [
+     0.00333,
+     0.00456,
+     0.01506,
+     0.95974,
+     0.00407,
+     0.00306,
+     0.01018
+    ]
+   }
+  },
+  {
+   "id": "uthar-pickup-120",
+   "file": "samples/uthar-pickup-120.npz",
+   "family": "uthar",
+   "activity": "pickup",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[120]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "pickup",
+    "probs": [
+     0.02236,
+     0.01002,
+     0.00588,
+     0.94069,
+     0.00833,
+     0.00811,
+     0.00462
+    ]
+   }
+  },
+  {
+   "id": "uthar-run-202",
+   "file": "samples/uthar-run-202.npz",
+   "family": "uthar",
+   "activity": "run",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[202]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "run",
+    "probs": [
+     0.16254,
+     0.0187,
+     0.01686,
+     0.03224,
+     0.36293,
+     0.36057,
+     0.04615
+    ]
+   }
+  },
+  {
+   "id": "uthar-run-265",
+   "file": "samples/uthar-run-265.npz",
+   "family": "uthar",
+   "activity": "run",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[265]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "pickup",
+    "probs": [
+     0.12324,
+     0.04477,
+     0.02474,
+     0.49134,
+     0.19239,
+     0.01394,
+     0.10958
+    ]
+   }
+  },
+  {
+   "id": "uthar-run-175",
+   "file": "samples/uthar-run-175.npz",
+   "family": "uthar",
+   "activity": "run",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[175]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "run",
+    "probs": [
+     0.0042,
+     0.00863,
+     0.00734,
+     0.0055,
+     0.96706,
+     0.00407,
+     0.00319
+    ]
+   }
+  },
+  {
+   "id": "uthar-sit_down-320",
+   "file": "samples/uthar-sit_down-320.npz",
+   "family": "uthar",
+   "activity": "sit_down",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[320]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "lie_down",
+    "probs": [
+     0.93688,
+     0.01616,
+     0.00562,
+     0.00939,
+     0.00482,
+     0.01753,
+     0.0096
+    ]
+   }
+  },
+  {
+   "id": "uthar-sit_down-321",
+   "file": "samples/uthar-sit_down-321.npz",
+   "family": "uthar",
+   "activity": "sit_down",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[321]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "sit_down",
+    "probs": [
+     0.13929,
+     0.04449,
+     0.03383,
+     0.01521,
+     0.01132,
+     0.71692,
+     0.03895
+    ]
+   }
+  },
+  {
+   "id": "uthar-sit_down-316",
+   "file": "samples/uthar-sit_down-316.npz",
+   "family": "uthar",
+   "activity": "sit_down",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[316]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "sit_down",
+    "probs": [
+     0.00303,
+     0.00713,
+     0.04282,
+     0.01136,
+     0.00866,
+     0.8911,
+     0.03589
+    ]
+   }
+  },
+  {
+   "id": "uthar-stand_up-343",
+   "file": "samples/uthar-stand_up-343.npz",
+   "family": "uthar",
+   "activity": "stand_up",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[343]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "stand_up",
+    "probs": [
+     0.01552,
+     0.02631,
+     0.00826,
+     0.00483,
+     0.00361,
+     0.13457,
+     0.80691
+    ]
+   }
+  },
+  {
+   "id": "uthar-stand_up-345",
+   "file": "samples/uthar-stand_up-345.npz",
+   "family": "uthar",
+   "activity": "stand_up",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[345]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "stand_up",
+    "probs": [
+     0.007,
+     0.00766,
+     0.00924,
+     0.01181,
+     0.00208,
+     0.03737,
+     0.92483
+    ]
+   }
+  },
+  {
+   "id": "uthar-stand_up-344",
+   "file": "samples/uthar-stand_up-344.npz",
+   "family": "uthar",
+   "activity": "stand_up",
+   "model": "activity_uthar",
+   "split": "test",
+   "recording": "UT_HAR/data/X_test.csv[344]",
+   "subcarriers": 90,
+   "samples": 250,
+   "sampleRateHz": null,
+   "durationS": null,
+   "rateNote": "time base not documented in the SenseFi distribution",
+   "expected": {
+    "label": "lie_down",
+    "probs": [
+     0.85599,
+     0.01506,
+     0.0115,
+     0.01854,
+     0.00503,
+     0.01199,
+     0.08189
+    ]
+   }
+  },
+  {
+   "id": "wallhack-los_bq-empty",
+   "file": "samples/wallhack-los_bq-empty.npz",
+   "family": "wallhack",
+   "activity": "empty",
+   "model": "presence_wallhack",
+   "split": "test",
+   "recording": "wallhack1.8k/LOS_BQ/b1.csv",
+   "subcarriers": 52,
+   "samples": 400,
+   "sampleRateHz": 100.0,
+   "durationS": 4.0,
+   "rateNote": "100 Hz packet rate (dataset readme)",
+   "expected": {
+    "label": "empty",
+    "probs": [
+     0.97898,
+     0.02102
+    ]
+   }
+  },
+  {
+   "id": "wallhack-los_bq-walking",
+   "file": "samples/wallhack-los_bq-walking.npz",
+   "family": "wallhack",
+   "activity": "walking",
+   "model": "presence_wallhack",
+   "split": "test",
+   "recording": "wallhack1.8k/LOS_BQ/w5.csv",
+   "subcarriers": 52,
+   "samples": 400,
+   "sampleRateHz": 100.0,
+   "durationS": 4.0,
+   "rateNote": "100 Hz packet rate (dataset readme)",
+   "expected": {
+    "label": "occupied",
+    "probs": [
+     0.02681,
+     0.97319
+    ]
+   }
+  },
+  {
+   "id": "wallhack-los_bq-walking_waving",
+   "file": "samples/wallhack-los_bq-walking_waving.npz",
+   "family": "wallhack",
+   "activity": "walking_waving",
+   "model": "presence_wallhack",
+   "split": "test",
+   "recording": "wallhack1.8k/LOS_BQ/ww5.csv",
+   "subcarriers": 52,
+   "samples": 400,
+   "sampleRateHz": 100.0,
+   "durationS": 4.0,
+   "rateNote": "100 Hz packet rate (dataset readme)",
+   "expected": {
+    "label": "occupied",
+    "probs": [
+     0.02233,
+     0.97767
+    ]
+   }
+  },
+  {
+   "id": "wallhack-nlos_bq-empty",
+   "file": "samples/wallhack-nlos_bq-empty.npz",
+   "family": "wallhack",
+   "activity": "empty",
+   "model": "presence_wallhack",
+   "split": "test",
+   "recording": "wallhack1.8k/NLOS_BQ/b1.csv",
+   "subcarriers": 52,
+   "samples": 400,
+   "sampleRateHz": 100.0,
+   "durationS": 4.0,
+   "rateNote": "100 Hz packet rate (dataset readme)",
+   "expected": {
+    "label": "empty",
+    "probs": [
+     0.97579,
+     0.02421
+    ]
+   }
+  },
+  {
+   "id": "wallhack-nlos_bq-walking",
+   "file": "samples/wallhack-nlos_bq-walking.npz",
+   "family": "wallhack",
+   "activity": "walking",
+   "model": "presence_wallhack",
+   "split": "test",
+   "recording": "wallhack1.8k/NLOS_BQ/w5.csv",
+   "subcarriers": 52,
+   "samples": 400,
+   "sampleRateHz": 100.0,
+   "durationS": 4.0,
+   "rateNote": "100 Hz packet rate (dataset readme)",
+   "expected": {
+    "label": "occupied",
+    "probs": [
+     0.02175,
+     0.97825
+    ]
+   }
+  },
+  {
+   "id": "wallhack-nlos_bq-walking_waving",
+   "file": "samples/wallhack-nlos_bq-walking_waving.npz",
+   "family": "wallhack",
+   "activity": "walking_waving",
+   "model": "presence_wallhack",
+   "split": "test",
+   "recording": "wallhack1.8k/NLOS_BQ/ww5.csv",
+   "subcarriers": 52,
+   "samples": 400,
+   "sampleRateHz": 100.0,
+   "durationS": 4.0,
+   "rateNote": "100 Hz packet rate (dataset readme)",
+   "expected": {
+    "label": "occupied",
+    "probs": [
+     0.01863,
+     0.98137
+    ]
+   }
+  },
+  {
+   "id": "wallhack-los_pifa-empty",
+   "file": "samples/wallhack-los_pifa-empty.npz",
+   "family": "wallhack",
+   "activity": "empty",
+   "model": "presence_wallhack",
+   "split": "test",
+   "recording": "wallhack1.8k/LOS_PIFA/b1.csv",
+   "subcarriers": 52,
+   "samples": 400,
+   "sampleRateHz": 100.0,
+   "durationS": 4.0,
+   "rateNote": "100 Hz packet rate (dataset readme)",
+   "expected": {
+    "label": "empty",
+    "probs": [
+     0.97155,
+     0.02845
+    ]
+   }
+  },
+  {
+   "id": "wallhack-los_pifa-walking",
+   "file": "samples/wallhack-los_pifa-walking.npz",
+   "family": "wallhack",
+   "activity": "walking",
+   "model": "presence_wallhack",
+   "split": "test",
+   "recording": "wallhack1.8k/LOS_PIFA/w5.csv",
+   "subcarriers": 52,
+   "samples": 400,
+   "sampleRateHz": 100.0,
+   "durationS": 4.0,
+   "rateNote": "100 Hz packet rate (dataset readme)",
+   "expected": {
+    "label": "occupied",
+    "probs": [
+     0.02121,
+     0.97879
+    ]
+   }
+  },
+  {
+   "id": "wallhack-los_pifa-walking_waving",
+   "file": "samples/wallhack-los_pifa-walking_waving.npz",
+   "family": "wallhack",
+   "activity": "walking_waving",
+   "model": "presence_wallhack",
+   "split": "test",
+   "recording": "wallhack1.8k/LOS_PIFA/ww5.csv",
+   "subcarriers": 52,
+   "samples": 400,
+   "sampleRateHz": 100.0,
+   "durationS": 4.0,
+   "rateNote": "100 Hz packet rate (dataset readme)",
+   "expected": {
+    "label": "occupied",
+    "probs": [
+     0.02334,
+     0.97666
+    ]
+   }
+  },
+  {
+   "id": "intel-empty-empty0",
+   "file": "samples/intel-empty-empty0.npz",
+   "family": "intel",
+   "activity": "empty",
+   "model": "breathing",
+   "split": "none (no training)",
+   "recording": "CSI_complex1_aligned_fixedPiOffset_20MHz_Empty_for_WiSENSE26Paper.csv",
+   "subcarriers": 52,
+   "samples": 600,
+   "sampleRateHz": 10.0,
+   "durationS": 60.0,
+   "rateNote": "~55 Hz irregular packets resampled to 10 Hz (breathing) and 100 Hz (presence window)",
+   "expected": {
+    "label": "empty",
+    "bpm": 22.559,
+    "confidence": 0.4668,
+    "presenceProbs": [
+     0.97476,
+     0.02524
+    ]
+   }
+  },
+  {
+   "id": "intel-sitting-onesitting1",
+   "file": "samples/intel-sitting-onesitting1.npz",
+   "family": "intel",
+   "activity": "sitting",
+   "model": "breathing",
+   "split": "none (no training)",
+   "recording": "CSI_complex1_aligned_fixedPiOffset_20MHz_OneSitting_for_WiSENSE26Paper.csv",
+   "subcarriers": 52,
+   "samples": 600,
+   "sampleRateHz": 10.0,
+   "durationS": 60.0,
+   "rateNote": "~55 Hz irregular packets resampled to 10 Hz (breathing) and 100 Hz (presence window)",
+   "expected": {
+    "label": "sitting",
+    "bpm": 26.074,
+    "confidence": 1.0,
+    "presenceProbs": [
+     0.97477,
+     0.02523
+    ]
+   }
+  },
+  {
+   "id": "intel-sitting-onesitting2",
+   "file": "samples/intel-sitting-onesitting2.npz",
+   "family": "intel",
+   "activity": "sitting",
+   "model": "breathing",
+   "split": "none (no training)",
+   "recording": "CSI_complex1_aligned_fixedPiOffset_20MHz_OneSitting_IFcomputer.csv",
+   "subcarriers": 52,
+   "samples": 600,
+   "sampleRateHz": 10.0,
+   "durationS": 60.0,
+   "rateNote": "~55 Hz irregular packets resampled to 10 Hz (breathing) and 100 Hz (presence window)",
+   "expected": {
+    "label": "sitting",
+    "bpm": 15.381,
+    "confidence": 0.4201,
+    "presenceProbs": [
+     0.9746,
+     0.0254
+    ]
+   }
+  }
+ ]
+}
