@@ -4,8 +4,8 @@ Base: `http://localhost:8000/engine` (through Vite: `/engine`). JSON is camelCas
 `shared/src/engine/*.ts`; the pydantic mirrors are `engine/homeostat/models/*.py`. Errors: `{ "detail": "..." }`
 with 404 (unknown id), 400 (bad value) or 422 (body does not match the type).
 
-Area owners add their routes here. Routes marked *(stub)* are served by `engine/homeostat/stubs/` until the real
-area plugin exists; the real plugin keeps the same path and types.
+Every area now loads its real plugin (`GET /health` lists them); `engine/homeostat/stubs/` are only a fallback when a
+real plugin fails to load (or is forced with `HOMEOSTAT_STUBS`), with the same paths and types.
 
 ## WebSocket `/engine/ws`
 
@@ -108,21 +108,28 @@ temperature; `appliance_activity` power meter; `leak_fall` microphone; `volume_f
 
 Every automatic output change is a `trace` with `stage: "act"`, `module: "home.automation"` and `causes` pointing at
 the presence (`fuse`) and comfort (`decide`) traces that justified it; `RoomOutput.reasonTraceId` links to it.
+Heating with an applied energy plan: an unoccupied room (or one without presence + temperature sensing) follows the
+plan's half-hour on/off and target from `engine.service("energy").heating_setpoint(room)`, with the plan's trace id in
+`causes`; an occupied room with `heat_occupied` keeps the comfort decision.
 
-## Other areas (owners finalize)
+Twin discontinuities (bus): `twin.jump` `{reason: "seek" | "scenario" | "reset", scenario?, t}` after
+`POST /twin/control`, `twin.moved` `{person}` after `POST /twin/move`. Presence restarts its filters from a flat prior on
+both (all people, or just the moved one).
+
+## Area routes at a glance
 
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| GET | `/presence/beliefs` *(stub)* | | `BeliefsResponse` |
-| GET / PATCH | `/presence/methods` *(stub)* | `PatchMethodsRequest` | `MethodsResponse` |
-| GET | `/comfort` *(stub)* | | `ComfortResponse` |
-| POST | `/feedback` *(stub)* | `FeedbackRequest` | `FeedbackResponse` |
+| GET | `/presence/beliefs` | | `BeliefsResponse` |
+| GET / PATCH | `/presence/methods` | `PatchMethodsRequest` | `MethodsResponse` |
+| GET | `/comfort` | | `ComfortResponse` |
+| POST | `/feedback` | `FeedbackRequest` | `FeedbackResponse` |
 | GET | `/csi/samples` | | `CsiSamplesResponse` (see Wi-Fi CSI below) |
 | POST | `/csi/infer` | `CsiInferRequest` | `CsiInferResponse` (see Wi-Fi CSI below) |
 | GET | `/power/history`, `/power/card` | | see Power and NILM below |
-| GET | `/energy/plan?eco=0..1` *(stub)* | | `PlanResponse` |
-| POST | `/energy/plan/apply` *(stub)* | `PlanApplyRequest` | `PlanResponse` |
-| GET | `/energy/market` *(stub)* | | `MarketResponse` |
+| GET | `/energy/plan?eco=0..1` | | `PlanResponse` |
+| POST | `/energy/plan/apply` | `PlanApplyRequest` | `PlanResponse` |
+| GET | `/energy/market` | | `MarketResponse` |
 | GET | `/audio/classes`, `/audio/card`, `/audio/twin-clips` | | see Audio below |
 | POST | `/audio/event` | `AudioEventRequest` (+ `device`, `classId`) | `AudioEventResponse`, see Audio below |
 | * | `/hardware/...` | | see Hardware below |

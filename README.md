@@ -1,11 +1,8 @@
-# hackathon418
+# Homeostat
 
-> Working title. The repository will be renamed once the challenge is revealed.
-
-## Mission brief
-
-> Design and implement a functional project powered by AI models.
-> The exact problem we will solve is kept secret until the event.
+A smart home that shows its work. Homeostat is one web page that makes every backend process of a home visible: raw
+signal, model, belief, decision, actuation and learning, each with a badge saying where the data came from. It runs on
+a digital twin of a UK terrace house (default) or on real ESP32 devices, with the same pipeline and the same UI.
 
 ## Team
 
@@ -14,100 +11,171 @@
 | TBD | [@Maybaah](https://github.com/Maybaah) |
 | TBD | [@mvi-kai](https://github.com/mvi-kai) |
 
-## Problem
+## The eight demo beats
 
-_To be filled in when the challenge is announced._
+1. **Home as a graph.** The floor plan morphs into a graph (room = node, door = edge). A bare room does nothing; every
+   input, sensing method, device or output that is added unlocks a skill and raises the room's IQ.
+2. **Who is where.** BLE, thermal, motion, Wi-Fi CSI, NILM and audio evidence is fused per person by an HMM filter on the
+   room graph, including the room each person is heading to. Each method can be toggled to show why the hybrid wins.
+3. **Preferences, context, conflict.** Ava likes it cool in a T-shirt but wears a hoodie, so her target shifts; Ben loves
+   light, Cleo hates it, so the living room picks a fair compromise and shows the math.
+4. **Chat calibration.** "I'm too cold" nudges that person's preference vector for the room, temperature and time.
+5. **No new sensors.** Drag a person into a room: the CSI model finds them in real recorded CSI. Switch the kettle on:
+   NILM separates it from the mains total and it appears on a live Sankey.
+6. **Metabolism.** An eco slider re-plans the day with a MILP against real half-hourly Agile prices and grid carbon
+   intensity; the applied plan drives the thermostats and starts the flexible loads.
+7. **Home that hears.** The microphone is classified in the browser (YAMNet + a home-event head); running water becomes
+   `WATER LEAK · kitchen · 0.94`. No speech recognition, audio never leaves the browser.
+8. **Extras.** An ESP32-CAM photo of the fridge becomes a list of ingredients and dish ideas.
 
-## Solution
+`tools/demo_check.py` asserts all eight end to end through the public API.
 
-_What we built, in one paragraph._
+## Architecture
 
-## Tech stack
-
-- **Frontend:** React 19 + Vite, plain CSS (`frontend/`).
-- **Backend:** one Cloudflare Worker (`backend/`) that serves the built frontend and the `/api/*` routes.
-- **Shared:** TypeScript types for every request and response (`shared/`), imported by both sides.
-- **AI:** Gemini (`gemini-3.8-flash`, falling back to `gemini-3.5-flash` and `gemini-2.5-flash` when it is overloaded; set in `backend/src/ai/gemini.ts`) through the official `@google/genai` SDK, on the free tier of a Google AI Studio key.
-- **Devices:** simulated smart home sensors (`backend/src/devices/simulator.ts`) until real hardware is plugged in.
-
-## Getting started
-
-Needs Node 20+. Run everything from the repository root.
-
-```bash
-git clone https://github.com/Maybaah/hackathon418.git
-cd hackathon418
-npm install
-cp backend/.dev.vars.example backend/.dev.vars   # then paste your GEMINI_API_KEY from https://aistudio.google.com/apikey
-npm run dev                                      # http://localhost:5173
+```
+ browser (frontend/, React + Vite :5173)
+   |  REST /engine/*  +  WebSocket /engine/ws            REST /api/* (Gemini)
+   v                                                      v
+ engine/ (Python, FastAPI :8000)                     backend/ (Cloudflare Worker :8787)
+   core: clock, event bus, state store, trace log, module registry, WS hub
+   plugins (each area has a real plugin and a stub fallback):
+     twin ........ seeded family day, scenarios, ground truth
+     home ........ room graph, inputs/outputs, skills ladder, automation (actuation traces)
+     presence .... HMM fusion of BLE/thermal/PIR/CSI/NILM/audio, heading-to
+     comfort ..... thermal model (ASHRAE DB II), light/volume buckets, fair compromise, feedback learning
+     csi ......... ONNX activity/presence models on recorded CSI, breathing, pose prior
+     nilm ........ seq2point x5 (UK-DALE) on the mains aggregate
+     energy ...... Chronos forecasts, MILP planner (HiGHS), RC thermal model, flows Sankey
+     audio ....... maps browser-side sound labels to home events in a room
+     hardware .... device registry and ingest for ESP32 nodes and simulators
+     fridge ...... CLIP zero-shot ingredients + recipe matcher (or Gemini through the Worker)
+   ^
+   | HTTP ingest (BLE scans, CSI, thermal, PIR, power, camera frames)
+ firmware/ (ESP32)  or  tools/sim-devices/ (simulators)
 ```
 
-On Windows PowerShell use `npm.cmd` / `npx.cmd` if scripts are blocked, and `copy` instead of `cp`.
-If `npm install` reports blocked install scripts, run `npm install-scripts approve esbuild workerd` and `npm rebuild`.
+The contract between the engine and the UI is `shared/src/engine/*.ts` (TypeScript) mirrored by
+`engine/homeostat/models/` (pydantic). Routes and messages: [docs/API.md](docs/API.md). Plugin API:
+[engine/README.md](engine/README.md). Spec: [docs/SPEC.md](docs/SPEC.md).
+
+## Quick start (Windows)
+
+Needs Node 20+ and [uv](https://docs.astral.sh/uv/) (Python 3.12 is installed by uv). From the repository root:
+
+```powershell
+npm install
+uv sync --project engine
+copy backend\.dev.vars.example backend\.dev.vars   # optional: paste GEMINI_API_KEY from https://aistudio.google.com/apikey
+npm run dev                                        # engine :8000, Worker :8787, frontend http://localhost:5173
+```
+
+Everything the engine needs at runtime is committed (`engine/artifacts/`: ONNX models, model cards, CSI samples, the
+market cache, recipes). Optional fetches for a fresh clone:
+
+| What | Command | Without it |
+| --- | --- | --- |
+| CLIP image weights for the local fridge path (~330 MB, `data/models/clip/`) | `uv run --project engine python -m homeostat.fridge.fetch_model` | the fridge uses Gemini through the Worker if a key is set, else returns an empty analysis with a note saying which command to run |
+| Fresh Agile prices, carbon intensity and weather | `uv run --project engine python -m homeostat.energy.market` | the committed cache for the demo day (2026-12-04) is used |
+| Gemini key in `backend/.dev.vars` | see above | comfort feedback uses the deterministic parser, fridge uses the local CLIP path |
+
+On PowerShell use `npm.cmd` / `npx.cmd` if scripts are blocked. If `npm install` reports blocked install scripts, run
+`npm install-scripts approve esbuild workerd` and `npm rebuild`.
 
 | Command | What it does |
 | ------- | ------------ |
-| `npm run dev` | Backend on :8787 and frontend on :5173 together; Vite proxies `/api` to the backend |
-| `npm run dev:backend` | Only the Worker, for testing routes with curl |
-| `npm run dev:frontend` | Only Vite (needs the backend running for `/api`) |
-| `npm run check` | TypeScript check of all three packages |
+| `npm run dev` | Engine on :8000, Worker on :8787 and Vite on :5173 together; Vite proxies `/engine` and `/api` |
+| `npm run dev:engine` | Only the engine (`uv run --project engine python -m homeostat --port 8000`) |
+| `npm run dev:backend` | Only the Worker |
+| `npm run dev:frontend` | Only Vite (`ENGINE_URL` overrides the engine address) |
+| `npm run check` | TypeScript check of shared, backend and frontend |
+| `npm run test:engine` | Engine test suite (`uv run --project engine pytest`) |
 | `npm run build` | Production build of the frontend into `frontend/dist/` |
-| `npm run deploy` | Build and deploy to Cloudflare (`npx wrangler login` once) |
+| `npm run deploy` | Build and deploy the Worker to Cloudflare (`npx wrangler login` once) |
 
-Before the first deploy, store the key as a secret: `cd backend && npx wrangler secret put GEMINI_API_KEY`.
+Engine options (flag or env): `--seed` (418), `--day` (2026-12-04), `--speed` (10), `--mode twin|hardware`,
+`HOMEOSTAT_STUBS=csi,nilm` to force stubs, `HOMEOSTAT_DISABLE=fridge` to skip an area. `GET /engine/health` lists
+which plugin (real or stub) each area loaded.
+
+The Worker serves the built frontend and the `/api/*` routes (`/api/health`, `/api/devices`, `/api/chat`, `/api/json`); Gemini runs
+through the official `@google/genai` SDK with `gemini-3.8-flash`, falling back to `gemini-3.5-flash` and
+`gemini-2.5-flash` when overloaded (`backend/src/ai/gemini.ts`). Store the key for deploys with
+`cd backend && npx wrangler secret put GEMINI_API_KEY`.
+
+## Tests and the demo check
+
+```powershell
+uv run --project engine pytest                     # whole engine suite
+uv run --project engine ruff check engine
+npm run check
+uv run --project engine python tools/demo_check.py # starts an engine on a free port, checks the 8 beats, prints a table
+uv run --project engine python tools/sim-devices/e2e.py   # hardware mode + every device simulator + a fridge photo
+```
+
+The offline replay the frontend can play without an engine is rebuilt from real engine output with
+`uv run --project engine python tools/export-replay/export_replay.py` (writes `frontend/public/replay/`).
+
+## Hardware quick start
+
+Flash the ESP32 sketches in `firmware/` (BLE scanner, CSI node, ESP32-CAM fridge), point them at the engine and switch
+to hardware mode; see [firmware/README.md](firmware/README.md). Without boards, `tools/sim-devices/` registers and
+streams the same payloads: `uv run --project tools/sim-devices sim-devices --engine http://localhost:8000 --assign`.
+
+## What is real, what is simulated
+
+Metrics are held-out numbers from the model cards in `engine/artifacts/*/`.
+
+| Part | Status | Data | Held-out metric |
+| --- | --- | --- | --- |
+| Family day, room temperatures, appliance use | simulated (twin) | seeded schedule; appliance traces spliced from real UK-DALE activations | ground truth shown next to every belief |
+| Presence fusion | real algorithm on simulated BLE/thermal/PIR readings (real NILM/audio/CSI outputs as hints) | twin day seed 418, weights fitted on seed 101 | room accuracy 0.954 (all six, default) vs 0.944 best subset, 0.796 BLE alone; heading-to top-1 0.866 at 10 s (chance 0.482) |
+| Comfort thermal model | trained | ASHRAE Global Thermal Comfort DB II, 150 held-out buildings | sensation MAE 0.837 (PMV alone 1.031) |
+| CSI activity | trained, runs on real recorded CSI | NTU-Fi HAR / UT-HAR official test splits | accuracy 0.970 / 0.924, macro-F1 0.969 / 0.889 |
+| CSI presence | trained | Wallhack1.8k test recordings | accuracy 1.0 on 330 test windows |
+| CSI breathing | signal processing, no training | Intel respiratory CSI | MAE 1.6 bpm on synthetic; empty-vs-sitting confidence AUC 0.56 on real data (weak) |
+| Skeleton | synthetic prior per activity class | none (MM-Fi could not be downloaded) | not a model output |
+| NILM | trained seq2point x5 | UK-DALE houses 1+5, tested on unseen house 2 | F1 kettle 0.947, fridge 0.880, dishwasher 0.229, microwave 0.220, washing machine 0.164 (offline); kettle 0.831 at the runtime 30 s lag |
+| Forecasts | Chronos-Bolt small, zero-shot | Agile prices, Carbon Intensity, IDEAL home 65 demand, 7 held-out days | MASE price 1.42 (naive 1.51), carbon 0.81 (1.20), demand 0.61 (0.91) |
+| Planner | real MILP (HiGHS) | real Agile + carbon for 2026-12-04, RC thermal model grounded on IDEAL rooms | savings are model estimates against the baseline schedule |
+| Sound events | trained head on YAMNet embeddings, runs in the browser | ESC-50 + FSD50K test clips | clip accuracy 0.62, macro-F1 0.477 |
+| Fridge | CLIP zero-shot + public-domain recipes | 10 hand-labelled CC photos | precision 0.516, recall 0.398 |
+| Device simulators | synthetic, labelled `synthetic` | `tools/sim-devices/` | |
+
+## Data sources and licences
+
+Details, checksums and download notes: [data/README.md](data/README.md).
+
+| Source | Used for | Licence |
+| --- | --- | --- |
+| UK-DALE (Kelly & Knottenbelt 2015), Hugging Face mirror | NILM training, twin appliance traces | CC BY 4.0 |
+| ASHRAE Global Thermal Comfort Database II (CBE, UC Berkeley) | comfort model | CC0 1.0 (Dryad release) |
+| NTU-Fi HAR, UT-HAR (SenseFi distribution) | CSI activity models and replayed recordings | research use |
+| Wallhack1.8k (Strohmayer & Kampel) | CSI presence model | CC BY 4.0 |
+| Intel Wi-Fi CSI Respiratory Sensing Dataset | breathing validation, still-person CSI | CC BY 4.0 |
+| ESC-50 | sound-event head | CC BY-NC 3.0 (per-clip Freesound licences) |
+| FSD50K subset | sound-event head, demo clips | CC BY 4.0 (per-clip Freesound licences; demo clip credits in `frontend/public/audio-samples/`) |
+| YAMNet weights (tensorflow/models) | audio embeddings | Apache 2.0 |
+| OpenAI CLIP, ONNX export by Xenova | fridge ingredients | MIT |
+| Public Domain Recipes (ronaldl29) | dish ideas | Unlicense |
+| Flickr fridge photos via Openverse | fridge evaluation and camera simulator | CC BY / BY-SA / CC0 (credits in `tools/sim-devices/assets/LICENSES.md`) |
+| Octopus Energy API (Agile AGILE-24-10-01, region C) | half-hourly prices | public API |
+| Carbon Intensity API (National Grid ESO) | grid carbon | CC BY 4.0 |
+| Open-Meteo (ERA5 archive) | outdoor temperature | CC BY 4.0 |
+| IDEAL household energy dataset | demand history, room thermal grounding | CC BY 4.0 |
+| Chronos-Bolt small (amazon) | forecasts | Apache 2.0 |
 
 ## Project structure
 
 ```
-.
-├── shared/src/          API contract: types for every request and response
-│   ├── ai.ts            ChatRequest, JsonRequest, Attachment
-│   ├── devices.ts       Device, DevicesResponse
-│   └── http.ts          HealthResponse, ApiErrorBody
-├── backend/
-│   ├── src/
-│   │   ├── index.ts     route table, static assets
-│   │   ├── routes/      one file per route
-│   │   ├── ai/          Gemini client, streaming and structured-output helpers
-│   │   ├── devices/     simulated sensors
-│   │   ├── env.ts       Worker bindings and secrets
-│   │   └── http.ts      JSON responses and error mapping
-│   └── wrangler.jsonc   Worker config, custom domain
-├── frontend/
-│   ├── src/
-│   │   ├── App.tsx      tabs
-│   │   ├── pages/       one file per screen
-│   │   ├── components/  reusable UI
-│   │   ├── api/         typed fetch client for the backend
-│   │   └── lib/         browser helpers (file reading)
-│   └── vite.config.ts
-└── docs/                notes, architecture, pitch material
+engine/          Python engine: core + one package per area, tests, artifacts (models, cards, caches)
+shared/src/      TypeScript API contract (engine types in shared/src/engine/)
+frontend/        React + Vite UI, browser-side audio models, offline replay bundle (public/replay/)
+backend/         Cloudflare Worker: static assets and /api/* (Gemini)
+firmware/        ESP32 sketches (BLE scanner, CSI node, ESP32-CAM)
+tools/           demo_check.py, export-replay/, sim-devices/
+ml/              training scripts behind the model cards
+data/            dataset notes (raw data is git-ignored)
+docs/            SPEC, API, decisions and blockers per area
 ```
-
-## Who works where
-
-- Frontend work stays in `frontend/`, backend work in `backend/`.
-- `shared/` is the contract between the two. Change it first, in its own small commit, and tell the other person. `npm run check` then shows every place on both sides that needs updating.
-- The backend can ship a route with simulated data before the real logic exists, so the frontend is never blocked.
-
-## API
-
-| Route | Body | Returns |
-| ----- | ---- | ------- |
-| `GET /api/health` | | `HealthResponse` |
-| `GET /api/devices` | | `DevicesResponse` |
-| `POST /api/chat` | `ChatRequest` | Plain-text stream of the answer |
-| `POST /api/json` | `JsonRequest` | JSON that matches `schema` (JSON Schema, `additionalProperties: false` on every object) |
-
-Errors come back as `ApiErrorBody` with a non-2xx status. `files` is a list of attachments built by `readAttachment()` in `frontend/src/lib/files.ts`; they are attached to the last user message.
-
-## Adding a feature
-
-1. Add the request and response types to `shared/src/`.
-2. Backend: write the handler in `backend/src/routes/` and register it in the `routes` table in `backend/src/index.ts`. Prompt logic goes in `backend/src/ai/`.
-3. Frontend: add a function to `frontend/src/api/client.ts` and build the screen in `frontend/src/pages/`, then add it to `TABS` in `App.tsx`.
-
-For answers the UI has to render, prefer `/api/json` with a schema over parsing free text.
 
 ## Demo
 
