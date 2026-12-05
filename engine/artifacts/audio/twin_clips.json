@@ -18,7 +18,7 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.8246,
+      "confidence": 0.891,
       "t": 1.455,
       "topK": [
        {
@@ -42,35 +42,6 @@
         "confidence": 0.1448
        }
       ]
-     },
-     {
-      "classId": "kettle",
-      "label": "kettle boiling",
-      "homeEvent": "kettle",
-      "confidence": 0.89,
-      "t": 2.415,
-      "topK": [
-       {
-        "label": "Vehicle",
-        "confidence": 0.2154
-       },
-       {
-        "label": "Bicycle",
-        "confidence": 0.1405
-       },
-       {
-        "label": "Inside, small room",
-        "confidence": 0.0976
-       },
-       {
-        "label": "Snake",
-        "confidence": 0.0813
-       },
-       {
-        "label": "Motorcycle",
-        "confidence": 0.079
-       }
-      ]
      }
     ],
     "speechFrames": 0,
@@ -91,28 +62,28 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.4276,
-      "t": 2.895,
+      "confidence": 0.858,
+      "t": 3.375,
       "topK": [
        {
         "label": "Water tap, faucet",
-        "confidence": 0.5366
-       },
-       {
-        "label": "Sink (filling or washing)",
-        "confidence": 0.4107
+        "confidence": 0.6997
        },
        {
         "label": "Water",
-        "confidence": 0.3856
+        "confidence": 0.6704
+       },
+       {
+        "label": "Sink (filling or washing)",
+        "confidence": 0.3962
+       },
+       {
+        "label": "Bathtub (filling or washing)",
+        "confidence": 0.2649
        },
        {
         "label": "Fill (with liquid)",
-        "confidence": 0.3788
-       },
-       {
-        "label": "Liquid",
-        "confidence": 0.2491
+        "confidence": 0.1884
        }
       ]
      }
@@ -135,28 +106,28 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.774,
-      "t": 1.455,
+      "confidence": 0.7653,
+      "t": 1.935,
       "topK": [
        {
-        "label": "Water",
-        "confidence": 0.4944
-       },
-       {
-        "label": "Water tap, faucet",
-        "confidence": 0.371
-       },
-       {
-        "label": "Sink (filling or washing)",
-        "confidence": 0.3206
+        "label": "Hiss",
+        "confidence": 0.7705
        },
        {
         "label": "Steam",
-        "confidence": 0.2673
+        "confidence": 0.7131
        },
        {
-        "label": "Hiss",
-        "confidence": 0.2424
+        "label": "Snake",
+        "confidence": 0.4577
+       },
+       {
+        "label": "Water",
+        "confidence": 0.3587
+       },
+       {
+        "label": "Train",
+        "confidence": 0.1542
        }
       ]
      }
@@ -173,96 +144,8 @@
     "freesoundId": "390336",
     "seconds": 10.0,
     "truth": "running_water",
-    "hit": true,
-    "detections": [
-     {
-      "classId": "running_water",
-      "label": "running water / possible leak",
-      "homeEvent": "leak",
-      "confidence": 0.5522,
-      "t": 1.935,
-      "topK": [
-       {
-        "label": "Drip",
-        "confidence": 0.5074
-       },
-       {
-        "label": "Liquid",
-        "confidence": 0.4731
-       },
-       {
-        "label": "Water",
-        "confidence": 0.3023
-       },
-       {
-        "label": "Pour",
-        "confidence": 0.1672
-       },
-       {
-        "label": "Gurgling",
-        "confidence": 0.1618
-       }
-      ]
-     },
-     {
-      "classId": "kettle",
-      "label": "kettle boiling",
-      "homeEvent": "kettle",
-      "confidence": 0.6887,
-      "t": 3.855,
-      "topK": [
-       {
-        "label": "Rodents, rats, mice",
-        "confidence": 0.3363
-       },
-       {
-        "label": "Patter",
-        "confidence": 0.2969
-       },
-       {
-        "label": "Rustle",
-        "confidence": 0.2128
-       },
-       {
-        "label": "Boiling",
-        "confidence": 0.1771
-       },
-       {
-        "label": "Squish",
-        "confidence": 0.1535
-       }
-      ]
-     },
-     {
-      "classId": "running_water",
-      "label": "running water / possible leak",
-      "homeEvent": "leak",
-      "confidence": 0.3565,
-      "t": 9.135,
-      "topK": [
-       {
-        "label": "Spray",
-        "confidence": 0.5024
-       },
-       {
-        "label": "Hiss",
-        "confidence": 0.4698
-       },
-       {
-        "label": "Steam",
-        "confidence": 0.387
-       },
-       {
-        "label": "Liquid",
-        "confidence": 0.3381
-       },
-       {
-        "label": "Water",
-        "confidence": 0.1788
-       }
-      ]
-     }
-    ],
+    "hit": false,
+    "detections": [],
     "speechFrames": 0,
     "frames": 20
    },
@@ -281,28 +164,28 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.4769,
-      "t": 1.455,
+      "confidence": 0.7695,
+      "t": 1.935,
       "topK": [
        {
         "label": "Drip",
-        "confidence": 0.7796
+        "confidence": 0.6924
        },
        {
         "label": "Liquid",
-        "confidence": 0.6742
+        "confidence": 0.5638
        },
        {
         "label": "Water",
-        "confidence": 0.4045
-       },
-       {
-        "label": "Gurgling",
-        "confidence": 0.2837
+        "confidence": 0.4117
        },
        {
         "label": "Fill (with liquid)",
-        "confidence": 0.2411
+        "confidence": 0.3367
+       },
+       {
+        "label": "Water tap, faucet",
+        "confidence": 0.2639
        }
       ]
      }
@@ -320,37 +203,7 @@
     "seconds": 9.17,
     "truth": "running_water",
     "hit": false,
-    "detections": [
-     {
-      "classId": "kettle",
-      "label": "kettle boiling",
-      "homeEvent": "kettle",
-      "confidence": 0.8599,
-      "t": 1.455,
-      "topK": [
-       {
-        "label": "Inside, small room",
-        "confidence": 0.1498
-       },
-       {
-        "label": "Patter",
-        "confidence": 0.147
-       },
-       {
-        "label": "Mechanical fan",
-        "confidence": 0.1316
-       },
-       {
-        "label": "Mechanisms",
-        "confidence": 0.1152
-       },
-       {
-        "label": "Snake",
-        "confidence": 0.1121
-       }
-      ]
-     }
-    ],
+    "detections": [],
     "speechFrames": 0,
     "frames": 19
    },
@@ -369,28 +222,28 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.8002,
-      "t": 6.255,
+      "confidence": 0.7859,
+      "t": 7.215,
       "topK": [
        {
         "label": "Water",
-        "confidence": 0.7542
+        "confidence": 0.4477
+       },
+       {
+        "label": "Drip",
+        "confidence": 0.371
        },
        {
         "label": "Water tap, faucet",
-        "confidence": 0.6068
+        "confidence": 0.2878
+       },
+       {
+        "label": "Inside, small room",
+        "confidence": 0.2051
        },
        {
         "label": "Sink (filling or washing)",
-        "confidence": 0.4219
-       },
-       {
-        "label": "Toilet flush",
-        "confidence": 0.1104
-       },
-       {
-        "label": "Bathtub (filling or washing)",
-        "confidence": 0.1022
+        "confidence": 0.1066
        }
       ]
      }
@@ -413,7 +266,7 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.91,
+      "confidence": 0.9288,
       "t": 1.935,
       "topK": [
        {
@@ -459,28 +312,28 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.3873,
-      "t": 3.375,
+      "confidence": 0.6999,
+      "t": 4.815,
       "topK": [
        {
-        "label": "Inside, small room",
-        "confidence": 0.2566
+        "label": "Fill (with liquid)",
+        "confidence": 0.3908
        },
        {
-        "label": "Dishes, pots, and pans",
-        "confidence": 0.2521
-       },
-       {
-        "label": "Drip",
-        "confidence": 0.1641
-       },
-       {
-        "label": "Cutlery, silverware",
-        "confidence": 0.1007
+        "label": "Liquid",
+        "confidence": 0.3417
        },
        {
         "label": "Water tap, faucet",
-        "confidence": 0.0727
+        "confidence": 0.2412
+       },
+       {
+        "label": "Drip",
+        "confidence": 0.2319
+       },
+       {
+        "label": "Water",
+        "confidence": 0.209
        }
       ]
      }
@@ -503,7 +356,7 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.9233,
+      "confidence": 0.9433,
       "t": 1.455,
       "topK": [
        {
@@ -569,42 +422,13 @@
     "freesoundId": "412525",
     "seconds": 10.0,
     "truth": "dripping",
-    "hit": true,
+    "hit": false,
     "detections": [
-     {
-      "classId": "dripping",
-      "label": "dripping tap",
-      "homeEvent": "drip",
-      "confidence": 0.6737,
-      "t": 1.455,
-      "topK": [
-       {
-        "label": "Drip",
-        "confidence": 0.3639
-       },
-       {
-        "label": "Water",
-        "confidence": 0.3136
-       },
-       {
-        "label": "Bathtub (filling or washing)",
-        "confidence": 0.3012
-       },
-       {
-        "label": "Inside, small room",
-        "confidence": 0.0844
-       },
-       {
-        "label": "Liquid",
-        "confidence": 0.0764
-       }
-      ]
-     },
      {
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.7992,
+      "confidence": 0.7271,
       "t": 2.415,
       "topK": [
        {
@@ -628,35 +452,6 @@
         "confidence": 0.2286
        }
       ]
-     },
-     {
-      "classId": "dripping",
-      "label": "dripping tap",
-      "homeEvent": "drip",
-      "confidence": 0.7983,
-      "t": 8.655,
-      "topK": [
-       {
-        "label": "Drip",
-        "confidence": 0.9041
-       },
-       {
-        "label": "Water",
-        "confidence": 0.6533
-       },
-       {
-        "label": "Liquid",
-        "confidence": 0.5434
-       },
-       {
-        "label": "Gurgling",
-        "confidence": 0.2868
-       },
-       {
-        "label": "Inside, small room",
-        "confidence": 0.1276
-       }
-      ]
      }
     ],
     "speechFrames": 0,
@@ -677,7 +472,7 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.4548,
+      "confidence": 0.7175,
       "t": 1.935,
       "topK": [
        {
@@ -706,28 +501,28 @@
       "classId": "dripping",
       "label": "dripping tap",
       "homeEvent": "drip",
-      "confidence": 0.7405,
-      "t": 3.855,
+      "confidence": 0.9104,
+      "t": 6.735,
       "topK": [
        {
-        "label": "Chewing, mastication",
-        "confidence": 0.1727
+        "label": "Burping, eructation",
+        "confidence": 0.8275
        },
        {
         "label": "Inside, small room",
-        "confidence": 0.1184
+        "confidence": 0.1064
        },
        {
-        "label": "Drip",
-        "confidence": 0.1144
+        "label": "Hiccup",
+        "confidence": 0.0366
        },
        {
-        "label": "Liquid",
-        "confidence": 0.0961
+        "label": "Speech",
+        "confidence": 0.0162
        },
        {
-        "label": "Water",
-        "confidence": 0.0483
+        "label": "Clicking",
+        "confidence": 0.0029
        }
       ]
      }
@@ -750,7 +545,7 @@
       "classId": "dripping",
       "label": "dripping tap",
       "homeEvent": "drip",
-      "confidence": 0.832,
+      "confidence": 0.9316,
       "t": 1.455,
       "topK": [
        {
@@ -810,28 +605,28 @@
       "classId": "kettle",
       "label": "kettle boiling",
       "homeEvent": "kettle",
-      "confidence": 0.9101,
-      "t": 1.455,
+      "confidence": 0.9045,
+      "t": 2.895,
       "topK": [
        {
-        "label": "Water",
-        "confidence": 0.2954
+        "label": "Vehicle",
+        "confidence": 0.3218
        },
        {
         "label": "Bicycle",
-        "confidence": 0.2567
+        "confidence": 0.2424
        },
        {
-        "label": "Liquid",
-        "confidence": 0.2266
+        "label": "Engine",
+        "confidence": 0.0584
        },
        {
-        "label": "Pour",
-        "confidence": 0.2142
+        "label": "Motor vehicle (road)",
+        "confidence": 0.0529
        },
        {
-        "label": "Boiling",
-        "confidence": 0.2046
+        "label": "Outside, urban or manmade",
+        "confidence": 0.0382
        }
       ]
      }
@@ -854,28 +649,28 @@
       "classId": "kettle",
       "label": "kettle boiling",
       "homeEvent": "kettle",
-      "confidence": 0.7008,
-      "t": 2.415,
+      "confidence": 0.9221,
+      "t": 9.135,
       "topK": [
        {
-        "label": "Rain",
-        "confidence": 0.8922
+        "label": "Clip-clop",
+        "confidence": 0.4823
        },
        {
-        "label": "Water",
-        "confidence": 0.8236
+        "label": "Horse",
+        "confidence": 0.4498
        },
        {
-        "label": "Rain on surface",
-        "confidence": 0.7394
+        "label": "Animal",
+        "confidence": 0.3454
        },
        {
-        "label": "Raindrop",
-        "confidence": 0.5334
+        "label": "Livestock, farm animals, working animals",
+        "confidence": 0.2569
        },
        {
-        "label": "Bicycle",
-        "confidence": 0.1975
+        "label": "Fire",
+        "confidence": 0.1463
        }
       ]
      }
@@ -893,37 +688,7 @@
     "seconds": 8.99,
     "truth": "kettle",
     "hit": false,
-    "detections": [
-     {
-      "classId": "smoke_alarm",
-      "label": "alarm beeping (smoke alarm?)",
-      "homeEvent": "smoke",
-      "confidence": 0.4671,
-      "t": 3.855,
-      "topK": [
-       {
-        "label": "Police car (siren)",
-        "confidence": 0.3327
-       },
-       {
-        "label": "Siren",
-        "confidence": 0.2177
-       },
-       {
-        "label": "Alarm",
-        "confidence": 0.1983
-       },
-       {
-        "label": "Buzzer",
-        "confidence": 0.1426
-       },
-       {
-        "label": "Cacophony",
-        "confidence": 0.1383
-       }
-      ]
-     }
-    ],
+    "detections": [],
     "speechFrames": 0,
     "frames": 18
    },
@@ -942,28 +707,28 @@
       "classId": "kettle",
       "label": "kettle boiling",
       "homeEvent": "kettle",
-      "confidence": 0.6815,
-      "t": 1.455,
+      "confidence": 0.946,
+      "t": 4.815,
       "topK": [
        {
-        "label": "Bicycle",
-        "confidence": 0.2743
-       },
-       {
         "label": "Rain",
-        "confidence": 0.2357
+        "confidence": 0.2006
        },
        {
-        "label": "Rain on surface",
-        "confidence": 0.213
+        "label": "Raindrop",
+        "confidence": 0.175
        },
        {
         "label": "Water",
-        "confidence": 0.1848
+        "confidence": 0.1747
        },
        {
         "label": "Vehicle",
-        "confidence": 0.1185
+        "confidence": 0.1534
+       },
+       {
+        "label": "Rain on surface",
+        "confidence": 0.1257
        }
       ]
      }
@@ -1000,28 +765,28 @@
       "classId": "kettle",
       "label": "kettle boiling",
       "homeEvent": "kettle",
-      "confidence": 0.8586,
-      "t": 1.455,
+      "confidence": 0.9055,
+      "t": 2.895,
       "topK": [
        {
-        "label": "Fire",
-        "confidence": 0.2314
+        "label": "Rattle",
+        "confidence": 0.5575
        },
        {
-        "label": "Crackle",
-        "confidence": 0.219
+        "label": "Snake",
+        "confidence": 0.5462
        },
        {
-        "label": "Crumpling, crinkling",
-        "confidence": 0.1973
+        "label": "Wild animals",
+        "confidence": 0.2384
        },
        {
-        "label": "Scrape",
-        "confidence": 0.1843
+        "label": "Bicycle",
+        "confidence": 0.2093
        },
        {
-        "label": "Inside, small room",
-        "confidence": 0.1711
+        "label": "Animal",
+        "confidence": 0.1588
        }
       ]
      }
@@ -1044,28 +809,28 @@
       "classId": "kettle",
       "label": "kettle boiling",
       "homeEvent": "kettle",
-      "confidence": 0.7977,
-      "t": 1.455,
+      "confidence": 0.9254,
+      "t": 2.895,
       "topK": [
        {
+        "label": "Fill (with liquid)",
+        "confidence": 0.2561
+       },
+       {
+        "label": "Liquid",
+        "confidence": 0.2103
+       },
+       {
+        "label": "Pump (liquid)",
+        "confidence": 0.1404
+       },
+       {
         "label": "Vehicle",
-        "confidence": 0.6323
+        "confidence": 0.1341
        },
        {
-        "label": "Motorboat, speedboat",
-        "confidence": 0.2118
-       },
-       {
-        "label": "Boat, Water vehicle",
-        "confidence": 0.1884
-       },
-       {
-        "label": "Idling",
-        "confidence": 0.0612
-       },
-       {
-        "label": "Motor vehicle (road)",
-        "confidence": 0.0602
+        "label": "Water",
+        "confidence": 0.0969
        }
       ]
      }
@@ -1083,66 +848,7 @@
     "seconds": 9.81,
     "truth": "kettle",
     "hit": false,
-    "detections": [
-     {
-      "classId": "washing_machine",
-      "label": "washing machine running",
-      "homeEvent": "washing",
-      "confidence": 0.6182,
-      "t": 2.895,
-      "topK": [
-       {
-        "label": "Pump (liquid)",
-        "confidence": 0.1952
-       },
-       {
-        "label": "Water",
-        "confidence": 0.1803
-       },
-       {
-        "label": "Vehicle",
-        "confidence": 0.1195
-       },
-       {
-        "label": "Engine",
-        "confidence": 0.1193
-       },
-       {
-        "label": "Boat, Water vehicle",
-        "confidence": 0.1158
-       }
-      ]
-     },
-     {
-      "classId": "running_water",
-      "label": "running water / possible leak",
-      "homeEvent": "leak",
-      "confidence": 0.5621,
-      "t": 8.175,
-      "topK": [
-       {
-        "label": "Water tap, faucet",
-        "confidence": 0.5901
-       },
-       {
-        "label": "Water",
-        "confidence": 0.4515
-       },
-       {
-        "label": "Pump (liquid)",
-        "confidence": 0.4103
-       },
-       {
-        "label": "Fill (with liquid)",
-        "confidence": 0.3342
-       },
-       {
-        "label": "Sink (filling or washing)",
-        "confidence": 0.3124
-       }
-      ]
-     }
-    ],
+    "detections": [],
     "speechFrames": 0,
     "frames": 20
    }
@@ -1158,66 +864,7 @@
     "seconds": 4.79,
     "truth": "door_slam",
     "hit": false,
-    "detections": [
-     {
-      "classId": "smoke_alarm",
-      "label": "alarm beeping (smoke alarm?)",
-      "homeEvent": "smoke",
-      "confidence": 0.5152,
-      "t": 1.455,
-      "topK": [
-       {
-        "label": "Wind instrument, woodwind instrument",
-        "confidence": 0.1857
-       },
-       {
-        "label": "Musical instrument",
-        "confidence": 0.1606
-       },
-       {
-        "label": "Music",
-        "confidence": 0.1478
-       },
-       {
-        "label": "Clarinet",
-        "confidence": 0.1329
-       },
-       {
-        "label": "Flute",
-        "confidence": 0.067
-       }
-      ]
-     },
-     {
-      "classId": "glass_break",
-      "label": "glass break",
-      "homeEvent": "glass",
-      "confidence": 0.5576,
-      "t": 4.815,
-      "topK": [
-       {
-        "label": "Inside, small room",
-        "confidence": 0.1261
-       },
-       {
-        "label": "Coin (dropping)",
-        "confidence": 0.1251
-       },
-       {
-        "label": "Typewriter",
-        "confidence": 0.1178
-       },
-       {
-        "label": "Typing",
-        "confidence": 0.0929
-       },
-       {
-        "label": "Dishes, pots, and pans",
-        "confidence": 0.0597
-       }
-      ]
-     }
-    ],
+    "detections": [],
     "speechFrames": 0,
     "frames": 9
    },
@@ -1236,7 +883,7 @@
       "classId": "impact",
       "label": "impact / possible fall",
       "homeEvent": "fall",
-      "confidence": 0.8512,
+      "confidence": 0.8873,
       "t": 0.975,
       "topK": [
        {
@@ -1280,28 +927,28 @@
       "classId": "door_slam",
       "label": "door slam",
       "homeEvent": "door",
-      "confidence": 0.6065,
-      "t": 0.975,
+      "confidence": 0.9367,
+      "t": 1.455,
       "topK": [
        {
-        "label": "Door",
-        "confidence": 0.2996
-       },
-       {
-        "label": "Power windows, electric windows",
-        "confidence": 0.2126
-       },
-       {
-        "label": "Inside, small room",
-        "confidence": 0.2027
+        "label": "Typewriter",
+        "confidence": 0.9295
        },
        {
         "label": "Typing",
-        "confidence": 0.1943
+        "confidence": 0.6583
        },
        {
-        "label": "Sliding door",
-        "confidence": 0.1833
+        "label": "Mechanisms",
+        "confidence": 0.4633
+       },
+       {
+        "label": "Cash register",
+        "confidence": 0.1144
+       },
+       {
+        "label": "Camera",
+        "confidence": 0.0747
        }
       ]
      }
@@ -1319,37 +966,7 @@
     "seconds": 8.54,
     "truth": "door_slam",
     "hit": false,
-    "detections": [
-     {
-      "classId": "impact",
-      "label": "impact / possible fall",
-      "homeEvent": "fall",
-      "confidence": 0.4212,
-      "t": 8.655,
-      "topK": [
-       {
-        "label": "Sound effect",
-        "confidence": 0.0993
-       },
-       {
-        "label": "Percussion",
-        "confidence": 0.0636
-       },
-       {
-        "label": "Vehicle",
-        "confidence": 0.0592
-       },
-       {
-        "label": "Silence",
-        "confidence": 0.0545
-       },
-       {
-        "label": "Inside, small room",
-        "confidence": 0.0532
-       }
-      ]
-     }
-    ],
+    "detections": [],
     "speechFrames": 0,
     "frames": 17
    },
@@ -1368,57 +985,28 @@
       "classId": "door_slam",
       "label": "door slam",
       "homeEvent": "door",
-      "confidence": 0.4019,
-      "t": 1.935,
+      "confidence": 0.8664,
+      "t": 2.415,
       "topK": [
        {
-        "label": "Creak",
-        "confidence": 0.5721
+        "label": "Sliding door",
+        "confidence": 0.3617
        },
        {
-        "label": "Keys jangling",
-        "confidence": 0.413
-       },
-       {
-        "label": "Power windows, electric windows",
-        "confidence": 0.3974
+        "label": "Microwave oven",
+        "confidence": 0.3173
        },
        {
         "label": "Mechanisms",
-        "confidence": 0.2478
+        "confidence": 0.291
        },
        {
-        "label": "Scrape",
-        "confidence": 0.2061
-       }
-      ]
-     },
-     {
-      "classId": "fridge_hum",
-      "label": "fridge compressor hum",
-      "homeEvent": "fridge",
-      "confidence": 0.5606,
-      "t": 5.295,
-      "topK": [
-       {
-        "label": "Inside, small room",
-        "confidence": 0.5384
+        "label": "Creak",
+        "confidence": 0.2706
        },
        {
-        "label": "Inside, large room or hall",
-        "confidence": 0.0279
-       },
-       {
-        "label": "Animal",
-        "confidence": 0.0158
-       },
-       {
-        "label": "Dishes, pots, and pans",
-        "confidence": 0.0134
-       },
-       {
-        "label": "Domestic animals, pets",
-        "confidence": 0.0122
+        "label": "Door",
+        "confidence": 0.2435
        }
       ]
      }
@@ -1436,37 +1024,7 @@
     "seconds": 3.38,
     "truth": "door_slam",
     "hit": false,
-    "detections": [
-     {
-      "classId": "glass_break",
-      "label": "glass break",
-      "homeEvent": "glass",
-      "confidence": 0.6723,
-      "t": 1.935,
-      "topK": [
-       {
-        "label": "Ding",
-        "confidence": 0.4899
-       },
-       {
-        "label": "Clang",
-        "confidence": 0.3483
-       },
-       {
-        "label": "Glass",
-        "confidence": 0.2198
-       },
-       {
-        "label": "Ping",
-        "confidence": 0.1488
-       },
-       {
-        "label": "Chink, clink",
-        "confidence": 0.1486
-       }
-      ]
-     }
-    ],
+    "detections": [],
     "speechFrames": 0,
     "frames": 6
    },
@@ -1485,57 +1043,28 @@
       "classId": "door_slam",
       "label": "door slam",
       "homeEvent": "door",
-      "confidence": 0.4539,
-      "t": 1.935,
+      "confidence": 0.8921,
+      "t": 5.775,
       "topK": [
        {
+        "label": "Arrow",
+        "confidence": 0.7209
+       },
+       {
+        "label": "Thump, thud",
+        "confidence": 0.6527
+       },
+       {
         "label": "Door",
-        "confidence": 0.4602
-       },
-       {
-        "label": "Tap",
-        "confidence": 0.2529
-       },
-       {
-        "label": "Inside, small room",
-        "confidence": 0.1558
+        "confidence": 0.3545
        },
        {
         "label": "Inside, large room or hall",
-        "confidence": 0.1359
+        "confidence": 0.1156
        },
        {
-        "label": "Sliding door",
-        "confidence": 0.1198
-       }
-      ]
-     },
-     {
-      "classId": "impact",
-      "label": "impact / possible fall",
-      "homeEvent": "fall",
-      "confidence": 0.3806,
-      "t": 6.735,
-      "topK": [
-       {
-        "label": "Engine",
-        "confidence": 0.1152
-       },
-       {
-        "label": "Accelerating, revving, vroom",
-        "confidence": 0.0954
-       },
-       {
-        "label": "Vehicle",
-        "confidence": 0.0839
-       },
-       {
-        "label": "Percussion",
-        "confidence": 0.082
-       },
-       {
-        "label": "Car",
-        "confidence": 0.0747
+        "label": "Tap",
+        "confidence": 0.0752
        }
       ]
      }
@@ -1552,125 +1081,8 @@
     "freesoundId": "180743",
     "seconds": 10.0,
     "truth": "door_slam",
-    "hit": true,
-    "detections": [
-     {
-      "classId": "fridge_hum",
-      "label": "fridge compressor hum",
-      "homeEvent": "fridge",
-      "confidence": 0.37,
-      "t": 1.455,
-      "topK": [
-       {
-        "label": "Inside, small room",
-        "confidence": 0.5669
-       },
-       {
-        "label": "Silence",
-        "confidence": 0.0718
-       },
-       {
-        "label": "Inside, large room or hall",
-        "confidence": 0.0518
-       },
-       {
-        "label": "Animal",
-        "confidence": 0.0181
-       },
-       {
-        "label": "Domestic animals, pets",
-        "confidence": 0.0147
-       }
-      ]
-     },
-     {
-      "classId": "door_slam",
-      "label": "door slam",
-      "homeEvent": "door",
-      "confidence": 0.5873,
-      "t": 3.375,
-      "topK": [
-       {
-        "label": "Hammer",
-        "confidence": 0.5032
-       },
-       {
-        "label": "Drawer open or close",
-        "confidence": 0.4573
-       },
-       {
-        "label": "Cupboard open or close",
-        "confidence": 0.3476
-       },
-       {
-        "label": "Door",
-        "confidence": 0.3388
-       },
-       {
-        "label": "Sliding door",
-        "confidence": 0.2781
-       }
-      ]
-     },
-     {
-      "classId": "impact",
-      "label": "impact / possible fall",
-      "homeEvent": "fall",
-      "confidence": 0.4634,
-      "t": 4.335,
-      "topK": [
-       {
-        "label": "Door",
-        "confidence": 0.2789
-       },
-       {
-        "label": "Knock",
-        "confidence": 0.2568
-       },
-       {
-        "label": "Thump, thud",
-        "confidence": 0.2247
-       },
-       {
-        "label": "Thunk",
-        "confidence": 0.1865
-       },
-       {
-        "label": "Percussion",
-        "confidence": 0.136
-       }
-      ]
-     },
-     {
-      "classId": "door_slam",
-      "label": "door slam",
-      "homeEvent": "door",
-      "confidence": 0.4668,
-      "t": 10.095,
-      "topK": [
-       {
-        "label": "Drawer open or close",
-        "confidence": 0.3652
-       },
-       {
-        "label": "Inside, small room",
-        "confidence": 0.3314
-       },
-       {
-        "label": "Cupboard open or close",
-        "confidence": 0.3174
-       },
-       {
-        "label": "Sliding door",
-        "confidence": 0.2144
-       },
-       {
-        "label": "Door",
-        "confidence": 0.1849
-       }
-      ]
-     }
-    ],
+    "hit": false,
+    "detections": [],
     "speechFrames": 0,
     "frames": 20
    }
@@ -1686,37 +1098,7 @@
     "seconds": 1.1,
     "truth": "impact",
     "hit": false,
-    "detections": [
-     {
-      "classId": "door_slam",
-      "label": "door slam",
-      "homeEvent": "door",
-      "confidence": 0.6804,
-      "t": 0.975,
-      "topK": [
-       {
-        "label": "Power windows, electric windows",
-        "confidence": 0.6149
-       },
-       {
-        "label": "Door",
-        "confidence": 0.3392
-       },
-       {
-        "label": "Sliding door",
-        "confidence": 0.3175
-       },
-       {
-        "label": "Car",
-        "confidence": 0.0883
-       },
-       {
-        "label": "Vehicle",
-        "confidence": 0.0752
-       }
-      ]
-     }
-    ],
+    "detections": [],
     "speechFrames": 0,
     "frames": 2
    },
@@ -1729,67 +1111,8 @@
     "freesoundId": "328768",
     "seconds": 5.95,
     "truth": "impact",
-    "hit": true,
-    "detections": [
-     {
-      "classId": "door_slam",
-      "label": "door slam",
-      "homeEvent": "door",
-      "confidence": 0.4697,
-      "t": 0.975,
-      "topK": [
-       {
-        "label": "Knock",
-        "confidence": 0.4511
-       },
-       {
-        "label": "Hammer",
-        "confidence": 0.3585
-       },
-       {
-        "label": "Door",
-        "confidence": 0.3318
-       },
-       {
-        "label": "Typewriter",
-        "confidence": 0.3163
-       },
-       {
-        "label": "Glass",
-        "confidence": 0.2315
-       }
-      ]
-     },
-     {
-      "classId": "impact",
-      "label": "impact / possible fall",
-      "homeEvent": "fall",
-      "confidence": 0.4033,
-      "t": 4.815,
-      "topK": [
-       {
-        "label": "Whack, thwack",
-        "confidence": 0.8359
-       },
-       {
-        "label": "Arrow",
-        "confidence": 0.6486
-       },
-       {
-        "label": "Knock",
-        "confidence": 0.4804
-       },
-       {
-        "label": "Door",
-        "confidence": 0.4755
-       },
-       {
-        "label": "Crack",
-        "confidence": 0.4188
-       }
-      ]
-     }
-    ],
+    "hit": false,
+    "detections": [],
     "speechFrames": 0,
     "frames": 12
    },
@@ -1808,28 +1131,28 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.3965,
-      "t": 1.455,
+      "confidence": 0.9002,
+      "t": 3.855,
       "topK": [
        {
-        "label": "Dishes, pots, and pans",
-        "confidence": 0.5758
+        "label": "Water tap, faucet",
+        "confidence": 0.7245
        },
        {
-        "label": "Cutlery, silverware",
-        "confidence": 0.4435
+        "label": "Water",
+        "confidence": 0.6321
+       },
+       {
+        "label": "Sink (filling or washing)",
+        "confidence": 0.5824
+       },
+       {
+        "label": "Bathtub (filling or washing)",
+        "confidence": 0.3677
        },
        {
         "label": "Inside, small room",
-        "confidence": 0.332
-       },
-       {
-        "label": "Stir",
-        "confidence": 0.3072
-       },
-       {
-        "label": "Frying (food)",
-        "confidence": 0.2399
+        "confidence": 0.0749
        }
       ]
      }
@@ -1866,7 +1189,7 @@
       "classId": "impact",
       "label": "impact / possible fall",
       "homeEvent": "fall",
-      "confidence": 0.6533,
+      "confidence": 0.8085,
       "t": 0.975,
       "topK": [
        {
@@ -1924,7 +1247,7 @@
       "classId": "impact",
       "label": "impact / possible fall",
       "homeEvent": "fall",
-      "confidence": 0.8796,
+      "confidence": 0.9363,
       "t": 0.975,
       "topK": [
        {
@@ -1962,8 +1285,38 @@
     "freesoundId": "321809",
     "seconds": 1.08,
     "truth": "impact",
-    "hit": false,
-    "detections": [],
+    "hit": true,
+    "detections": [
+     {
+      "classId": "impact",
+      "label": "impact / possible fall",
+      "homeEvent": "fall",
+      "confidence": 0.8069,
+      "t": 0.975,
+      "topK": [
+       {
+        "label": "Music",
+        "confidence": 0.8041
+       },
+       {
+        "label": "Synthesizer",
+        "confidence": 0.1771
+       },
+       {
+        "label": "Musical instrument",
+        "confidence": 0.1047
+       },
+       {
+        "label": "Sampler",
+        "confidence": 0.102
+       },
+       {
+        "label": "Keyboard (musical)",
+        "confidence": 0.1004
+       }
+      ]
+     }
+    ],
     "speechFrames": 0,
     "frames": 2
    }
@@ -1978,67 +1331,8 @@
     "freesoundId": "223810",
     "seconds": 5.0,
     "truth": "washing_machine",
-    "hit": true,
-    "detections": [
-     {
-      "classId": "washing_machine",
-      "label": "washing machine running",
-      "homeEvent": "washing",
-      "confidence": 0.7705,
-      "t": 2.415,
-      "topK": [
-       {
-        "label": "Inside, small room",
-        "confidence": 0.2663
-       },
-       {
-        "label": "Wood",
-        "confidence": 0.1339
-       },
-       {
-        "label": "Dishes, pots, and pans",
-        "confidence": 0.1294
-       },
-       {
-        "label": "Tools",
-        "confidence": 0.08
-       },
-       {
-        "label": "Inside, large room or hall",
-        "confidence": 0.0611
-       }
-      ]
-     },
-     {
-      "classId": "door_slam",
-      "label": "door slam",
-      "homeEvent": "door",
-      "confidence": 0.6879,
-      "t": 3.375,
-      "topK": [
-       {
-        "label": "Hammer",
-        "confidence": 0.4194
-       },
-       {
-        "label": "Wood",
-        "confidence": 0.3949
-       },
-       {
-        "label": "Drawer open or close",
-        "confidence": 0.2291
-       },
-       {
-        "label": "Inside, small room",
-        "confidence": 0.1683
-       },
-       {
-        "label": "Mechanisms",
-        "confidence": 0.162
-       }
-      ]
-     }
-    ],
+    "hit": false,
+    "detections": [],
     "speechFrames": 0,
     "frames": 10
    },
@@ -2071,28 +1365,28 @@
       "classId": "washing_machine",
       "label": "washing machine running",
       "homeEvent": "washing",
-      "confidence": 0.8359,
-      "t": 2.415,
+      "confidence": 0.8324,
+      "t": 5.295,
       "topK": [
        {
-        "label": "Tools",
-        "confidence": 0.2389
-       },
-       {
         "label": "Blender",
-        "confidence": 0.1697
+        "confidence": 0.2033
        },
        {
-        "label": "Power tool",
-        "confidence": 0.1574
+        "label": "Wood",
+        "confidence": 0.1162
+       },
+       {
+        "label": "Vehicle",
+        "confidence": 0.1101
        },
        {
         "label": "Printer",
-        "confidence": 0.1441
+        "confidence": 0.0939
        },
        {
-        "label": "Drill",
-        "confidence": 0.132
+        "label": "Mechanisms",
+        "confidence": 0.0791
        }
       ]
      }
@@ -2109,38 +1403,8 @@
     "freesoundId": "260875",
     "seconds": 5.0,
     "truth": "washing_machine",
-    "hit": true,
-    "detections": [
-     {
-      "classId": "washing_machine",
-      "label": "washing machine running",
-      "homeEvent": "washing",
-      "confidence": 0.7814,
-      "t": 1.935,
-      "topK": [
-       {
-        "label": "Vehicle",
-        "confidence": 0.7533
-       },
-       {
-        "label": "Aircraft",
-        "confidence": 0.1781
-       },
-       {
-        "label": "Rail transport",
-        "confidence": 0.1341
-       },
-       {
-        "label": "Train",
-        "confidence": 0.1272
-       },
-       {
-        "label": "Fixed-wing aircraft, airplane",
-        "confidence": 0.1108
-       }
-      ]
-     }
-    ],
+    "hit": false,
+    "detections": [],
     "speechFrames": 0,
     "frames": 10
    },
@@ -2169,7 +1433,7 @@
     "truth": "washing_machine",
     "hit": false,
     "detections": [],
-    "speechFrames": 1,
+    "speechFrames": 0,
     "frames": 20
    },
    {
@@ -2196,66 +1460,7 @@
     "seconds": 10.0,
     "truth": "washing_machine",
     "hit": false,
-    "detections": [
-     {
-      "classId": "door_slam",
-      "label": "door slam",
-      "homeEvent": "door",
-      "confidence": 0.5854,
-      "t": 0.975,
-      "topK": [
-       {
-        "label": "Mechanisms",
-        "confidence": 0.584
-       },
-       {
-        "label": "Clock",
-        "confidence": 0.4971
-       },
-       {
-        "label": "Tick-tock",
-        "confidence": 0.3981
-       },
-       {
-        "label": "Tick",
-        "confidence": 0.288
-       },
-       {
-        "label": "Door",
-        "confidence": 0.0997
-       }
-      ]
-     },
-     {
-      "classId": "fridge_hum",
-      "label": "fridge compressor hum",
-      "homeEvent": "fridge",
-      "confidence": 0.7041,
-      "t": 8.655,
-      "topK": [
-       {
-        "label": "Vehicle",
-        "confidence": 0.4462
-       },
-       {
-        "label": "Motor vehicle (road)",
-        "confidence": 0.1182
-       },
-       {
-        "label": "Car",
-        "confidence": 0.116
-       },
-       {
-        "label": "Motorboat, speedboat",
-        "confidence": 0.0931
-       },
-       {
-        "label": "Boat, Water vehicle",
-        "confidence": 0.0793
-       }
-      ]
-     }
-    ],
+    "detections": [],
     "speechFrames": 0,
     "frames": 20
    }
@@ -2287,10 +1492,10 @@
     "hit": false,
     "detections": [
      {
-      "classId": "glass_break",
-      "label": "glass break",
-      "homeEvent": "glass",
-      "confidence": 0.7479,
+      "classId": "impact",
+      "label": "impact / possible fall",
+      "homeEvent": "fall",
+      "confidence": 0.8101,
       "t": 0.975,
       "topK": [
        {
@@ -2329,37 +1534,7 @@
     "seconds": 4.46,
     "truth": "washing_done",
     "hit": false,
-    "detections": [
-     {
-      "classId": "smoke_alarm",
-      "label": "alarm beeping (smoke alarm?)",
-      "homeEvent": "smoke",
-      "confidence": 0.6422,
-      "t": 1.455,
-      "topK": [
-       {
-        "label": "Music",
-        "confidence": 0.9719
-       },
-       {
-        "label": "Synthesizer",
-        "confidence": 0.0543
-       },
-       {
-        "label": "Sampler",
-        "confidence": 0.0506
-       },
-       {
-        "label": "Keyboard (musical)",
-        "confidence": 0.0261
-       },
-       {
-        "label": "Dubstep",
-        "confidence": 0.0165
-       }
-      ]
-     }
-    ],
+    "detections": [],
     "speechFrames": 0,
     "frames": 9
    },
@@ -2378,7 +1553,7 @@
       "classId": "washing_done",
       "label": "appliance beep (washing machine finished?)",
       "homeEvent": "washing_done",
-      "confidence": 0.5794,
+      "confidence": 0.4801,
       "t": 0.975,
       "topK": [
        {
@@ -2422,7 +1597,7 @@
       "classId": "washing_done",
       "label": "appliance beep (washing machine finished?)",
       "homeEvent": "washing_done",
-      "confidence": 0.3996,
+      "confidence": 0.5062,
       "t": 1.455,
       "topK": [
        {
@@ -2446,35 +1621,6 @@
         "confidence": 0.0821
        }
       ]
-     },
-     {
-      "classId": "smoke_alarm",
-      "label": "alarm beeping (smoke alarm?)",
-      "homeEvent": "smoke",
-      "confidence": 0.5024,
-      "t": 1.935,
-      "topK": [
-       {
-        "label": "Beep, bleep",
-        "confidence": 0.5221
-       },
-       {
-        "label": "Alarm clock",
-        "confidence": 0.4751
-       },
-       {
-        "label": "Microwave oven",
-        "confidence": 0.1469
-       },
-       {
-        "label": "Inside, small room",
-        "confidence": 0.0765
-       },
-       {
-        "label": "Alarm",
-        "confidence": 0.0636
-       }
-      ]
      }
     ],
     "speechFrames": 0,
@@ -2495,7 +1641,7 @@
       "classId": "smoke_alarm",
       "label": "alarm beeping (smoke alarm?)",
       "homeEvent": "smoke",
-      "confidence": 0.6881,
+      "confidence": 0.8217,
       "t": 1.935,
       "topK": [
        {
@@ -2539,7 +1685,7 @@
       "classId": "smoke_alarm",
       "label": "alarm beeping (smoke alarm?)",
       "homeEvent": "smoke",
-      "confidence": 0.9443,
+      "confidence": 0.8214,
       "t": 1.455,
       "topK": [
        {
@@ -2583,7 +1729,7 @@
       "classId": "washing_done",
       "label": "appliance beep (washing machine finished?)",
       "homeEvent": "washing_done",
-      "confidence": 0.4129,
+      "confidence": 0.6478,
       "t": 0.975,
       "topK": [
        {
@@ -2605,35 +1751,6 @@
        {
         "label": "Telephone dialing, DTMF",
         "confidence": 0.0639
-       }
-      ]
-     },
-     {
-      "classId": "smoke_alarm",
-      "label": "alarm beeping (smoke alarm?)",
-      "homeEvent": "smoke",
-      "confidence": 0.5914,
-      "t": 2.415,
-      "topK": [
-       {
-        "label": "Alarm clock",
-        "confidence": 0.936
-       },
-       {
-        "label": "Alarm",
-        "confidence": 0.4074
-       },
-       {
-        "label": "Telephone",
-        "confidence": 0.3001
-       },
-       {
-        "label": "Ringtone",
-        "confidence": 0.2857
-       },
-       {
-        "label": "Beep, bleep",
-        "confidence": 0.2036
        }
       ]
      }
@@ -2658,28 +1775,28 @@
       "classId": "washing_machine",
       "label": "washing machine running",
       "homeEvent": "washing",
-      "confidence": 0.9227,
-      "t": 1.455,
+      "confidence": 0.8811,
+      "t": 1.935,
       "topK": [
        {
         "label": "Vehicle",
-        "confidence": 0.7503
-       },
-       {
-        "label": "Engine",
-        "confidence": 0.0798
+        "confidence": 0.7476
        },
        {
         "label": "Motor vehicle (road)",
-        "confidence": 0.0658
+        "confidence": 0.1013
+       },
+       {
+        "label": "Engine",
+        "confidence": 0.0985
        },
        {
         "label": "Car",
-        "confidence": 0.0411
+        "confidence": 0.0786
        },
        {
-        "label": "Heavy engine (low frequency)",
-        "confidence": 0.036
+        "label": "Truck",
+        "confidence": 0.0718
        }
       ]
      }
@@ -2715,60 +1832,31 @@
     "hit": true,
     "detections": [
      {
-      "classId": "door_slam",
-      "label": "door slam",
-      "homeEvent": "door",
-      "confidence": 0.5006,
-      "t": 1.455,
-      "topK": [
-       {
-        "label": "Hammer",
-        "confidence": 0.1798
-       },
-       {
-        "label": "Tools",
-        "confidence": 0.124
-       },
-       {
-        "label": "Glass",
-        "confidence": 0.0959
-       },
-       {
-        "label": "Wood",
-        "confidence": 0.0801
-       },
-       {
-        "label": "Inside, large room or hall",
-        "confidence": 0.0537
-       }
-      ]
-     },
-     {
       "classId": "glass_break",
       "label": "glass break",
       "homeEvent": "glass",
-      "confidence": 0.892,
-      "t": 1.935,
+      "confidence": 0.9704,
+      "t": 2.415,
       "topK": [
        {
-        "label": "Chink, clink",
-        "confidence": 0.7785
-       },
-       {
         "label": "Glass",
-        "confidence": 0.7721
-       },
-       {
-        "label": "Breaking",
-        "confidence": 0.3361
+        "confidence": 0.8263
        },
        {
         "label": "Shatter",
-        "confidence": 0.1866
+        "confidence": 0.822
        },
        {
-        "label": "Hammer",
-        "confidence": 0.1553
+        "label": "Breaking",
+        "confidence": 0.6567
+       },
+       {
+        "label": "Chink, clink",
+        "confidence": 0.3765
+       },
+       {
+        "label": "Coin (dropping)",
+        "confidence": 0.1861
        }
       ]
      },
@@ -2776,28 +1864,28 @@
       "classId": "running_water",
       "label": "running water / possible leak",
       "homeEvent": "leak",
-      "confidence": 0.6202,
-      "t": 3.855,
+      "confidence": 0.602,
+      "t": 4.815,
       "topK": [
        {
-        "label": "Pour",
-        "confidence": 0.81
-       },
-       {
-        "label": "Liquid",
-        "confidence": 0.7536
-       },
-       {
-        "label": "Trickle, dribble",
-        "confidence": 0.701
+        "label": "Music",
+        "confidence": 0.1416
        },
        {
         "label": "Water",
-        "confidence": 0.6343
+        "confidence": 0.0799
        },
        {
-        "label": "Splash, splatter",
-        "confidence": 0.1142
+        "label": "Liquid",
+        "confidence": 0.0678
+       },
+       {
+        "label": "Raindrop",
+        "confidence": 0.0621
+       },
+       {
+        "label": "Sound effect",
+        "confidence": 0.0618
        }
       ]
      }
@@ -2820,7 +1908,7 @@
       "classId": "glass_break",
       "label": "glass break",
       "homeEvent": "glass",
-      "confidence": 0.9395,
+      "confidence": 0.9785,
       "t": 0.975,
       "topK": [
        {
@@ -2864,28 +1952,28 @@
       "classId": "glass_break",
       "label": "glass break",
       "homeEvent": "glass",
-      "confidence": 0.9391,
-      "t": 0.975,
+      "confidence": 0.984,
+      "t": 2.895,
       "topK": [
        {
-        "label": "Shatter",
-        "confidence": 0.9575
-       },
-       {
         "label": "Glass",
-        "confidence": 0.8677
-       },
-       {
-        "label": "Breaking",
-        "confidence": 0.7315
-       },
-       {
-        "label": "Smash, crash",
-        "confidence": 0.1236
+        "confidence": 0.7971
        },
        {
         "label": "Chink, clink",
-        "confidence": 0.118
+        "confidence": 0.4435
+       },
+       {
+        "label": "Breaking",
+        "confidence": 0.4167
+       },
+       {
+        "label": "Dishes, pots, and pans",
+        "confidence": 0.1653
+       },
+       {
+        "label": "Shatter",
+        "confidence": 0.1376
        }
       ]
      }
@@ -2908,7 +1996,7 @@
       "classId": "glass_break",
       "label": "glass break",
       "homeEvent": "glass",
-      "confidence": 0.975,
+      "confidence": 0.9751,
       "t": 0.975,
       "topK": [
        {
@@ -2952,28 +2040,28 @@
       "classId": "glass_break",
       "label": "glass break",
       "homeEvent": "glass",
-      "confidence": 0.8839,
-      "t": 0.975,
+      "confidence": 0.9738,
+      "t": 1.455,
       "topK": [
        {
         "label": "Glass",
-        "confidence": 0.6448
+        "confidence": 0.9388
+       },
+       {
+        "label": "Shatter",
+        "confidence": 0.7961
        },
        {
         "label": "Chink, clink",
-        "confidence": 0.6095
+        "confidence": 0.7749
        },
        {
-        "label": "Jingle, tinkle",
-        "confidence": 0.2378
+        "label": "Breaking",
+        "confidence": 0.4385
        },
        {
-        "label": "Jingle bell",
-        "confidence": 0.1961
-       },
-       {
-        "label": "Bell",
-        "confidence": 0.1575
+        "label": "Ding",
+        "confidence": 0.0991
        }
       ]
      }
@@ -2996,7 +2084,7 @@
       "classId": "glass_break",
       "label": "glass break",
       "homeEvent": "glass",
-      "confidence": 0.9887,
+      "confidence": 0.988,
       "t": 0.975,
       "topK": [
        {
@@ -3040,7 +2128,7 @@
       "classId": "glass_break",
       "label": "glass break",
       "homeEvent": "glass",
-      "confidence": 0.877,
+      "confidence": 0.9284,
       "t": 0.975,
       "topK": [
        {
@@ -3084,28 +2172,28 @@
       "classId": "glass_break",
       "label": "glass break",
       "homeEvent": "glass",
-      "confidence": 0.7063,
-      "t": 1.935,
+      "confidence": 0.9631,
+      "t": 2.415,
       "topK": [
        {
-        "label": "Chink, clink",
-        "confidence": 0.667
-       },
-       {
         "label": "Glass",
-        "confidence": 0.624
+        "confidence": 0.8872
        },
        {
-        "label": "Ping",
-        "confidence": 0.2672
+        "label": "Chink, clink",
+        "confidence": 0.8248
        },
        {
-        "label": "Hammer",
-        "confidence": 0.2487
+        "label": "Breaking",
+        "confidence": 0.6773
        },
        {
-        "label": "Clang",
-        "confidence": 0.2158
+        "label": "Shatter",
+        "confidence": 0.6553
+       },
+       {
+        "label": "Crack",
+        "confidence": 0.21
        }
       ]
      }
@@ -3130,7 +2218,7 @@
       "classId": "smoke_alarm",
       "label": "alarm beeping (smoke alarm?)",
       "homeEvent": "smoke",
-      "confidence": 0.9586,
+      "confidence": 0.9178,
       "t": 1.455,
       "topK": [
        {
@@ -3159,7 +2247,7 @@
       "classId": "smoke_alarm",
       "label": "alarm beeping (smoke alarm?)",
       "homeEvent": "smoke",
-      "confidence": 0.9657,
+      "confidence": 0.8922,
       "t": 8.175,
       "topK": [
        {
@@ -3214,39 +2302,10 @@
     "hit": true,
     "detections": [
      {
-      "classId": "washing_done",
-      "label": "appliance beep (washing machine finished?)",
-      "homeEvent": "washing_done",
-      "confidence": 0.4064,
-      "t": 0.975,
-      "topK": [
-       {
-        "label": "Alarm clock",
-        "confidence": 0.2258
-       },
-       {
-        "label": "Alarm",
-        "confidence": 0.0675
-       },
-       {
-        "label": "Mechanisms",
-        "confidence": 0.0671
-       },
-       {
-        "label": "Smoke detector, smoke alarm",
-        "confidence": 0.0667
-       },
-       {
-        "label": "Bell",
-        "confidence": 0.0376
-       }
-      ]
-     },
-     {
       "classId": "smoke_alarm",
       "label": "alarm beeping (smoke alarm?)",
       "homeEvent": "smoke",
-      "confidence": 0.8655,
+      "confidence": 0.8726,
       "t": 1.455,
       "topK": [
        {
@@ -3290,28 +2349,28 @@
       "classId": "washing_done",
       "label": "appliance beep (washing machine finished?)",
       "homeEvent": "washing_done",
-      "confidence": 0.5899,
-      "t": 3.855,
+      "confidence": 0.6775,
+      "t": 4.335,
       "topK": [
        {
         "label": "Vehicle",
-        "confidence": 0.1191
-       },
-       {
-        "label": "Vehicle horn, car horn, honking",
-        "confidence": 0.0814
-       },
-       {
-        "label": "Speech",
-        "confidence": 0.0813
-       },
-       {
-        "label": "Rail transport",
-        "confidence": 0.08
+        "confidence": 0.334
        },
        {
         "label": "Train",
-        "confidence": 0.0687
+        "confidence": 0.2518
+       },
+       {
+        "label": "Rail transport",
+        "confidence": 0.2499
+       },
+       {
+        "label": "Train horn",
+        "confidence": 0.1181
+       },
+       {
+        "label": "Railroad car, train wagon",
+        "confidence": 0.1098
        }
       ]
      }
@@ -3328,38 +2387,8 @@
     "freesoundId": "365575",
     "seconds": 4.5,
     "truth": "smoke_alarm",
-    "hit": true,
-    "detections": [
-     {
-      "classId": "smoke_alarm",
-      "label": "alarm beeping (smoke alarm?)",
-      "homeEvent": "smoke",
-      "confidence": 0.9552,
-      "t": 1.455,
-      "topK": [
-       {
-        "label": "Music",
-        "confidence": 0.945
-       },
-       {
-        "label": "Keyboard (musical)",
-        "confidence": 0.0544
-       },
-       {
-        "label": "Musical instrument",
-        "confidence": 0.0361
-       },
-       {
-        "label": "Synthesizer",
-        "confidence": 0.0285
-       },
-       {
-        "label": "Piano",
-        "confidence": 0.0263
-       }
-      ]
-     }
-    ],
+    "hit": false,
+    "detections": [],
     "speechFrames": 0,
     "frames": 9
    },
@@ -3373,37 +2402,7 @@
     "seconds": 10.0,
     "truth": "smoke_alarm",
     "hit": false,
-    "detections": [
-     {
-      "classId": "fridge_hum",
-      "label": "fridge compressor hum",
-      "homeEvent": "fridge",
-      "confidence": 0.5908,
-      "t": 8.655,
-      "topK": [
-       {
-        "label": "Silence",
-        "confidence": 0.1573
-       },
-       {
-        "label": "Inside, small room",
-        "confidence": 0.1272
-       },
-       {
-        "label": "Mechanical fan",
-        "confidence": 0.1198
-       },
-       {
-        "label": "Animal",
-        "confidence": 0.1019
-       },
-       {
-        "label": "Wind",
-        "confidence": 0.0993
-       }
-      ]
-     }
-    ],
+    "detections": [],
     "speechFrames": 0,
     "frames": 20
    },
@@ -3422,7 +2421,7 @@
       "classId": "washing_done",
       "label": "appliance beep (washing machine finished?)",
       "homeEvent": "washing_done",
-      "confidence": 0.4991,
+      "confidence": 0.5461,
       "t": 0.975,
       "topK": [
        {
@@ -3466,28 +2465,28 @@
       "classId": "smoke_alarm",
       "label": "alarm beeping (smoke alarm?)",
       "homeEvent": "smoke",
-      "confidence": 0.8301,
-      "t": 1.935,
+      "confidence": 0.7673,
+      "t": 1.455,
       "topK": [
        {
         "label": "Fire alarm",
-        "confidence": 0.9909
+        "confidence": 0.9659
        },
        {
         "label": "Alarm",
-        "confidence": 0.9893
-       },
-       {
-        "label": "Buzzer",
-        "confidence": 0.0184
+        "confidence": 0.9176
        },
        {
         "label": "Speech",
-        "confidence": 0.0069
+        "confidence": 0.1066
        },
        {
-        "label": "Smoke detector, smoke alarm",
-        "confidence": 0.0041
+        "label": "Buzzer",
+        "confidence": 0.043
+       },
+       {
+        "label": "Inside, small room",
+        "confidence": 0.0031
        }
       ]
      }
@@ -3522,7 +2521,7 @@
     "truth": "speech",
     "hit": false,
     "detections": [],
-    "speechFrames": 12,
+    "speechFrames": 11,
     "frames": 17
    },
    {

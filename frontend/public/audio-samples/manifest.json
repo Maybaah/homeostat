@@ -23,21 +23,6 @@
     "running_water"
    ],
    "expectedSpeechOnly": false,
-   "freesoundId": "402128",
-   "title": "faucet-flow_2.wav",
-   "uploader": "Mickael_Leroi",
-   "license": "CC0 1.0",
-   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "url": "https://freesound.org/s/402128/",
-   "dataset": "FSD50K eval (held out)"
-  },
-  {
-   "file": "running_water_3.wav",
-   "classId": "running_water",
-   "expected": [
-    "running_water"
-   ],
-   "expectedSpeechOnly": false,
    "freesoundId": "134854",
    "title": "Part 1-water.mp3",
    "uploader": "Dlenti1",
@@ -47,22 +32,22 @@
    "dataset": "FSD50K eval (held out)"
   },
   {
-   "file": "dripping_1.wav",
-   "classId": "dripping",
+   "file": "running_water_3.wav",
+   "classId": "running_water",
    "expected": [
-    "dripping"
+    "running_water"
    ],
    "expectedSpeechOnly": false,
-   "freesoundId": "271667",
-   "title": "Leaky faucet;distant.wav",
-   "uploader": "HonorHunter",
+   "freesoundId": "117303",
+   "title": "tap__turn_on__run__turn_off.wav",
+   "uploader": "swiftoid",
    "license": "CC0 1.0",
    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "url": "https://freesound.org/s/271667/",
+   "url": "https://freesound.org/s/117303/",
    "dataset": "FSD50K eval (held out)"
   },
   {
-   "file": "dripping_2.wav",
+   "file": "dripping_1.wav",
    "classId": "dripping",
    "expected": [
     "dripping"
@@ -77,11 +62,10 @@
    "dataset": "FSD50K eval (held out)"
   },
   {
-   "file": "dripping_3.wav",
+   "file": "dripping_2.wav",
    "classId": "dripping",
    "expected": [
-    "dripping",
-    "impact"
+    "dripping"
    ],
    "expectedSpeechOnly": false,
    "freesoundId": "343168",
@@ -90,6 +74,21 @@
    "license": "CC0 1.0",
    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
    "url": "https://freesound.org/s/343168/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "dripping_3.wav",
+   "classId": "dripping",
+   "expected": [
+    "dripping"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "249324",
+   "title": "water drop.wav",
+   "uploader": "blukotek",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/249324/",
    "dataset": "FSD50K eval (held out)"
   },
   {
@@ -114,12 +113,12 @@
     "kettle"
    ],
    "expectedSpeechOnly": false,
-   "freesoundId": "351275",
-   "title": "Bubbling Sauce",
-   "uploader": "Kinoton",
-   "license": "CC0 1.0",
-   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "url": "https://freesound.org/s/351275/",
+   "freesoundId": "1942",
+   "title": "RBH_Household_water boil 04.wav",
+   "uploader": "RHumphries",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/1942/",
    "dataset": "FSD50K eval (held out)"
   },
   {
@@ -129,20 +128,19 @@
     "kettle"
    ],
    "expectedSpeechOnly": false,
-   "freesoundId": "261377",
-   "title": "boiling.wav",
-   "uploader": "kokopetiyot",
-   "license": "CC BY 3.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
-   "url": "https://freesound.org/s/261377/",
+   "freesoundId": "423006",
+   "title": "Boiling Water",
+   "uploader": "bolkmar",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/423006/",
    "dataset": "FSD50K eval (held out)"
   },
   {
    "file": "door_slam_1.wav",
    "classId": "door_slam",
    "expected": [
-    "door_slam",
-    "fridge_hum"
+    "door_slam"
    ],
    "expectedSpeechOnly": false,
    "freesoundId": "175142",
@@ -160,28 +158,27 @@
     "door_slam"
    ],
    "expectedSpeechOnly": false,
-   "freesoundId": "117614",
-   "title": "Door close.wav",
-   "uploader": "soundmary",
-   "license": "CC0 1.0",
-   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "url": "https://freesound.org/s/117614/",
+   "freesoundId": "340034",
+   "title": "Automatic Sliding Door Opening and Closing",
+   "uploader": "IESP",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/340034/",
    "dataset": "FSD50K eval (held out)"
   },
   {
    "file": "door_slam_3.wav",
    "classId": "door_slam",
    "expected": [
-    "door_slam",
-    "fridge_hum"
+    "door_slam"
    ],
    "expectedSpeechOnly": false,
-   "freesoundId": "59627",
-   "title": "japaneseslidingdoors.mp3",
-   "uploader": "morgantj",
-   "license": "CC BY 3.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
-   "url": "https://freesound.org/s/59627/",
+   "freesoundId": "209964",
+   "title": "Dog escapes from the room.flac",
+   "uploader": "jrosin",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/209964/",
    "dataset": "FSD50K eval (held out)"
   },
   {
@@ -282,21 +279,6 @@
     "smoke_alarm"
    ],
    "expectedSpeechOnly": false,
-   "freesoundId": "131560",
-   "title": "door_bell_buzzer_long_vtkproductions.wav",
-   "uploader": "vtkproductions.com",
-   "license": "CC BY 3.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
-   "url": "https://freesound.org/s/131560/",
-   "dataset": "FSD50K eval (held out)"
-  },
-  {
-   "file": "smoke_alarm_2.wav",
-   "classId": "smoke_alarm",
-   "expected": [
-    "smoke_alarm"
-   ],
-   "expectedSpeechOnly": false,
    "freesoundId": "431320",
    "title": "Bicycle Bell Ringing",
    "uploader": "Kinoton",
@@ -306,7 +288,7 @@
    "dataset": "FSD50K eval (held out)"
   },
   {
-   "file": "smoke_alarm_3.wav",
+   "file": "smoke_alarm_2.wav",
    "classId": "smoke_alarm",
    "expected": [
     "smoke_alarm"
@@ -321,22 +303,23 @@
    "dataset": "FSD50K eval (held out)"
   },
   {
-   "file": "washing_machine_1.wav",
-   "classId": "washing_machine",
+   "file": "smoke_alarm_3.wav",
+   "classId": "smoke_alarm",
    "expected": [
-    "washing_machine"
+    "smoke_alarm",
+    "washing_done"
    ],
    "expectedSpeechOnly": false,
-   "freesoundId": "397622",
-   "title": "washing machine",
-   "uploader": "ptrflr",
+   "freesoundId": "64073",
+   "title": "bell_school_ringing.wav",
+   "uploader": "vtkproductions.com",
    "license": "CC BY 3.0",
    "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
-   "url": "https://freesound.org/s/397622/",
+   "url": "https://freesound.org/s/64073/",
    "dataset": "FSD50K eval (held out)"
   },
   {
-   "file": "washing_machine_2.wav",
+   "file": "washing_machine_1.wav",
    "classId": "washing_machine",
    "expected": [
     "washing_machine"
@@ -351,27 +334,55 @@
    "dataset": "FSD50K eval (held out)"
   },
   {
+   "file": "washing_machine_2.wav",
+   "classId": "washing_machine",
+   "expected": [
+    "washing_machine"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "122823",
+   "title": "washing_machine_load_water.mp3",
+   "uploader": "geodylabs",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/122823/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
    "file": "washing_machine_3.wav",
    "classId": "washing_machine",
    "expected": [
-    "washing_machine",
-    "door_slam"
+    "washing_machine"
    ],
    "expectedSpeechOnly": false,
-   "freesoundId": "423210",
-   "title": "Washing Machine [wash cycle]",
-   "uploader": "ANARKYA",
-   "license": "CC0 1.0",
-   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "url": "https://freesound.org/s/423210/",
+   "freesoundId": "416064",
+   "title": "Beko 3505 Dishwasher.wav",
+   "uploader": "emirdemirel",
+   "license": "CC BY 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
+   "url": "https://freesound.org/s/416064/",
    "dataset": "FSD50K eval (held out)"
   },
   {
    "file": "washing_done_1.wav",
    "classId": "washing_done",
    "expected": [
-    "washing_done",
-    "smoke_alarm"
+    "washing_done"
+   ],
+   "expectedSpeechOnly": false,
+   "freesoundId": "389214",
+   "title": "Microwave Beeps",
+   "uploader": "joe_anderson22",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://freesound.org/s/389214/",
+   "dataset": "FSD50K eval (held out)"
+  },
+  {
+   "file": "washing_done_2.wav",
+   "classId": "washing_done",
+   "expected": [
+    "washing_done"
    ],
    "expectedSpeechOnly": false,
    "freesoundId": "257435",
@@ -380,22 +391,6 @@
    "license": "CC0 1.0",
    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
    "url": "https://freesound.org/s/257435/",
-   "dataset": "FSD50K eval (held out)"
-  },
-  {
-   "file": "washing_done_2.wav",
-   "classId": "washing_done",
-   "expected": [
-    "smoke_alarm",
-    "washing_done"
-   ],
-   "expectedSpeechOnly": false,
-   "freesoundId": "238562",
-   "title": "arming burglar alarm 2.wav",
-   "uploader": "odilonmarcenaro",
-   "license": "CC BY 3.0",
-   "licenseUrl": "http://creativecommons.org/licenses/by/3.0/",
-   "url": "https://freesound.org/s/238562/",
    "dataset": "FSD50K eval (held out)"
   },
   {

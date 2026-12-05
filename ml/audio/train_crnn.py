@@ -43,6 +43,7 @@ NONTARGET = {"speech", "other:Music", "other:Laughter", "other:Clapping", "laugh
 D_PROJ, D_HID = 64, 64
 STATE = 2 * D_PROJ + D_HID
 torch.manual_seed(4180)
+torch.set_num_threads(3)
 
 
 class CRNN(nn.Module):
@@ -234,8 +235,8 @@ def tune(probs_va, d, va_groups, target, nontarget_groups, nontarget_probs, head
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--epochs", type=int, default=30)
-    ap.add_argument("--crnn-epochs", type=int, default=40)
+    ap.add_argument("--epochs", type=int, default=12)
+    ap.add_argument("--crnn-epochs", type=int, default=15)
     ap.add_argument("--ship", action="store_true")
     args = ap.parse_args()
     rng = np.random.default_rng(4180)

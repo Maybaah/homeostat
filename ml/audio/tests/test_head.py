@@ -31,16 +31,18 @@ def test_exported_head_and_temporal():
     p = head.run(None, {"embeddings": np.random.default_rng(0).random((3, 1024), dtype=np.float32)})[0]
     assert p.shape == (3, len(CLASSES)) and np.allclose(p.sum(1), 1, atol=1e-5)
     t = ort.InferenceSession(str(PUB / "home_temporal.onnx"))
-    probs, state = t.run(None, {"embedding": np.zeros((1, 1024), np.float32), "state": np.zeros((1, 1, 64), np.float32)})
-    assert probs.shape == (1, len(CLASSES)) and state.shape == (1, 1, 64)
+    n = json.loads((ART / "thresholds.json").read_text()).get("temporalState", 64)
+    probs, state = t.run(None, {"embedding": np.zeros((1, 1024), np.float32), "state": np.zeros((1, 1, n), np.float32)})
+    assert probs.shape == (1, len(CLASSES)) and state.shape == (1, 1, n)
 
 
 def test_card_reports_held_out_metrics():
     card = json.loads((ART / "card.json").read_text())
     assert set(card["perClass"]) == set(CLASSES)
-    cm = np.array(card["confusionMatrix"]["rowsTrueColsPred"])
-    assert cm.shape == (len(CLASSES), len(CLASSES)) and cm.sum() == card["metrics"]["testClips"]
-    assert abs(np.trace(cm) / cm.sum() - card["metrics"]["clipAccuracy"]) < 1e-3
+    assert sum(v["support"] for v in card["perClass"].values()) == card["metrics"]["testClips"]
+    macro = np.mean([v["f1"] for v in card["perClass"].values()])
+    assert abs(macro - card["metrics"]["clipMacroF1"]) < 2e-3
+    assert card["ships"] in card["comparison"]["rows"] and "previous" in card
     for c in card["lowDataClasses"]:
         assert c in CLASSES
 

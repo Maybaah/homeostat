@@ -43,71 +43,71 @@
  },
  "hysteresis": {
   "running_water": {
-   "on": 0.3,
-   "off": 0.18,
+   "on": 0.475,
+   "off": 0.285,
    "minOnFrames": 2,
    "holdMs": 4000,
    "cooldownMs": 1000
   },
   "dripping": {
-   "on": 0.65,
-   "off": 0.39,
+   "on": 0.875,
+   "off": 0.525,
    "minOnFrames": 1,
    "holdMs": 2500,
    "cooldownMs": 3000
   },
   "kettle": {
-   "on": 0.5,
-   "off": 0.3,
+   "on": 0.9,
+   "off": 0.54,
    "minOnFrames": 2,
    "holdMs": 4000,
    "cooldownMs": 1000
   },
   "door_slam": {
-   "on": 0.375,
-   "off": 0.225,
+   "on": 0.85,
+   "off": 0.51,
    "minOnFrames": 1,
    "holdMs": 2500,
    "cooldownMs": 3000
   },
   "impact": {
-   "on": 0.375,
-   "off": 0.225,
+   "on": 0.675,
+   "off": 0.405,
    "minOnFrames": 1,
    "holdMs": 2500,
    "cooldownMs": 3000
   },
   "washing_machine": {
-   "on": 0.575,
-   "off": 0.345,
+   "on": 0.8,
+   "off": 0.48,
    "minOnFrames": 2,
    "holdMs": 4000,
    "cooldownMs": 1000
   },
   "washing_done": {
-   "on": 0.375,
-   "off": 0.225,
+   "on": 0.425,
+   "off": 0.255,
    "minOnFrames": 1,
    "holdMs": 2500,
    "cooldownMs": 3000
   },
   "fridge_hum": {
-   "on": 0.3,
-   "off": 0.18,
+   "on": 0.6,
+   "off": 0.36,
    "minOnFrames": 2,
    "holdMs": 4000,
    "cooldownMs": 1000
   },
   "glass_break": {
-   "on": 0.5,
-   "off": 0.3,
+   "on": 0.925,
+   "off": 0.555,
    "minOnFrames": 1,
    "holdMs": 2500,
    "cooldownMs": 3000
   },
   "smoke_alarm": {
-   "on": 0.45,
-   "off": 0.27,
+   "on": 0.65,
+   "off": 0.39,
    "minOnFrames": 2,
    "holdMs": 4000,
    "cooldownMs": 1000
@@ -254,5 +254,12 @@
    2.072000026702881
   ],
   "suggestedThreshold": 0.462
+ },
+ "temporalState": 192,
+ "useTemporal": true,
+ "model": {
+  "ships": "new CRNN",
+  "version": 2,
+  "date": "2026-12-05"
  }
 }
