@@ -108,8 +108,7 @@ class PresenceService:
         return self.e.clock.mode
 
     def now_s(self) -> float:
-        t = self.e.clock.now()
-        return t.timestamp()
+        return self.t if self.t is not None else self.e.clock.now().timestamp()
 
     def _installed(self) -> dict[str, set[str]]:
         out: dict[str, set[str]] = {}
@@ -303,9 +302,12 @@ class PresenceService:
     # tick -----------------------------------------------------------------------------------------------
     def on_tick(self, ev: TickEvent) -> None:
         self.rebuild()
-        t_now = ev.t.timestamp()
+        wall = ev.t.timestamp()
         if self.t is None:
-            self.t = t_now
+            self.t = wall
+        t_now = self.t + max(0.0, float(ev.sim_dt))
+        if abs(wall - t_now) > 5.0:
+            t_now = wall
         if self.graph is None or self.bank is None or not self.people:
             self.t = t_now
             return

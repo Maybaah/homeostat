@@ -62,3 +62,30 @@ def test_routes_toggle_methods_and_bare_preset():
         for _ in range(4):
             e.step(0.5)
         assert all(b.room == "unknown" and not b.probs for b in e.state.beliefs.values())
+
+
+def test_hardware_mode_uses_ingest_readings():
+    e = Engine(seed=418, start="07:00", speed=1, mode="hardware")
+    e.load_plugins(areas=AREAS)
+    assert e.state.people, "people come from the twin roster"
+    for _ in range(2):
+        e.step(0.5)
+    strong = {"kitchen": -55.0, "hall": -78.0, "living": -80.0}
+    for i in range(30):
+        for room, rssi in strong.items():
+            e.bus.emit(
+                "hardware.reading",
+                {
+                    "device": f"scanner-{room}",
+                    "kind": "ble",
+                    "room": room,
+                    "reading": {"readings": [{"beacon": "ava-phone", "rssi": rssi + (i % 3)}]},
+                },
+            )
+        e.bus.emit(
+            "hardware.reading", {"device": "pir-k", "kind": "motion", "room": "kitchen", "reading": {"motion": True}}
+        )
+        e.step(1.0)
+    b = e.state.beliefs["ava"]
+    assert b.room == "kitchen"
+    assert b.per_method["ble"].probs["kitchen"] > 0.5
