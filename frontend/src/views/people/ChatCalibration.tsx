@@ -79,7 +79,7 @@ export function ChatCalibration({
       <div className="flex min-w-0 flex-col gap-2 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-title font-semibold text-ink">Tell the home</h2>
-          {source && response?.intent.parser === "gemini" && <SourceBadge source={source} size="tag" />}
+          {source && response?.intent.parser !== "deterministic" && <SourceBadge source={source} size="tag" />}
         </div>
         <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Speak as">
           {people.map((person) => (
@@ -137,7 +137,7 @@ export function ChatCalibration({
         {busy ? (
           <>
             <h3 className="text-label font-semibold text-ink">Working out what “{sent}” means</h3>
-            <p className="text-label text-ink-2">The engine asks Gemini through the Worker first and falls back to its own parser when that is not running.</p>
+            <p className="text-label text-ink-2">The engine asks the best available model (Claude, then Gemini) and falls back to its own parser when neither answers.</p>
           </>
         ) : !response || !intent ? (
           <>
@@ -149,7 +149,7 @@ export function ChatCalibration({
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h3 className="text-label font-semibold text-ink">Understood “{result.text}” as</h3>
               <span className="rounded-tag border border-line-strong px-1.5 text-meta text-ink-2" title={response.parserNote}>
-                parsed by {intent.parser === "gemini" ? "Gemini" : "the local parser"}
+                parsed by {intent.parser === "claude-cli" ? "Claude" : intent.parser === "gemini" ? "Gemini" : "the local parser"}
               </span>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-1" data-intent={`${intent.person}:${intent.dimension}:${intent.direction}`}>

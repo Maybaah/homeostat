@@ -10,7 +10,10 @@ import { cn } from "@/lib/utils";
 import { EmptyState, SourceBadge } from "@/primitives";
 import { cameraUrl } from "./parts";
 
+type Recogniser = "auto" | "claude" | "gemini" | "local";
+
 const PATH_LABEL: Record<FridgePath, string> = {
+  "claude-cli": "Claude vision",
   gemini: "Gemini vision",
   "local-clip": "Local CLIP",
   fallback: "Nothing recognised it",
@@ -34,7 +37,7 @@ export function Fridge() {
   const [shown, setShown] = useState<{ url: string; from: "camera" | "upload" } | null>(null);
   const [busy, setBusy] = useState<"camera" | "upload" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [path, setPath] = useState<"auto" | "local">("auto");
+  const [path, setPath] = useState<Recogniser>("auto");
   const [focus, setFocus] = useState<string | null>(null);
   const input = useRef<HTMLInputElement | null>(null);
 
@@ -142,12 +145,18 @@ export function Fridge() {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-meta text-ink-3">Recogniser</span>
-            <ToggleGroup type="single" className="h-8" value={path} onValueChange={(value) => value && setPath(value as "auto" | "local")} aria-label="Recogniser">
-              <ToggleGroupItem value="auto" className="text-meta whitespace-nowrap">
-                Gemini first
+            <ToggleGroup type="single" className="h-8" value={path} onValueChange={(value) => value && setPath(value as Recogniser)} aria-label="Recogniser">
+              <ToggleGroupItem value="auto" className="text-meta whitespace-nowrap" title="Best available: Claude, then Gemini, then local">
+                Auto
+              </ToggleGroupItem>
+              <ToggleGroupItem value="claude" className="text-meta whitespace-nowrap">
+                Claude
+              </ToggleGroupItem>
+              <ToggleGroupItem value="gemini" className="text-meta whitespace-nowrap">
+                Gemini
               </ToggleGroupItem>
               <ToggleGroupItem value="local" className="text-meta whitespace-nowrap">
-                Local only
+                Local
               </ToggleGroupItem>
             </ToggleGroup>
           </div>
@@ -226,7 +235,7 @@ export function Fridge() {
         <EmptyState
           icon={Refrigerator}
           title="Ingredients and dish ideas appear here"
-          body="The photo goes to Gemini through the Worker when a key is configured, otherwise to a local CLIP model with a bundled recipe set. The badge says which one answered."
+          body="Auto sends the photo to the best available recogniser: Claude through the Claude Code CLI, then Gemini through the Worker, then a local CLIP model with a bundled recipe set. The badge says which one answered."
           className="min-h-0 flex-1"
         />
       )}
