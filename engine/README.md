@@ -91,6 +91,21 @@ def setup(engine: Engine) -> None:
     def history() -> dict: ...
 ```
 
+## Foundation services
+
+- `engine.service("twin")` (`homeostat/twin/sim.py:Twin`): `plan` (seeded `DayPlan` with `segments[person]`,
+  `intervals`, `sounds`), `next_room(person) -> (room, eta_s) | None` (next scheduled room change within 30 min; use
+  it for "heading to" ground truth, not as a belief), `appliances() -> list[TwinAppliance]`, `truth()`,
+  `move(person, room)`, `trigger(kind, ...)`, `resync()`. People outside have `truth.room == "away"`
+  (`homeostat.twin.house.AWAY`). Appliance specs: `homeostat.twin.house.APPLIANCES`, water fixtures `FIXTURES`.
+- `engine.service("home")` (`homeostat/home/automation.py:Automation`): `active[room]` (active skill ids).
+  Skills table: `homeostat/home/skills.py:SKILLS`; presets: `homeostat/home/presets.py` (`make_input`, `make_output`).
+- Twin-mode inputs with `source.kind == "synthetic"` are overwritten every tick by the twin's physics; an input created
+  with a `device` gets `source.kind == "live-hardware"` and is left alone.
+- Presence must write beliefs with `engine.state.set_beliefs(list)` and store its latest per-person `fuse` trace id
+  in `engine.state.trace_refs[f"presence:{person}"]`; automation cites it as the cause of every actuation.
+  Comfort must publish with `engine.state.set_comfort(list)`; automation cites `ComfortDecision.traceId`.
+
 Testing a plugin without the server: `e = Engine(); e.load_plugins(); e.step(); e.fire_periodic()`, or
 `TestClient(create_app(e))`. To add a runtime dependency: `uv add --project engine <pkg>` and commit
 `engine/pyproject.toml` + `engine/uv.lock` in their own commit.
