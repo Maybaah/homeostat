@@ -188,48 +188,69 @@ TANK_REF = (
 KWH_PER_L_K = 4.186 / 3600.0
 
 
-def slot_of(hhmm: str) -> int:
-    h, m = hhmm.split(":")
-    return min(SLOTS, int(h) * 2 + int(m) // 30)
+Time = str | float
+Block = tuple[Time, Time, str]
+WaterEvent = tuple[int, str, str | None, float | None]
 
 
-def occupancy_from_schedule(schedule: dict[str, list[tuple[str, str, str]]], rooms: list[str]) -> dict[str, np.ndarray]:
+def minutes(t: Time) -> float:
+    if isinstance(t, str):
+        h, m = t.split(":")
+        return int(h) * 60 + int(m)
+    return float(t)
+
+
+def slot_of(t: Time) -> int:
+    return max(0, min(SLOTS, int(minutes(t) // 30)))
+
+
+def slot_span(a: Time, b: Time) -> range:
+    s = slot_of(a)
+    e = max(s + 1, min(SLOTS, int(np.ceil(minutes(b) / 30 - 1e-9))))
+    return range(s, e)
+
+
+def occupancy_from_schedule(schedule: dict[str, list[Block]], rooms: list[str]) -> dict[str, np.ndarray]:
     occ = {r: np.zeros(SLOTS) for r in rooms}
     for _, blocks in schedule.items():
+        seen: dict[str, set[int]] = {}
         for a, b, room in blocks:
             if room in occ:
-                occ[room][slot_of(a) : slot_of(b)] += 1
+                seen.setdefault(room, set()).update(slot_span(a, b))
+        for room, slots in seen.items():
+            occ[room][sorted(slots)] += 1
     return occ
 
 
-def person_rooms(schedule: dict[str, list[tuple[str, str, str]]]) -> dict[str, list[str | None]]:
+def person_rooms(schedule: dict[str, list[Block]]) -> dict[str, list[str | None]]:
     out: dict[str, list[str | None]] = {}
     for person, blocks in schedule.items():
         row: list[str | None] = [None] * SLOTS
         for a, b, room in blocks:
-            for k in range(slot_of(a), slot_of(b)):
+            for k in slot_span(a, b):
                 row[k] = room
         out[person] = row
     return out
 
 
-def default_water_events(
-    schedule: dict[str, list[tuple[str, str, str]]], tasks: list[FlexTask]
-) -> list[tuple[int, str, str | None]]:
-    events: list[tuple[int, str, str | None]] = []
+def default_water_events(schedule: dict[str, list[Block]], tasks: list[FlexTask]) -> list[WaterEvent]:
+    events: list[WaterEvent] = []
     for person, blocks in schedule.items():
         for a, b, room in blocks:
             s = slot_of(a)
             if room == "bathroom":
-                events.append((s, "shower" if s < 20 else "basin", person))
-                events.append((s, "toilet", person))
-                events.append((s, "basin", person))
+                events.append((s, "shower" if s < 20 else "basin", person, None))
+                events.append((s, "toilet", person, None))
+                events.append((s, "basin", person, None))
             elif room == "kitchen":
-                events.append((s, "kettle", person))
-                events.append((s, "kitchen_tap", person))
+                events.append((s, "kettle", person, None))
+                events.append((s, "kitchen_tap", person, None))
             elif room in ("study", "living") and slot_of(b) - s >= 6:
-                events.append((s + 4, "toilet", person))
-    return sorted(events)
+                events.append((min(s + 4, SLOTS - 1), "toilet", person, None))
+    for t in tasks:
+        if t.id in WATER_USES:
+            events.append((t.baseline_start, t.id, None, None))
+    return sorted(events, key=lambda e: (e[0], e[1]))
 
 
 def baseline_setpoints(hh: Household) -> np.ndarray:
@@ -244,9 +265,7 @@ def baseline_setpoints(hh: Household) -> np.ndarray:
 class Household:
     rooms: list[dict] = field(default_factory=lambda: [dict(r) for r in DEFAULT_ROOMS])
     edges: list[dict] = field(default_factory=lambda: [dict(e) for e in DEFAULT_EDGES])
-    schedule: dict[str, list[tuple[str, str, str]]] = field(
-        default_factory=lambda: {k: list(v) for k, v in DEFAULT_SCHEDULE.items()}
-    )
+    schedule: dict[str, list[Block]] = field(default_factory=lambda: {k: list(v) for k, v in DEFAULT_SCHEDULE.items()})
     schedule_source: dict = field(default_factory=lambda: dict(SCHEDULE_SOURCE))
     tasks: list[FlexTask] = field(default_factory=lambda: [FlexTask(**t.__dict__) for t in DEFAULT_TASKS])
     comfort: dict[str, tuple[float, float]] = field(default_factory=dict)
@@ -254,6 +273,11 @@ class Household:
     fuse_kw: float = 13.8
     battery_kwh: float = 0.0
     battery_kw: float = 0.0
+    water: list[WaterEvent] | None = None
+    shower_from_tank: bool = True
+    water_source: dict = field(
+        default_factory=lambda: {"kind": "synthetic", "name": "Water events from the default schedule"}
+    )
 
     def room_ids(self) -> list[str]:
         return [r["id"] for r in self.rooms]
@@ -280,15 +304,30 @@ class Household:
             hi[o, i] = mx
         return lo, hi, used
 
-    def water_events(self) -> list[tuple[int, str, str | None]]:
-        return default_water_events(self.schedule, self.tasks)
+    def water_events(self) -> list[WaterEvent]:
+        return self.water if self.water is not None else default_water_events(self.schedule, self.tasks)
+
+    def water_litres(self) -> dict[str, dict[str, float]]:
+        out: dict[str, dict[str, float]] = {}
+        for _, use, _, litres in self.water_events():
+            u = WATER_USES[use]
+            v = u.litres if litres is None else litres
+            hot = 0.0 if use == "shower" and not self.shower_from_tank else v * u.hot_fraction
+            d = out.setdefault(use, {"litres": 0.0, "hotLitres": 0.0, "events": 0})
+            d["litres"] += v
+            d["hotLitres"] += hot
+            d["events"] += 1
+        return out
 
     def hot_water_draw_kwh(self) -> np.ndarray:
         draw = np.zeros(SLOTS)
         dt = TANK["setC"] - TANK["mainsC"]
-        for s, use, _ in self.water_events():
+        for s, use, _, litres in self.water_events():
             u = WATER_USES[use]
-            draw[min(s, SLOTS - 1)] += u.litres * u.hot_fraction * KWH_PER_L_K * dt
+            if use == "shower" and not self.shower_from_tank:
+                continue
+            v = u.litres if litres is None else litres
+            draw[min(s, SLOTS - 1)] += v * u.hot_fraction * KWH_PER_L_K * dt
         return draw
 
     def gains_w(self) -> np.ndarray:

@@ -380,11 +380,9 @@ def main() -> None:
     m = load_market()
     d = m.day()
     print(
-
-            f"{m.demo_day} {m.product} {m.region}: price {d['price'].min():.2f}-{d['price'].max():.2f} p/kWh, carbon "
-            f"{d['carbon'].min():.0f}-{d['carbon'].max():.0f} g/kWh, outdoor "
-            f"{d['outdoor'].min():.1f}-{d['outdoor'].max():.1f} C, {m.days} days"
-
+        f"{m.demo_day} {m.product} {m.region}: price {d['price'].min():.2f}-{d['price'].max():.2f} p/kWh, carbon "
+        f"{d['carbon'].min():.0f}-{d['carbon'].max():.0f} g/kWh, outdoor "
+        f"{d['outdoor'].min():.1f}-{d['outdoor'].max():.1f} C, {m.days} days"
     )
 
 
