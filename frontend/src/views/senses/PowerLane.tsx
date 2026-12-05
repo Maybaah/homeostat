@@ -1,7 +1,8 @@
 import { Zap } from "lucide-react";
-import { useMemo } from "react";
-import { useApplianceSeries, useLatestPowerFrame, useModules, usePowerSeries, useRooms } from "@/data";
-import { formatPower } from "@/lib/format";
+import type { PowerHistoryResponse } from "@hackathon418/shared";
+import { useEffect, useMemo } from "react";
+import { engine, LIMITS, useApplianceSeries, useEngine, useLatestPowerFrame, useModules, usePowerSeries, useRooms } from "@/data";
+import { formatPower, parseTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { TimeSeries, type TimeSeriesLine } from "@/primitives";
 import { Lane, Meaning, ModelChip, Stage } from "./Lane";
@@ -10,9 +11,46 @@ import { pretty, useSenses } from "./state";
 const SHORT: Record<string, string> = { washing_machine: "Washer" };
 const MAX_LISTED = 4;
 const WINDOW_MS = 10 * 60 * 1000;
+const MIN_WINDOW_MS = 2 * 60 * 1000;
+
+// After a reload or a jump in twin time the stream starts empty: fill the plot from the engine's own history.
+function usePowerPreload(): void {
+  const sparse = useEngine((s) => s.power.length < 2);
+  useEffect(() => {
+    if (!sparse || !engine.supports("GET", "/power/history")) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      engine
+        .get<PowerHistoryResponse>("/power/history")
+        .then(({ frames }) => {
+          if (cancelled) return;
+          useEngine.setState((state) => {
+            const upper = state.power[0] ? parseTime(state.power[0].t) : state.clock ? parseTime(state.clock.t) + 1000 : null;
+            if (upper === null) return state;
+            const seen = new Set<string>();
+            const older = frames
+              .filter((f) => {
+                const t = parseTime(f.t);
+                if (t >= upper || t < upper - WINDOW_MS || seen.has(f.t)) return false;
+                seen.add(f.t);
+                return true;
+              })
+              .sort((a, b) => parseTime(a.t) - parseTime(b.t));
+            return older.length === 0 ? state : { power: [...older, ...state.power].slice(-LIMITS.power) };
+          });
+        })
+        .catch(() => {});
+    }, 600);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [sparse]);
+}
 const IMPLIES_PERSON = new Set(["kettle", "toaster", "microwave", "hob", "oven", "tv", "console", "laptop", "shower", "hairdryer", "dishwasher", "washing_machine"]);
 
 export function PowerLane() {
+  usePowerPreload();
   const frame = useLatestPowerFrame();
   const mains = usePowerSeries();
   const modules = useModules();
@@ -38,6 +76,10 @@ export function PowerLane() {
     return lines;
   }, [estimate, truth]);
 
+  const span = mains.length > 1 ? mains[mains.length - 1].t - mains[0].t : 0;
+  const windowMs = Math.min(WINDOW_MS, Math.max(MIN_WINDOW_MS, Math.ceil(span / 60_000) * 60_000));
+  const windowLabel = `${Math.round(windowMs / 60_000)} min`;
+
   const module = modules.find((m) => m.id === `nilm.seq2point.${selected?.id}`) ?? modules.find((m) => m.area === "nilm" && m.kind === "model");
   const total = frame ? formatPower(frame.aggregateW) : null;
   const lead = running[0];
@@ -58,9 +100,9 @@ export function PowerLane() {
         )
       }
       raw={
-        <Stage tour="senses-mains" caption="Mains, 10 min" source={frame?.source}>
+        <Stage tour="senses-mains" caption={`Mains, ${windowLabel}`} source={frame?.source}>
           {frame ? (
-            <TimeSeries series={mainsSeries} unit="W" windowMs={WINDOW_MS} yTicks={3} label="Mains power" />
+            <TimeSeries series={mainsSeries} unit="W" windowMs={windowMs} yTicks={3} label="Mains power" />
           ) : (
             <p className="grid h-full place-items-center rounded-[3px] border border-dashed border-line px-3 text-center text-label text-ink-2">Waiting for the first mains reading.</p>
           )}
@@ -96,7 +138,7 @@ export function PowerLane() {
                 ))}
                 {appliances.length > listed.length && <span className="pl-2 text-meta text-ink-3">+{appliances.length - listed.length} more, off</span>}
               </div>
-              <TimeSeries series={splitSeries} unit="W" windowMs={WINDOW_MS} yTicks={3} label={`${selected.label}: estimate against twin truth`} />
+              <TimeSeries series={splitSeries} unit="W" windowMs={windowMs} yTicks={3} label={`${selected.label}: estimate against twin truth`} />
             </div>
           ) : (
             <p className="text-label text-ink-2">No appliance estimate yet.</p>
