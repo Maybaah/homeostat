@@ -1,10 +1,8 @@
 import {
-  useAllComfort,
   useAudioEvents,
   useFlows,
   useHardware,
   useModules,
-  usePeople,
   usePlan,
   useTrace,
 } from "@/data";
@@ -15,20 +13,7 @@ export { HomeView } from "./home/HomeView";
 
 export { SensesView } from "./senses/SensesView";
 
-export function PeopleView() {
-  const people = usePeople();
-  const comfort = useAllComfort();
-  return (
-    <Placeholder
-      view="people"
-      plan="Preference vectors, clothing and context, the conflict view with each person's ideal curve and the chosen compromise, and chat calibration."
-      feeds={[
-        { hook: "usePeople()", value: people.map((p) => `${p.name} (${p.clothing.label})`).join(", ") || "none" },
-        { hook: "useAllComfort()", value: `${Object.keys(comfort).length} decisions` },
-      ]}
-    />
-  );
-}
+export { PeopleView } from "./people/PeopleView";
 
 export { MetabolismView } from "./metabolism/MetabolismView";
 
