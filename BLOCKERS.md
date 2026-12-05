@@ -32,8 +32,9 @@ Things the overnight run could not or was not allowed to finish. Area-level bloc
 
 ### CSI
 
-- MM-Fi (pose ground truth) unobtainable tonight. The only public mirror is a Google Drive folder (1zDbhfH3BV-xCZVUHmK65EgVV1HMDEYcz; Baidu needs an account) holding E01-E04 zips of 19-22 GB each, far over the 10 GB budget, so `ml/csi/mmfi_fetch.py` reads only the wifi-csi frames and ground_truth.npy through HTTP range requests. A few small ranges succeeded at 01:40, then Drive answered "Quota exceeded" (HTTP 200 HTML instead of 206) for the central directory of every part: 6 attempts across E01-E04 between 01:51 and 02:09, each with 12 retries and backoff (`data/raw/mm-fi/fetch.log`). Workaround: per-activity pose prior, labelled "pose prior, not regressed from CSI" (SPEC 4.3 fallback). Re-run `uv run --project ml/csi python ml/csi/mmfi_fetch.py` when the Drive quota resets, then `train_pose.py` would be the next step (PoseRegressor already in `ml/csi/models.py`).
-- Skipped for time (coordinator asked for minimum spend): pose regression from CSI (needs MM-Fi); live hardware-mode CSI inference from `/hardware/ingest/csi`; cross-dataset presence figure (Wallhack model on Intel recordings, all windows p_occupied ~0.03) is observed but not written into a card by a script; no MM-Fi retry after 02:10.
+- MM-Fi obtained on the second pass (Drive quota reset): E04 subjects S31-S34, all 27 actions, wifi-csi + 3D keypoints. CSI -> pose model trained subject-disjoint (test S34): MPJPE 134.6 mm vs 124.2 mm for the mean training pose, so it does not beat a fixed pose on an unseen person. Runtime shows it for MM-Fi clips as regressed pose with that comparison in the source note (`csi.pose_mmfi`, degraded); other links keep the labelled pose prior. Details: `docs/blockers/csi.md`.
+- Breathing now has a real-CSI reference figure from NIST BreatheSmart v2 (held-out MAE 8.09 bpm, 15.5% within 2 bpm: weak), and the subject is a breathing manikin; human breathing error on real CSI is still unmeasured (the Edinburgh ESP32 + belt set needs an IEEE account).
+- Skipped for time: NIST clips in the sample library; live hardware-mode CSI inference from `/hardware/ingest/csi`; cross-dataset presence figure not written into a card.
 
 ### NILM
 
