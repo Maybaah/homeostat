@@ -179,7 +179,7 @@ The same disaggregator consumes the bus topic `hardware.reading` with `kind` `po
 ### Modules
 
 `nilm.seq2point.<appliance>` (model, card with real house 2 metrics: `maeW`, `sae`, `f1`, `precision`, `recall`, and the
-runtime mode's `maeWOnline`, `f1Online`, `saeOnline`, `lagS`), `nilm.splicer` (simulator), `nilm.detector` (algorithm).
+runtime mode's `maeWOnline`, `f1Online`, `saeOnline`, `lagS`, and the detector's `detectW` (threshold chosen on validation houses) and `f1Detector`), `nilm.splicer` (simulator), `nilm.detector` (algorithm).
 
 ## Audio (`homeostat/audio`)
 
