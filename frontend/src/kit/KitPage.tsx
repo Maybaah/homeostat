@@ -18,7 +18,8 @@ import {
   useTraceChain,
 } from "@/data";
 import { DOMAINS, personColor, personDash, SOURCE_KINDS, type Domain } from "@/design/tokens";
-import { formatPower } from "@/lib/format";
+import { useCurrency } from "@/data/currency";
+import { formatPower, unitPriceParts } from "@/lib/format";
 import {
   CausalChain,
   ConfidenceBar,
@@ -126,6 +127,7 @@ export function KitPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const roomItems = useMemo(() => rooms.map((room) => ({ id: room.id, label: room.name })), [rooms]);
   const power = frame ? formatPower(frame.aggregateW) : null;
+  const unitPrice = unitPriceParts(0.243, useCurrency().currency);
   const fixture = frame?.source ?? SOURCES.synthetic;
 
   return (
@@ -216,7 +218,7 @@ export function KitPage() {
             <StatTile label="Mains now" value={power?.value ?? "--"} unit={power?.unit} source={fixture} domain="electricity" hint="Aggregate at the meter" />
             <StatTile label="Kitchen" value={kitchenTemp.at(-1)?.v.toFixed(1) ?? "--"} unit="°C" source={fixture} domain="heat" hint="Target 20.9 °C" />
             <StatTile label="Hot water" value="8.5" unit="l/min" source={SOURCES.dataset} domain="water" hint="Shower running" />
-            <StatTile label="Unit price" value="24.3" unit="p/kWh" source={SOURCES.api} hint="Half-hour starting 07:30" />
+            <StatTile label="Unit price" value={unitPrice.value} unit={unitPrice.unit} source={SOURCES.api} hint="Half-hour starting 07:30" />
             <StatTile label="Grid carbon" value="182" unit="g/kWh" source={SOURCES.cache} hint="London" />
           </StatStrip>
         </div>
