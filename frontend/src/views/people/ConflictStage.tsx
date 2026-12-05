@@ -186,6 +186,12 @@ function Chart({ decision, people, ghost }: { decision: ComfortDecisionDetail; p
             const cy = m.t + ph + 2.75 * rem;
             return (
               <g key={s.person} data-ideal={s.person}>
+                {ghost && ghostStake?.person === s.person && Math.abs(ghost.idealAfter - ghost.idealBefore) > 1e-3 && ghost.idealBefore >= lo && ghost.idealBefore <= hi && (
+                  <g data-ghost-ideal>
+                    <line x1={X(ghost.idealBefore)} x2={X(ideal)} y1={cy} y2={cy} stroke="var(--ink-3)" strokeWidth={1.5} strokeDasharray="3 4" />
+                    <circle cx={X(ghost.idealBefore)} cy={cy} r={chipR} fill="var(--well)" stroke="var(--ink-3)" strokeWidth={1.5} strokeDasharray="3 4" />
+                  </g>
+                )}
                 {base !== null && base >= lo && base <= hi && (
                   <>
                     <line x1={X(base)} x2={X(ideal)} y1={cy} y2={cy} stroke={personColor(person)} strokeWidth={2} />

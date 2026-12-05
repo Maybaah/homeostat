@@ -9,7 +9,7 @@ import { PersonChip, SourceBadge } from "@/primitives";
 import { formatDelta, formatTarget, percent } from "./comfortData";
 import { VectorGlyph } from "./VectorGlyph";
 
-const PHRASES = ["I'm too cold", "Too bright in here", "It's too loud"];
+const PHRASES = ["Too cold", "Roasting", "Too bright", "Too dim", "Too loud"];
 const DIRECTION: Record<ComfortDimension, [string, string]> = { temperature: ["cooler", "warmer"], light: ["dimmer", "brighter"], volume: ["quieter", "louder"] };
 const UNIT: Record<ComfortDimension, string> = { temperature: "°C", light: "%", volume: "%" };
 const summaryOf = (summary: { tempC: number; light: number; volume: number }, d: ComfortDimension): number =>
@@ -121,7 +121,7 @@ export function ChatCalibration({
         </form>
         <div className="flex flex-wrap gap-1.5">
           {PHRASES.map((phrase) => (
-            <Button key={phrase} size="sm" disabled={blocked !== null || busy} onClick={() => submit(phrase)} data-phrase={phrase}>
+            <Button key={phrase} size="sm" className="px-2.5" disabled={blocked !== null || busy} onClick={() => submit(phrase)} data-phrase={phrase}>
               {phrase}
             </Button>
           ))}

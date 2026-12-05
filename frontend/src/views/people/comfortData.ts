@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from "@/app/settings";
 import type { ComfortDecisionDetail, ComfortDimension, ComfortResponse } from "@hackathon418/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { engine, useAllComfort, useConnection } from "@/data";
@@ -69,7 +70,7 @@ export function useTweenMap(targets: Record<string, number>, ms = 480): Record<s
     .join("|");
   useEffect(() => {
     const from = current.current;
-    const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
     if (reduce) {
       current.current = targets;
       setShown(targets);

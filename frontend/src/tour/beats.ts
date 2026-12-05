@@ -125,7 +125,7 @@ export const BEATS: TourBeat[] = [
       {
         view: "people",
         say: "Nobody fills in a settings page. \"I'm too cold\" is parsed into who, which dimension, which way and how much, and nudges that person's preference vector for this room, clothing and hour. The badge says whether Gemini or the local parser read it.",
-        action: "Pick Ava and press I'm too cold.",
+        action: "Pick Ava and press Too cold.",
         spots: [{ anchor: "people-chat", label: "Say how it feels" }],
         stage: async (s) => {
           await s.ensureEquipped();
