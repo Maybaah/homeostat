@@ -52,6 +52,7 @@ def make(monkeypatch, tmp_path, recognizer=FakeRecognizer, gemini=None):
     monkeypatch.setenv("HOMEOSTAT_WORKER_URL", "http://127.0.0.1:9")
     monkeypatch.setattr(LocalRecognizer, "from_card", classmethod(lambda cls: recognizer()))
     if gemini is not None:
+        monkeypatch.setenv("HOMEOSTAT_LLM", "gemini")
 
         async def available(self):
             return True, "ok"
@@ -108,7 +109,7 @@ def test_local_path_upload(monkeypatch, tmp_path):
     assert a["ingredients"][0]["box"] == {"x": 0, "y": 0, "w": 0.5, "h": 0.5}
     assert a["dishes"] and set(a["dishes"][0]["uses"]) <= {"eggs", "milk", "butter"}
     assert a["dishes"][0]["steps"]
-    assert "Gemini not used" in a["note"]
+    assert a.get("note") is None
     assert any(t.module == "fridge.clip" for t in e.traces.recent(20))
 
 
@@ -188,6 +189,7 @@ def test_gemini_timeout_with_empty_message_explains_itself(monkeypatch, tmp_path
     async def analyze(self, data, media_type):
         raise httpx.ReadTimeout("")
 
+    monkeypatch.setenv("HOMEOSTAT_LLM", "gemini")
     monkeypatch.setattr(GeminiClient, "available", available)
     monkeypatch.setattr(GeminiClient, "analyze", analyze)
     _, c = make(monkeypatch, tmp_path)

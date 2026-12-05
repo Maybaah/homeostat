@@ -424,7 +424,7 @@ def main() -> int:
     port = a.port or free_port()
     base = f"http://127.0.0.1:{port}"
     tmp = Path(tempfile.mkdtemp(prefix="homeostat-demo-"))
-    env = {**os.environ, "HOMEOSTAT_HARDWARE_STATE": str(tmp / "devices.json"), "PYTHONUNBUFFERED": "1"}
+    env = {**os.environ, "HOMEOSTAT_HARDWARE_STATE": str(tmp / "devices.json"), "PYTHONUNBUFFERED": "1", "HOMEOSTAT_LLM": "local"}
     env.pop("HOMEOSTAT_KEY", None)
     log_path = tmp / "engine.log"
     log = log_path.open("w", encoding="utf-8")

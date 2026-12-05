@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 import httpx
 
+from ..llm import remote_order
+from ..llm.claude_cli import CLAUDE, PARSE_MODEL, PARSE_TIMEOUT, ClaudeError
 from ..worker import WorkerError, check, client, describe, health, strict, worker_url
 
 log = logging.getLogger("homeostat.comfort")
@@ -58,6 +60,7 @@ class Intent:
     direction: int
     magnitude: float
     parser: str
+    model: str | None = None
 
 
 def _intensity(text: str, base: float) -> float:
@@ -134,32 +137,47 @@ MIN_CONFIDENCE = 0.5
 TIMEOUT = httpx.Timeout(30.0, connect=5.0)
 
 
-def intent_from(data: object, person: str, people: list[str]) -> tuple[Intent | None, str]:
-    """Validate a Worker answer. Returns (intent, why) where why explains a rejected answer."""
+def intent_from(
+    data: object, person: str, people: list[str], via: str = "gemini", model: str | None = None
+) -> tuple[Intent | None, str]:
+    """Validate an LLM answer. Returns (intent, why) where why explains a rejected answer."""
+    name = "Claude" if via == "claude-cli" else "Gemini"
     if not isinstance(data, dict):
         raise WorkerError(f"answer is not an object: {json.dumps(data)[:200]}")
     shown = json.dumps(data)[:200]
     if str(data.get("complaint")).strip().lower() != "true":
-        return None, f"Gemini saw no comfort request: {shown}"
+        return None, f"{name} saw no comfort request: {shown}"
     dim = str(data.get("dimension", "")).strip().lower()
     direction = DIRECTIONS.get(str(data.get("direction", "")).strip().lower())
     if dim not in DIMENSIONS or direction is None:
-        return None, f"Gemini answer outside the allowed values: {shown}"
+        return None, f"{name} answer outside the allowed values: {shown}"
     try:
         conf = float(data.get("confidence", 1.0))
         mag = float(data.get("magnitude", 1.0))
     except (TypeError, ValueError):
-        return None, f"Gemini answer has non-numeric fields: {shown}"
+        return None, f"{name} answer has non-numeric fields: {shown}"
     if conf < MIN_CONFIDENCE:
-        return None, f"Gemini confidence {conf:.2f} below {MIN_CONFIDENCE}: {shown}"
+        return None, f"{name} confidence {conf:.2f} below {MIN_CONFIDENCE}: {shown}"
     who = str(data.get("person") or "").strip().lower()
     who = next((p for p in people if p.lower() == who), person)
-    return Intent(who, dim, direction, round(min(max(mag, 0.25), 2.0), 2), "gemini"), ""
+    return Intent(who, dim, direction, round(min(max(mag, 0.25), 2.0), 2), via, model), ""
+
+
+def prompt_for(text: str, person: str, people: list[str]) -> str:
+    return f"Housemates: {', '.join(people)}. Speaker (if known): {person or 'unknown'}.\nMessage: {text}"
+
+
+def parse_with_claude(text: str, person: str, people: list[str]) -> tuple[Intent | None, str]:
+    """Structured output from the headless Claude Code CLI. Raises ClaudeError on CLI problems."""
+    data, model = CLAUDE.ask(
+        system=SYSTEM, text=prompt_for(text, person, people), schema=SCHEMA, model=PARSE_MODEL, timeout=PARSE_TIMEOUT
+    )
+    return intent_from(data, person, people, "claude-cli", model)
 
 
 def parse_with_worker(text: str, person: str, people: list[str], base: str | None = None) -> tuple[Intent | None, str]:
     """Gemini structured output through the Worker route POST /api/json. Raises on transport problems."""
-    prompt = f"Housemates: {', '.join(people)}. Speaker (if known): {person or 'unknown'}.\nMessage: {text}"
+    prompt = prompt_for(text, person, people)
     with client(TIMEOUT) as c:
         r = c.post(f"{base or worker_url()}/api/json", json={"system": SYSTEM, "prompt": prompt, "schema": SCHEMA})
     return intent_from(check(r), person, people)
@@ -169,28 +187,46 @@ _backoff = {"until": 0.0, "reason": ""}
 BACKOFF_S = 60.0
 
 
-def parse(text: str, person: str, people: list[str], use_worker: bool = True) -> tuple[Intent | None, str | None]:
-    """Gemini first when the Worker is reachable and keyed, else the deterministic parser. Returns (intent, note):
-    note says why the deterministic parser was used. After a failed Gemini call the Worker is skipped for BACKOFF_S
-    so a dead Worker does not slow every message."""
-    if not use_worker:
-        return parse_deterministic(text, person), None
+def _gemini(text: str, person: str, people: list[str]) -> tuple[Intent | None, str]:
     base = worker_url()
     if time.monotonic() < _backoff["until"]:
-        reason = f"{_backoff['reason']} (retry in {_backoff['until'] - time.monotonic():.0f}s)"
-    else:
-        ok, why = health(base)
-        if not ok:
-            reason = f"Gemini not used: {why}"
-        else:
-            try:
-                intent, why = parse_with_worker(text, person, people, base)
-            except Exception as exc:  # noqa: BLE001
-                reason = f"Gemini failed ({describe(exc)})"
-                log.warning("gemini feedback parser failed: %s", reason)
-                _backoff.update(until=time.monotonic() + BACKOFF_S, reason=reason)
-            else:
-                if intent is not None:
-                    return intent, None
-                reason = why
-    return parse_deterministic(text, person), f"{reason}; used the deterministic parser"
+        return None, f"{_backoff['reason']} (retry in {_backoff['until'] - time.monotonic():.0f}s)"
+    ok, why = health(base)
+    if not ok:
+        return None, f"Gemini not used: {why}"
+    try:
+        return parse_with_worker(text, person, people, base)
+    except Exception as exc:  # noqa: BLE001
+        reason = f"Gemini failed ({describe(exc)})"
+        log.warning("gemini feedback parser failed: %s", reason)
+        _backoff.update(until=time.monotonic() + BACKOFF_S, reason=reason)
+        return None, reason
+
+
+def _claude(text: str, person: str, people: list[str]) -> tuple[Intent | None, str]:
+    ok, why = CLAUDE.available()
+    if not ok:
+        return None, f"Claude not used: {why}"
+    try:
+        return parse_with_claude(text, person, people)
+    except ClaudeError as exc:
+        reason = f"Claude failed ({type(exc).__name__}: {str(exc)[:200]})"
+        log.warning("claude-cli feedback parser failed: %s", reason)
+        CLAUDE.failed(reason)
+        return None, reason
+
+
+def parse(text: str, person: str, people: list[str], use_worker: bool = True) -> tuple[Intent | None, str | None]:
+    """LLM providers in HOMEOSTAT_LLM order (auto: claude-cli, then Gemini through the Worker), then the
+    deterministic parser. Returns (intent, note): note says why an earlier provider was skipped. A failed provider is
+    backed off so a dead Worker or CLI does not slow every message."""
+    if not use_worker:
+        return parse_deterministic(text, person), None
+    notes: list[str] = []
+    for name in remote_order():
+        intent, why = (_claude if name == "claude" else _gemini)(text, person, people)
+        if intent is not None:
+            return intent, "; ".join(notes) or None
+        notes.append(why)
+    note = "; ".join(notes)
+    return parse_deterministic(text, person), (f"{note}; used the deterministic parser" if note else None)

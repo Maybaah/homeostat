@@ -88,7 +88,7 @@ export type FeedbackIntent = {
   dimension: ComfortDimension;
   direction: -1 | 1;
   magnitude: number;
-  parser: "gemini" | "deterministic";
+  parser: "claude-cli" | "gemini" | "deterministic";
 };
 
 export type FeedbackResponse = {

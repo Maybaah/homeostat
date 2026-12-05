@@ -12,10 +12,13 @@ from typing import Any, Literal
 from fastapi import HTTPException, Query, Request
 
 from ..core import Engine
+from ..llm import claude_cli, remote_order
+from ..llm import provider as llm_provider
+from ..llm.claude_cli import CLAUDE, VISION_MODEL, VISION_TIMEOUT
 from ..models.core import DataSource, ModelCard, ModuleInfo
 from ..models.fridge import Box, DishIdea, FridgeAnalysis, FridgeAnalyzeRequest, FridgeAnalyzeResponse, Ingredient
 from ..worker import WorkerError, describe
-from .gemini import GeminiClient
+from .gemini import PROMPT, SCHEMA, SYSTEM, GeminiClient, shrink
 from .recipes import RECIPE_SOURCE, canonical_item, load_recipes, suggest
 from .recognize import ARTIFACTS, ImageError, LocalRecognizer, sniff
 
@@ -44,6 +47,7 @@ def decode_data_url(s: str) -> bytes:
 def setup(engine: Engine) -> None:
     rec = LocalRecognizer.from_card()
     gem = GeminiClient()
+    claude_cli.register(engine, AREA)
     card = load_card()
     recipes = load_recipes()
     cache: OrderedDict[str, FridgeAnalysis] = OrderedDict()
@@ -149,12 +153,37 @@ def setup(engine: Engine) -> None:
         engine.modules.record(RECIPES_MODULE, (time.perf_counter() - t0) * 1000)
         return out
 
+    def from_llm(g: dict[str, Any], name: str) -> tuple[list[Ingredient], list[DishIdea]]:
+        items = [
+            Ingredient(
+                name=str(i["name"]).strip().lower(),
+                confidence=float(i.get("confidence", 0.5)),
+                box=Box(**i["box"]) if isinstance(i.get("box"), dict) else None,
+            )
+            for i in g.get("items", [])
+            if isinstance(i, dict) and str(i.get("name", "")).strip()
+        ]
+        dishes = [
+            DishIdea(
+                name=d["title"],
+                uses=list(d.get("uses", [])),
+                missing=list(d.get("missing", [])),
+                minutes=d.get("minutes"),
+                steps=list(d.get("steps", [])),
+            )
+            for d in g.get("dishes", [])
+            if isinstance(d, dict) and d.get("title")
+        ]
+        if not items:
+            raise WorkerError(f"{name} listed no items: {json.dumps(g)[:200]}")
+        return items, dishes
+
     async def analyze_bytes(
         data: bytes,
         origin: DataSource,
         image_source: str,
         image_url: str | None,
-        want: Literal["auto", "gemini", "local"],
+        want: Literal["auto", "claude", "gemini", "local"],
     ) -> FridgeAnalysis:
         try:
             media_type = sniff(data)
@@ -170,55 +199,70 @@ def setup(engine: Engine) -> None:
         sense_id = engine.trace(
             "sense", AREA, f"fridge photo ({image_source}, {len(data) // 1024} kB)", room="kitchen", source=origin
         )
-        if want in ("auto", "gemini"):
-            ok, why = await gem.available()
-            if ok:
-                try:
-                    g = await gem.analyze(data, media_type)
-                    items = [
-                        Ingredient(
-                            name=str(i["name"]).strip().lower(),
-                            confidence=float(i.get("confidence", 0.5)),
-                            box=Box(**i["box"]) if isinstance(i.get("box"), dict) else None,
-                        )
-                        for i in g.get("items", [])
-                        if str(i.get("name", "")).strip()
-                    ]
-                    dishes = [
-                        DishIdea(
-                            name=d["title"],
-                            uses=list(d.get("uses", [])),
-                            missing=list(d.get("missing", [])),
-                            minutes=d.get("minutes"),
-                            steps=list(d.get("steps", [])),
-                        )
-                        for d in g.get("dishes", [])
-                        if d.get("title")
-                    ]
-                    if not items:
-                        raise WorkerError(f"Gemini listed no items: {json.dumps(g)[:200]}")
-                    ms = (time.perf_counter() - t0) * 1000
-                    engine.modules.record(GEMINI_MODULE, ms)
-                    engine.modules.set_status(GEMINI_MODULE, "ready")
-                    result = FridgeAnalysis(
-                        id="",
-                        t="",
-                        path="gemini",
-                        ingredients=items,
-                        dishes=dishes,
-                        latency_ms=ms,
-                        source=DataSource(kind="api", name="Gemini via Worker", note=gem.model or None),
-                        model=gem.model,
-                    )
-                except Exception as e:  # noqa: BLE001
-                    reason = describe(e)
-                    log.warning("gemini fridge path failed after %.1f s: %s", time.perf_counter() - t0, reason)
-                    notes.append(f"Gemini failed ({reason}); used the local model")
-                    engine.modules.set_status(GEMINI_MODULE, "degraded")
+        if want == "local":
+            providers: list[str] = []
+        elif want in ("claude", "gemini"):
+            providers = [want]
+        else:
+            providers = remote_order()
+        for provider in providers:
+            name = "Claude" if provider == "claude" else "Gemini"
+            module = claude_cli.MODULE if provider == "claude" else GEMINI_MODULE
+            if provider == "claude":
+                ok, why = CLAUDE.available()
             else:
-                notes.append(f"Gemini not used: {why}")
-            if result is None and want == "gemini" and not rec.available:
-                raise HTTPException(503, notes[-1] if notes else "Gemini path unavailable")
+                ok, why = await gem.available()
+            if not ok:
+                notes.append(f"{name} not used: {why}")
+                continue
+            t1 = time.perf_counter()
+            try:
+                if provider == "claude":
+                    try:
+                        small, small_type = shrink(data)
+                    except OSError:
+                        small, small_type = data, media_type
+                    g, used = await asyncio.to_thread(
+                        CLAUDE.ask,
+                        system=SYSTEM,
+                        text=PROMPT,
+                        schema=SCHEMA,
+                        model=VISION_MODEL,
+                        timeout=VISION_TIMEOUT,
+                        image=small,
+                        media_type=small_type,
+                    )
+                    source = DataSource(kind="api", name="Claude Code CLI", note=used or VISION_MODEL)
+                else:
+                    g = await gem.analyze(data, media_type)
+                    used = gem.model
+                    source = DataSource(kind="api", name="Gemini via Worker", note=used or None)
+                items, dishes = from_llm(g, name)
+                ms = (time.perf_counter() - t1) * 1000
+                engine.modules.record(module, ms)
+                engine.modules.set_status(module, "ready")
+                result = FridgeAnalysis(
+                    id="",
+                    t="",
+                    path="claude-cli" if provider == "claude" else "gemini",
+                    ingredients=items,
+                    dishes=dishes,
+                    latency_ms=(time.perf_counter() - t0) * 1000,
+                    source=source,
+                    model=used,
+                )
+                break
+            except Exception as e:  # noqa: BLE001
+                reason = f"{type(e).__name__}: {str(e)[:200]}" if provider == "claude" else describe(e)
+                log.warning("%s fridge path failed after %.1f s: %s", provider, time.perf_counter() - t1, reason)
+                notes.append(f"{name} failed ({reason})")
+                engine.modules.set_status(module, "degraded")
+                if provider == "claude":
+                    CLAUDE.failed(reason)
+        if result is None and providers and notes:
+            notes[-1] += "; used the local model"
+        if result is None and want in ("claude", "gemini") and not rec.available:
+            raise HTTPException(503, "; ".join(notes) or f"{want} path unavailable")
         if result is None:
             if rec.available:
                 try:
@@ -260,7 +304,9 @@ def setup(engine: Engine) -> None:
         result.image_source = image_source  # type: ignore[assignment]
         result.image_url = image_url
         result.note = "; ".join(notes) or None
-        module = {"gemini": GEMINI_MODULE, "local-clip": CLIP_MODULE}.get(result.path, AREA)
+        module = {"claude-cli": claude_cli.MODULE, "gemini": GEMINI_MODULE, "local-clip": CLIP_MODULE}.get(
+            result.path, AREA
+        )
         engine.trace(
             "infer",
             module,
@@ -287,7 +333,7 @@ def setup(engine: Engine) -> None:
 
     @r.post("/analyze", response_model=FridgeAnalyzeResponse)
     async def analyze(
-        request: Request, path: Literal["auto", "gemini", "local"] = Query("auto")
+        request: Request, path: Literal["auto", "claude", "gemini", "local"] = Query("auto")
     ) -> FridgeAnalyzeResponse:
         ctype = request.headers.get("content-type", "")
         if ctype.startswith("image/") or ctype == "application/octet-stream":
@@ -316,6 +362,8 @@ def setup(engine: Engine) -> None:
     async def fridge_status() -> dict[str, Any]:
         ok, why = await gem.available()
         return {
+            "llm": llm_provider(),
+            "claude": dict(zip(("available", "reason"), CLAUDE.available(), strict=True), model=CLAUDE.model),
             "gemini": {"available": ok, "reason": why, "worker": gem.base},
             "local": {"available": rec.available, "model": rec.model, "missing": rec.missing()},
             "recipes": {"count": len(recipes), **RECIPE_SOURCE},

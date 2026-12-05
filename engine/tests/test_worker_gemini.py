@@ -48,6 +48,7 @@ def fake(monkeypatch):
     def install(**kw):
         w = FakeWorker(**kw)
         monkeypatch.setenv("HOMEOSTAT_WORKER_URL", "https://worker.test")
+        monkeypatch.setenv("HOMEOSTAT_LLM", "gemini")
         monkeypatch.setattr(worker, "transport", httpx.MockTransport(w))
         monkeypatch.setattr(worker, "atransport", httpx.MockTransport(w))
         monkeypatch.setitem(parser._backoff, "until", 0.0)

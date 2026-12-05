@@ -3,7 +3,7 @@ from typing import Literal
 from .base import Model
 from .core import DataSource
 
-FridgePath = Literal["gemini", "local-clip", "fallback"]
+FridgePath = Literal["claude-cli", "gemini", "local-clip", "fallback"]
 
 
 class Box(Model):

@@ -3,6 +3,8 @@ import time
 from typing import Any
 
 from ..core import PRIORITY_DECIDE, Engine, TickEvent
+from ..llm import claude_cli
+from ..llm.claude_cli import PARSE_MODEL
 from ..models.base import Model
 from ..models.comfort import (
     ComfortDecision,
@@ -41,7 +43,7 @@ LEVELS_SRC = DataSource(
     note="no public dataset for personal light/volume preference: documented defaults updated from chat feedback",
 )
 CONFLICT_SRC = DataSource(kind="synthetic", name="minimax + fairness ledger", note="algorithm, no learned parameters")
-PARSER_SRC = DataSource(kind="api", name="Gemini via Worker /api/json, else deterministic parser")
+PARSER_SRC = DataSource(kind="api", name="Claude CLI, else Gemini via Worker, else deterministic parser")
 
 
 class Curves(Model):
@@ -289,7 +291,9 @@ class ComfortPlugin:
             room=room,
             latency_ms=parse_ms,
             data={"parser": intent.parser, "note": note},
-            source=PARSER_SRC
+            source=DataSource(kind="api", name="Claude Code CLI", note=intent.model or PARSE_MODEL)
+            if intent.parser == "claude-cli"
+            else DataSource(kind="api", name="Gemini via Worker /api/json", note=note)
             if intent.parser == "gemini"
             else DataSource(kind="synthetic", name="deterministic parser", note=note or "rule-based English parser"),
         )
@@ -392,9 +396,11 @@ def setup(engine: Engine) -> None:
         PARSER,
         "Chat feedback parser",
         "io",
-        "Gemini structured output through the Worker when it has a key, else a deterministic English parser.",
+        "Claude through the headless Claude Code CLI first, then Gemini structured output through the Worker, "
+        "else a deterministic English parser (order set by HOMEOSTAT_LLM).",
         PARSER_SRC,
     )
+    claude_cli.register(engine, AREA)
     plugin = ComfortPlugin(engine, model)
     engine.provide("comfort", plugin)
 

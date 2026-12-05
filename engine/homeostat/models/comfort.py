@@ -93,7 +93,7 @@ class FeedbackIntent(Model):
     dimension: ComfortDimension
     direction: Literal[-1, 1]
     magnitude: float
-    parser: Literal["gemini", "deterministic"]
+    parser: Literal["claude-cli", "gemini", "deterministic"]
 
 
 class FeedbackResponse(Model):

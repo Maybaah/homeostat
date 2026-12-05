@@ -1,6 +1,6 @@
 import type { DataSource } from "./core";
 
-export type FridgePath = "gemini" | "local-clip" | "fallback";
+export type FridgePath = "claude-cli" | "gemini" | "local-clip" | "fallback";
 
 export type Box = { x: number; y: number; w: number; h: number };
 
