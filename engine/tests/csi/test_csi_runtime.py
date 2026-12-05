@@ -35,12 +35,13 @@ def test_presence_samples(sid):
     assert math.isclose(w.inference.presence.prob, s.expected["probs"][1], abs_tol=1e-3)
 
 
-@pytest.mark.parametrize("sid", sorted(s for s, e in RT.samples.items() if e.family == "intel"))
+@pytest.mark.parametrize("sid", sorted(s for s, e in RT.samples.items() if e.model == "breathing"))
 def test_breathing_samples_reproduce_build(sid):
     s = RT.samples[sid]
     w = RT.infer(sid, step=0)
     b = w.inference.breathing
-    assert b is not None and 6 <= b.bpm <= 30
+    assert b is not None and br.BAND_HZ[0] * 60 <= b.bpm <= br.BAND_HZ[1] * 60
+    assert b.reference_bpm == s.reference_bpm
     assert math.isclose(b.bpm, s.expected["bpm"], abs_tol=0.05)
     assert math.isclose(b.confidence, s.expected["confidence"], abs_tol=1e-3)
     assert b.source.kind == "dataset"

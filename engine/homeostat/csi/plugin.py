@@ -37,7 +37,7 @@ def register_modules(engine: Engine, svc: CsiService) -> None:
             label="CSI breathing rate",
             kind="algorithm",
             description="Band-pass 0.1-0.5 Hz + spectral peak on CSI amplitude; confidence from peak prominence",
-            status="ready",
+            status="ready" if rt.breathing_ready() else "degraded",
             source=rt.model_source("breathing"),
             card=rt.model_card("breathing"),
         )

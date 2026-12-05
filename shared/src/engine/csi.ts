@@ -18,6 +18,7 @@ export type CsiBreathing = {
   trace: number[];
   sampleRateHz: number;
   source: DataSource;
+  referenceBpm?: number | null;
 };
 
 export type CsiInference = {

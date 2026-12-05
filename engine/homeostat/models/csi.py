@@ -27,6 +27,7 @@ class CsiBreathing(Model):
     trace: list[float]
     sample_rate_hz: float
     source: DataSource
+    reference_bpm: float | None = None
 
 
 class CsiPresence(Model):

@@ -63,6 +63,7 @@ class SampleEntry:
     sample_rate_hz: float | None
     duration_s: float | None
     expected: dict[str, Any]
+    reference_bpm: float | None = None
 
 
 class CsiRuntime:
@@ -85,6 +86,7 @@ class CsiRuntime:
                 sample_rate_hz=s.get("sampleRateHz"),
                 duration_s=s.get("durationS"),
                 expected=s["expected"],
+                reference_bpm=s.get("referenceBpm"),
             )
             for s in lib["samples"]
         }
@@ -124,6 +126,11 @@ class CsiRuntime:
         m = self.cards.get("pose", {}).get("metrics", {})
         return bool(m) and m["mpjpeMm"] < m["meanPoseBaselineMpjpeMm"]
 
+    def breathing_ready(self) -> bool:
+        m = self.cards.get("breathing", {}).get("metrics", {})
+        mae, cov = m.get("realCoveredMaeBpm"), m.get("realCoveragePct")
+        return mae is not None and cov is not None and mae <= 2.0 and cov >= 60.0
+
     def model_source(self, name: str) -> DataSource:
         if name == "pose_mmfi":
             m = self.cards.get("pose", {}).get("metrics", {})
@@ -144,6 +151,11 @@ class CsiRuntime:
                 note = (
                     f"{note}; MAE {m['realMaeBpm']} bpm, {m['realWithin2BpmPct']}% within 2 bpm on held-out NIST "
                     "BreatheSmart manikin CSI with reference rate"
+                )
+            if "realCoveredMaeBpm" in m:
+                note = (
+                    f"{note}; {m['realCoveragePct']}% of windows reach confidence {m['confidenceThreshold']}, "
+                    f"MAE {m['realCoveredMaeBpm']} bpm on those; unverified on a person in a normal room"
                 )
             return DataSource(kind="dataset", name="Intel Wi-Fi CSI Respiratory Sensing Dataset", note=note)
         c = self.cards.get(name, {})
@@ -318,9 +330,8 @@ class CsiRuntime:
             win = int(BREATH_WINDOW_S * fs)
             span = max(1, amp.shape[1] - win)
             off = int((step * fs) % span)
-            seg = amp[:, off : off + win]
-            est = br.estimate(seg, fs=fs)
-            p_motion = float(self.run("presence_wallhack", a["amp100"])[1])
+            est = br.estimate(amp[:, off : off + win], fs=fs)
+            p_motion = float(self.run("presence_wallhack", a["amp100"])[1]) if "amp100" in a else 0.0
             p_occ = max(p_motion, est.confidence)
             label = "still" if p_occ >= 0.5 else "empty"
             activity = CsiActivity(
@@ -334,10 +345,11 @@ class CsiRuntime:
                 confidence=round(est.confidence, 4),
                 trace=[round(float(v), 4) for v in est.trace],
                 sample_rate_hz=fs,
+                reference_bpm=s.reference_bpm,
                 source=DataSource(
                     kind="dataset",
-                    name=self.sources_meta["intel"]["dataset"],
-                    note=f"recording {s.recording}; {bsrc.note}",
+                    name=self.sources_meta[s.family]["dataset"],
+                    note=f"recording {s.recording}; {self.sources_meta[s.family].get('subject', '')}{bsrc.note}",
                 ),
             )
             sources["breathing"] = breathing.source
