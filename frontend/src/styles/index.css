@@ -1,1 +1,154 @@
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "./tokens.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-figures);
+
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.125rem;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.5rem;
+  --text-view: 1.875rem;
+  --text-view--line-height: 2.125rem;
+  --text-readout-sm: 1.375rem;
+  --text-readout-sm--line-height: 1.5rem;
+  --text-readout: 2rem;
+  --text-readout--line-height: 2.125rem;
+  --text-readout-lg: 2.75rem;
+  --text-readout-lg--line-height: 2.75rem;
+
+  --radius-tag: 3px;
+  --radius-panel: 6px;
+  --radius-control: 999px;
+
+  --color-ground: var(--ground);
+  --color-well: var(--well);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-inverse: var(--ink-inverse);
+
+  --color-electricity: var(--electricity);
+  --color-heat: var(--heat);
+  --color-water: var(--water);
+  --color-radio: var(--radio);
+  --color-sound: var(--sound);
+
+  --color-ava: var(--ava);
+  --color-ben: var(--ben);
+  --color-cleo: var(--cleo);
+
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-crit: var(--crit);
+  --color-good-wash: var(--good-wash);
+  --color-warn-wash: var(--warn-wash);
+  --color-crit-wash: var(--crit-wash);
+
+  --color-background: var(--ground);
+  --color-foreground: var(--ink);
+  --color-card: var(--well);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--raised);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--ink-inverse);
+  --color-secondary: var(--raised);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--raised);
+  --color-muted-foreground: var(--ink-2);
+  --color-accent: var(--hover);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--crit);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--ink);
+
+  --ease-instrument: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.32);
+}
+
+@layer base {
+  html {
+    font-size: clamp(15px, 0.52vw + 8.3px, 19px);
+    color-scheme: dark;
+    background: var(--ground);
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    font-weight: 400;
+    color: var(--ink);
+    background: var(--ground);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--ink-inverse);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility readout {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "zero" 1;
+  letter-spacing: -0.01em;
+}
+
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    color-mix(in oklab, var(--ink-3) 38%, transparent) 3px 4px
+  );
+}
+
+@utility scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
