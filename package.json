@@ -9,6 +9,7 @@
     "dev:engine": "uv run --project engine python -m homeostat --port 8000",
     "dev:backend": "npm run dev -w backend",
     "dev:frontend": "npm run dev -w frontend",
+    "dev:lan": "npm run dev:lan -w frontend",
     "check": "npm run check --workspaces",
     "test:engine": "uv run --project engine pytest",
     "build": "npm run build -w frontend",
