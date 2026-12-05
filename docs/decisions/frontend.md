@@ -9,3 +9,4 @@
 - Domain and person palettes validated with the dataviz skill's `validate_palette.js` on all pairs in both themes; values in `docs/DESIGN.md`.
 - Person colours are fixed by id (ava, ben, cleo) in the frontend tokens; `Person.color` from the engine is the fallback for people added at runtime: the validated palette must not depend on what the engine sends.
 - Source badges are neutral and coded by icon, word and border; only `synthetic` is dashed and hatched: six more hues on top of five domains and three people would make colour meaningless.
+- Installed `onnxruntime-web` in the frontend workspace: the audio agent's `frontend/src/lib/audio/models.ts` imports it and only this agent may run `npm install`.
