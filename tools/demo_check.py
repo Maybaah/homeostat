@@ -378,6 +378,28 @@ class Check:
         msg = (ev.get("homeEvent") or {}).get("message", "")
         return msg.startswith("WATER LEAK") and ev["room"] == expected, f"{msg} (expected room {expected})"
 
+    def beat7_fused(self) -> tuple[bool, str]:
+        nodes = (("demo-node-kitchen", "kitchen", 0.8, -18.0), ("demo-node-bath", "bathroom", 0.7, -40.0))
+        for nid, room, _, level in nodes:
+            self.post("/audio/nodes/heartbeat", {"nodeId": nid, "nodeName": nid, "room": room, "levelDb": level})
+        out: list[dict[str, Any]] = []
+
+        def send(n: tuple[str, str, float, float]) -> None:
+            body = {"label": "glass_break", "classId": "glass_break", "confidence": n[2], "room": n[1],
+                    "nodeId": n[0], "nodeName": n[0], "levelDb": n[3]}
+            out.append(httpx.post(f"{self.base}/engine/audio/event", json=body, timeout=10).json()["event"])
+
+        threads = [threading.Thread(target=send, args=(n,)) for n in nodes]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        ids = {e["id"] for e in out}
+        ev = out[0]
+        rooms = [s["room"] for s in ev.get("sources", [])]
+        ok = len(ids) == 1 and ev["room"] == "kitchen" and rooms == ["kitchen", "bathroom"]
+        return ok, f"{len(ids)} event(s), room {ev['room']}, confidence {ev['confidence']}, sources {rooms}"
+
     def beat8_devices(self, env: dict) -> tuple[bool, str]:
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
         p = subprocess.Popen(
@@ -456,6 +478,7 @@ def main() -> int:
         c.run("5", "kettle scenario reaches the mains", c.beat5_kettle_scenario)
         c.run("6", "eco 0 vs 1 gives different plans with savings", c.beat6_eco)
         c.run("7", "running water -> WATER LEAK in the right room", c.beat7_leak)
+        c.run("7", "two microphone nodes -> one fused event in the louder room", c.beat7_fused)
         c.run("8", "device simulators register devices", lambda: c.beat8_devices(env))
         c.run("8", "fridge photo returns items and dishes", c.beat8_fridge)
         c.record("-", "WebSocket stayed up", tap.error is None, tap.error or "ok")
