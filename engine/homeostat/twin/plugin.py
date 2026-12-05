@@ -69,12 +69,16 @@ def setup(engine: Engine) -> None:
             twin.reset(body.seed)
             clock.seek("06:30")
             twin.resync()
+        if body.action in ("seek", "scenario", "reset"):
+            engine.bus.emit("twin.jump", {"reason": body.action, "scenario": body.scenario, "t": clock.iso()})
         engine.request_snapshot()
         return TwinControlResponse(clock=clock.state(), scenario=info)
 
     @r.post("/move", response_model=TwinMoveResponse)
     def move(body: TwinMoveRequest) -> TwinMoveResponse:
-        return TwinMoveResponse(truth=twin.move(body.person, body.room))
+        truth = twin.move(body.person, body.room)
+        engine.bus.emit("twin.moved", {"person": body.person})
+        return TwinMoveResponse(truth=truth)
 
     @r.post("/trigger", response_model=TwinTriggerResponse)
     def trigger(body: TwinTriggerRequest) -> TwinTriggerResponse:

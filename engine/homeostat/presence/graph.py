@@ -37,6 +37,7 @@ class MotionParams:
     away_dwell_s: float = 3600.0
     leave_share: float = 0.15
     teleport: float = 1e-6
+    teleport_rate_s: float = 1.0 / 600.0
 
 
 class RoomGraph:
@@ -155,7 +156,8 @@ class RoomGraph:
         if T is None:
             T = expm(self.Q * (key / 10.0))
             T = np.clip(T, 0.0, None)
-            T = (1 - self.motion.teleport) * T + self.motion.teleport / self.n_states
+            jump = max(self.motion.teleport, 1.0 - float(np.exp(-self.motion.teleport_rate_s * key / 10.0)))
+            T = (1 - jump) * T + jump / self.n_states
             T /= T.sum(axis=1, keepdims=True)
             self._cache[key] = T
         return T

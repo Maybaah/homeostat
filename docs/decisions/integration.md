@@ -39,3 +39,16 @@
   pre-heating wins and both the plan and the presence traces are causes.
 - Flexible loads were already started by the energy plugin at their planned slot through `twin.trigger`, traced with
   the plan as cause; `tests/energy/test_plan_drives_home.py` now covers both paths.
+
+## Presence after twin jumps and teleports
+
+- A scenario jump, seek, twin reset or mode switch now emits `twin.jump` (or `twin.reset` / `mode.changed`); presence
+  treats it as a discontinuity: evidence builder, simulator state, pending hints and cached CSI hints are rebuilt and
+  every filter restarts from a flat prior, so only evidence after the jump decides the room. `POST /twin/move` emits
+  `twin.moved` and restarts only that person's filter. The filter is told that a discontinuity happened, never where
+  the person is.
+- The transition matrix now mixes in a teleport mass of `1 - exp(-dt / 600 s)` (about 1.7e-3 per second, spread over
+  all states) instead of a fixed 1e-6, so strong contradicting evidence recovers within seconds even without a reset.
+  `away` stays connected to the hall (entry rooms). A one-second step still puts < 2e-3 mass on non-adjacent rooms.
+- Tests: `tests/presence/test_discontinuity.py` (belief == truth within 10 s of twin time after `light-conflict`,
+  `hoodie-day`, `kettle`, `empty-house`; `twin/move` followed within 5 s; teleport mass from the hall to `away`).

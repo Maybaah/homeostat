@@ -28,7 +28,7 @@ def test_filter_never_jumps_to_non_adjacent_room_without_evidence():
         allowed = {s} | {int(j) for j in np.flatnonzero(g.state_adj[s])}
         others = [j for j in range(g.n_states) if j not in allowed]
         assert int(post[0, 0].argmax()) in allowed
-        assert post[0, 0, others].sum() < 1e-3
+        assert post[0, 0, others].sum() < 2e-3
 
 
 def test_strong_non_adjacent_evidence_needs_more_than_one_step():

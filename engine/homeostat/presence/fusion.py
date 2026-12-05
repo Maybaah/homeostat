@@ -31,8 +31,11 @@ class FusionBank:
         C, P, S = len(configs), len(self.people), graph.n_states
         self.B = np.full((C, P, S), 1.0 / S)
 
-    def reset(self) -> None:
-        self.B[:] = 1.0 / self.graph.n_states
+    def reset(self, person: str | None = None) -> None:
+        if person is None:
+            self.B[:] = 1.0 / self.graph.n_states
+        elif person in self.people:
+            self.B[:, self.people.index(person)] = 1.0 / self.graph.n_states
 
     def predict(self, dt: float) -> np.ndarray:
         return self.B @ self.graph.transition(dt)
@@ -93,6 +96,13 @@ class RoomCommitter:
         self.room: dict[str, int] = {}
         self.since: dict[str, float] = {}
         self._cand: dict[str, tuple[int, float]] = {}
+
+    def forget(self, person: str | None = None) -> None:
+        for d in (self.room, self.since, self._cand):
+            if person is None:
+                d.clear()
+            else:
+                d.pop(person, None)
 
     def update(self, person: str, probs: np.ndarray, t: float) -> tuple[int, int | None]:
         best = int(np.argmax(probs))

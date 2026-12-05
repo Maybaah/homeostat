@@ -299,6 +299,20 @@ class PresenceService:
                 return d.id
         return None
 
+    def discontinuity(self, person: str | None = None) -> None:
+        """The twin jumped (seek, scenario, reset, mode switch) or teleported a person: the motion model cannot
+        explain that, so the filter restarts from a flat prior and only new evidence decides the room."""
+        if person is None:
+            self.builder = None
+            self.signature = None
+            self.pending_events = []
+            self.real_csi.clear()
+            self.t = None
+            self.rebuild(force=True)
+        if self.bank is not None:
+            self.bank.reset(person)
+        self.committer.forget(person)
+
     # tick -----------------------------------------------------------------------------------------------
     def on_tick(self, ev: TickEvent) -> None:
         self.rebuild()
@@ -585,7 +599,12 @@ def setup(engine: Engine) -> None:
     engine.bus.on("csi.window", svc.on_csi_window)
     engine.bus.on("csi.hint", svc.on_csi_hint)
     engine.bus.on("hardware.reading", svc.on_hardware)
-    engine.bus.on("mode.changed", lambda _: (svc.rebuild(force=True), engine.register(svc.module_info())))
+    engine.bus.on(
+        "mode.changed", lambda _: (svc.discontinuity(), svc.rebuild(force=True), engine.register(svc.module_info()))
+    )
+    engine.bus.on("twin.jump", lambda _: svc.discontinuity())
+    engine.bus.on("twin.reset", lambda _: svc.discontinuity())
+    engine.bus.on("twin.moved", lambda ev: svc.discontinuity(ev.get("person")))
 
     r = engine.router("presence")
 
