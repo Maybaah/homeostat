@@ -91,3 +91,26 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 ## YAMNet weights (audio)
 
 - `https://storage.googleapis.com/audioset/yamnet.h5` and `yamnet_class_map.csv` from tensorflow/models (Apache 2.0), cached in `ml/audio/.cache/` (ignored); converted to `frontend/public/models/audio/yamnet.onnx`.
+
+## CLIP ONNX weights (fridge, owner: hardware agent)
+
+- **Model:** OpenAI CLIP ViT-B/32 (deployed), ViT-B/16 and ViT-L/14 (compared), ONNX exports by Xenova on Hugging Face
+  (`Xenova/clip-vit-base-patch32`, `-patch16`, `clip-vit-large-patch14`). Licence **MIT** (OpenAI CLIP).
+- **Fetch:** `uv run --project engine python -m homeostat.fridge.fetch_model --model clip-b32` (vision tower only, enough
+  for the engine; add `--text` to rebuild `engine/artifacts/fridge/text_*.npz` with `homeostat.fridge.build_vocab`).
+- **Local path:** `data/models/clip/<model>/` (git-ignored).
+
+| file | bytes | sha256 |
+| --- | ---: | --- |
+| `clip-b32/vision_model_quantized.onnx` | 89,117,001 | `583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299` |
+| `clip-b32/text_model.onnx` | 254,058,553 | `3f6571f5bad13a97c469c1622e1cfc4d9aef78b79fdbfcff804ca357bfada8cc` |
+
+## Fridge recipes and photos (owner: hardware agent)
+
+- **Recipes:** Public Domain Recipes, https://github.com/ronaldl29/public-domain-recipes at commit
+  `6641f0cb2802e0bd413b4009d7b7e1e668aa7e83`, licence **Unlicense** (public domain). 447 Markdown files parsed by
+  `homeostat.fridge.recipes` into `engine/artifacts/fridge/recipes.json` (425 recipes with ingredients and steps,
+  committed, 0.6 MB). The clone itself is not kept.
+- **Photos:** 10 CC BY / BY-SA / CC0 fridge-interior photos from Flickr found through the Openverse API, committed in
+  `tools/sim-devices/assets/fridge/` (1.8 MB) with credits in `tools/sim-devices/assets/LICENSES.md`. Wikimedia Commons
+  was the first choice but its API answered 403 (robot policy) to this client.
