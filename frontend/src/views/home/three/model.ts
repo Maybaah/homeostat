@@ -328,7 +328,7 @@ export function walkPath(model: HouseModel, ids: string[], from: Point, to: Poin
 
 export function slotAt(room: RoomModel, index: number, count: number): Point {
   if (count <= 1) return { x: room.stand.x, z: room.stand.z, f: room.floor };
-  const r = Math.min(0.5, Math.min(room.w, room.d) / 2 - 0.35);
+  const r = Math.min(0.62, Math.min(room.w, room.d) / 2 - 0.35);
   const a = (index / count) * Math.PI * 2 + Math.PI / 5;
   return { x: room.stand.x + Math.cos(a) * r, z: room.stand.z + Math.sin(a) * r, f: room.floor };
 }

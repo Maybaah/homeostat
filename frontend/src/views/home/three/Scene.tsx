@@ -99,11 +99,11 @@ function makePalette(tokens: ChartTokens, dark: boolean) {
   const mix = (a: string, b: string, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), t);
   return {
     plate: mix(tokens.ground, tokens.ink, dark ? 0.1 : 0.16),
-    floor: dark ? mix(tokens.raised, tokens.ink, 0.25) : mix(tokens.well, tokens.ink, 0.1),
-    wall: dark ? mix(tokens.raised, tokens.ink, 0.5) : mix(tokens.well, tokens.ink, 0.02),
+    floor: dark ? mix(tokens.raised, tokens.ink, 0.34) : mix(tokens.well, tokens.ink, 0.1),
+    wall: dark ? mix(tokens.raised, tokens.ink, 0.52) : mix(tokens.well, tokens.ink, 0.02),
     cap: dark ? mix(tokens.raised, tokens.ink, 0.92) : mix(tokens.well, tokens.ink, 0.72),
-    mass: dark ? mix(tokens.raised, tokens.ink, 0.3) : mix(tokens.well, tokens.ink, 0.16),
-    soft: dark ? mix(tokens.raised, tokens.ink, 0.5) : mix(tokens.well, tokens.ink, 0.04),
+    mass: dark ? mix(tokens.raised, tokens.ink, 0.24) : mix(tokens.well, tokens.ink, 0.2),
+    soft: dark ? mix(tokens.raised, tokens.ink, 0.29) : mix(tokens.well, tokens.ink, 0.15),
     dim: dark ? mix(tokens.well, tokens.ink, 0.06) : mix(tokens.well, tokens.ink, 0.66),
     ink: new THREE.Color(tokens.ink),
     ink2: new THREE.Color(tokens.ink2),
@@ -140,15 +140,15 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
     };
     const poseFor = (az: number, pol: number, explode: number, flat: number): Pose => {
       const spread = Math.max(explode, flat);
-      const m = 1.15;
+      const m = 0.6;
       const lo = new THREE.Vector3(-model.w / 2 - m, -0.3, -model.d / 2 - m);
-      const hi = new THREE.Vector3(model.w / 2 + spreadX * spread + m, flat > 0.5 ? 0.2 : explode > 0.5 ? WALL_HIGH + 0.8 : model.top + 0.3, model.d / 2 + m);
+      const hi = new THREE.Vector3(model.w / 2 + spreadX * spread + m, flat > 0.5 ? 0.2 : explode > 0.5 ? WALL_HIGH + 0.5 : model.top, model.d / 2 + m);
       const sp = Math.sin(pol);
       const back = new THREE.Vector3(sp * Math.sin(az), Math.cos(pol), sp * Math.cos(az));
       const right = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az));
       const up = new THREE.Vector3().crossVectors(back, right);
       const tanV = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-      const tanH = tanV * aspect.current * 0.95;
+      const tanH = tanV * aspect.current * 0.88;
       const t = lo.clone().add(hi).multiplyScalar(0.5);
       const v = new THREE.Vector3();
       let dist = 10;
@@ -161,7 +161,7 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
           const u = v.dot(up);
           const f = v.dot(back);
           seen.push([r, u, f]);
-          dist = Math.max(dist, f + Math.abs(r) / tanH, f + Math.abs(u) / (tanV * 0.82));
+          dist = Math.max(dist, f + Math.abs(r) / tanH, f + Math.abs(u) / (tanV * 0.85));
         }
         const a = seen.map(([r, , f]) => r / (dist - f));
         const b = seen.map(([, u, f]) => u / (dist - f));
@@ -295,69 +295,78 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
   return <OrbitControls ref={controls} makeDefault onStart={() => (framed.current = null)} enableDamping dampingFactor={0.12} minDistance={6} maxDistance={70} maxPolarAngle={1.5} zoomSpeed={0.8} rotateSpeed={0.7} />;
 }
 
-const SKY: { h: number; sun: string; sunI: number; sky: string; ground: string; hemi: number; bgD: string; bgL: string }[] = [
-  { h: 0, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#c9ccd6" },
-  { h: 5.5, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#c9ccd6" },
-  { h: 7.5, sun: "#ffb48a", sunI: 1.6, sky: "#93a2c6", ground: "#3a3340", hemi: 0.75, bgD: "#171826", bgL: "#efe6e2" },
-  { h: 12, sun: "#fff4e2", sunI: 2.7, sky: "#d3deec", ground: "#5a5e63", hemi: 1.0, bgD: "#161a1f", bgL: "#f6f7f7" },
-  { h: 16, sun: "#ffe6c2", sunI: 2.3, sky: "#c6d1e0", ground: "#5a5e63", hemi: 0.9, bgD: "#16191e", bgL: "#f3f3f0" },
-  { h: 18.5, sun: "#ff9462", sunI: 1.2, sky: "#8183b0", ground: "#40303a", hemi: 0.65, bgD: "#191320", bgL: "#ece4e0" },
-  { h: 20.5, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#c9ccd6" },
-  { h: 24, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#c9ccd6" },
+type SkyKey = { h: number; sun: string; sunI: number; sky: string; ground: string; hemi: number; dark: [string, string]; light: [string, string] };
+const NIGHT: Omit<SkyKey, "h"> = { sun: "#9db0ee", sunI: 0.9, sky: "#5d70ad", ground: "#232b4a", hemi: 1.5, dark: ["#050813", "#0f1736"], light: ["#b9bfd2", "#d2d6e0"] };
+const DAY: Pick<SkyKey, "sky" | "ground" | "dark" | "light"> = { sky: "#e6ebf1", ground: "#84878b", dark: ["#222931", "#343c47"], light: ["#f8fafc", "#eceff2"] };
+const SKY: SkyKey[] = [
+  { h: 0, ...NIGHT },
+  { h: 5.5, ...NIGHT },
+  { h: 7, sun: "#ffdcc2", sunI: 1.7, sky: "#b6c2dc", ground: "#5b5661", hemi: 1.5, dark: ["#151d36", "#3b2d3c"], light: ["#e1e6f0", "#f5e8e0"] },
+  { h: 9, sun: "#fff4e4", sunI: 2.5, hemi: 1.7, ...DAY },
+  { h: 12.5, sun: "#fffaf0", sunI: 2.8, hemi: 1.8, ...DAY },
+  { h: 16, sun: "#fff0dc", sunI: 2.5, hemi: 1.7, ...DAY },
+  { h: 18, sun: "#ffd3b2", sunI: 1.8, sky: "#bab0ca", ground: "#5e4d54", hemi: 1.2, dark: ["#17162c", "#3f2b2d"], light: ["#e5e1ec", "#f4e3d8"] },
+  { h: 20, ...NIGHT },
+  { h: 24, ...NIGHT },
 ];
 
 function Sky({ hour, bare, dark, well, reduced }: { hour: number; bare: boolean; dark: boolean; well: THREE.Color; reduced: boolean }) {
-  const scene = useThree((s) => s.scene);
+  const gl = useThree((s) => s.gl);
   const invalidate = useThree((s) => s.invalidate);
   const sun = useRef<THREE.DirectionalLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
+  const backdrop = useMemo(() => ({ top: new THREE.Color(), bottom: new THREE.Color(), css: "" }), []);
   const goal = useMemo(() => {
-    const out = { sun: new THREE.Color("#ffffff"), sunI: dark ? 1 : 1.6, sky: new THREE.Color("#b8bcc4"), ground: new THREE.Color("#4a4c50"), hemi: dark ? 0.55 : 1, bg: well.clone(), pos: new THREE.Vector3(-5, 12, 7) };
+    const out = { sun: new THREE.Color("#ffffff"), sunI: dark ? 1 : 1.6, sky: new THREE.Color("#b8bcc4"), ground: new THREE.Color("#4a4c50"), hemi: dark ? 0.55 : 1, top: well.clone(), bottom: well.clone(), pos: new THREE.Vector3(-5, 12, 7) };
     if (bare) return out;
     let i = 0;
     while (i < SKY.length - 2 && SKY[i + 1].h <= hour) i += 1;
     const a = SKY[i];
     const b = SKY[i + 1];
     const t = clamp((hour - a.h) / (b.h - a.h || 1), 0, 1);
+    const tone = dark ? "dark" : "light";
     out.sun.set(a.sun).lerp(new THREE.Color(b.sun), t);
-    out.sunI = lerp(a.sunI, b.sunI, t) * (dark ? 0.62 : 1);
+    out.sunI = lerp(a.sunI, b.sunI, t);
     out.sky.set(a.sky).lerp(new THREE.Color(b.sky), t);
     out.ground.set(a.ground).lerp(new THREE.Color(b.ground), t);
-    out.hemi = lerp(a.hemi, b.hemi, t) * (dark ? 0.6 : 1.25);
+    out.hemi = lerp(a.hemi, b.hemi, t);
+    out.top.set(a[tone][0]).lerp(new THREE.Color(b[tone][0]), t);
+    out.bottom.set(a[tone][1]).lerp(new THREE.Color(b[tone][1]), t);
     if (!dark) {
       out.sky.lerp(new THREE.Color("#c6c9ce"), 0.85);
       out.ground.lerp(new THREE.Color("#8f9195"), 0.85);
       out.sun.lerp(new THREE.Color("#ffffff"), 0.7);
-      out.hemi = Math.min(out.hemi, 1.4);
+      out.hemi = Math.min(out.hemi, 1.45);
     }
-    out.bg.set(dark ? a.bgD : a.bgL).lerp(new THREE.Color(dark ? b.bgD : b.bgL), t);
     const angle = ((hour - 6) / 12) * Math.PI;
-    if (angle > 0.06 && angle < Math.PI - 0.06) out.pos.set(-Math.cos(angle) * 11, 3 + Math.sin(angle) * 12, 7);
+    if (angle > 0.03 && angle < Math.PI - 0.03) out.pos.set(-Math.cos(angle) * 7, 6.5 + Math.sin(angle) * 8, 10);
     else out.pos.set(-6, 11, 5);
     return out;
   }, [hour, bare, dark, well]);
   const first = useRef(true);
 
-  useEffect(() => {
-    if (!(scene.background instanceof THREE.Color)) scene.background = goal.bg.clone();
-    invalidate();
-  }, [goal, scene, invalidate]);
+  useEffect(() => invalidate(), [goal, invalidate]);
 
   useFrame((_, dt) => {
     const s = sun.current;
     const h = hemi.current;
-    const bg = scene.background;
-    if (!s || !h || !(bg instanceof THREE.Color)) return;
+    if (!s || !h) return;
     const k = first.current || reduced ? 1 : 1 - Math.exp(-dt * 2.5);
     first.current = false;
-    const far = Math.abs(s.intensity - goal.sunI) + s.position.distanceTo(goal.pos) * 0.05 + Math.abs(bg.r - goal.bg.r) + Math.abs(bg.b - goal.bg.b) + Math.abs(h.intensity - goal.hemi);
+    const far = Math.abs(s.intensity - goal.sunI) + s.position.distanceTo(goal.pos) * 0.05 + Math.abs(backdrop.top.r - goal.top.r) + Math.abs(backdrop.bottom.b - goal.bottom.b) + Math.abs(h.intensity - goal.hemi);
     s.color.lerp(goal.sun, k);
     s.intensity = lerp(s.intensity, goal.sunI, k);
     s.position.lerp(goal.pos, k);
     h.color.lerp(goal.sky, k);
     h.groundColor.lerp(goal.ground, k);
     h.intensity = lerp(h.intensity, goal.hemi, k);
-    bg.lerp(goal.bg, k);
+    backdrop.top.lerp(goal.top, k);
+    backdrop.bottom.lerp(goal.bottom, k);
+    const css = `linear-gradient(#${backdrop.top.getHexString()}, #${backdrop.bottom.getHexString()})`;
+    if (css !== backdrop.css) {
+      backdrop.css = css;
+      gl.domElement.style.background = css;
+    }
     if (far > 0.004) invalidate();
   });
 
@@ -606,9 +615,9 @@ const RoomNode = memo(function RoomNode({ room, data, palette, mats, layers, bar
     if (next === now && floorMat.userData.applied) return;
     floorMat.userData.level = next;
     floorMat.userData.applied = true;
-    floorMat.emissiveIntensity = next * 0.4;
+    floorMat.emissiveIntensity = next * 0.85;
     bulbMat.emissiveIntensity = next * 3.2;
-    if (lamp.current) lamp.current.intensity = next * 9;
+    if (lamp.current) lamp.current.intensity = next * 13;
     if (next !== level) invalidate();
   });
 
@@ -650,6 +659,7 @@ const RoomNode = memo(function RoomNode({ room, data, palette, mats, layers, bar
           <meshBasicMaterial color={tint.color} transparent opacity={tint.opacity} depthWrite={false} toneMapped={false} />
         </mesh>
       )}
+      {(selected || drop) && <Line points={outline(room, 0.16, 0.03)} color={palette.well} lineWidth={drop ? 8 : 6} toneMapped={false} transparent opacity={0.7} depthTest={false} renderOrder={6} />}
       {(selected || hovered || drop) && (
         <Line
           points={outline(room, 0.16, 0.03)}
@@ -915,14 +925,18 @@ function Heading({ spec, color, model, stage }: { spec: FigureSpec; color: strin
       end = stair ? (from.floor < to.floor ? stair.bottom : stair.top) : null;
     }
   }
+  const start = from ? slotAt(from, spec.index, spec.count) : null;
   useEffect(() => {
-    if (from && end) stage.anchors.set(`heading:${id}`, { x: (from.stand.x + end.x) / 2, y: 0.95, z: (from.stand.z + end.z) / 2, f: from.floor });
+    if (from && end && start) {
+      const t = 0.6 + 0.16 * Math.min(2, spec.index);
+      stage.anchors.set(`heading:${id}`, { x: lerp(start.x, end.x, t), y: 0.4 + 2 * t * (1 - t) * 0.84, z: lerp(start.z, end.z, t), f: from.floor });
+    }
     return () => {
       stage.anchors.delete(`heading:${id}`);
     };
   });
-  if (!from || !end) return null;
-  const a = slotAt(from, spec.index, spec.count);
+  if (!from || !end || !start) return null;
+  const a = start;
   return (
     <FloorGroup index={from.floor} stage={stage}>
       <QuadraticBezierLine start={[a.x, 0.06, a.z]} end={[end.x, 0.06, end.z]} mid={[(a.x + end.x) / 2, 0.9, (a.z + end.z) / 2]} color={color} lineWidth={2.4} dashed dashSize={0.2} gapSize={0.14} toneMapped={false} />
@@ -1064,6 +1078,24 @@ function Picker({ model, stage }: { model: HouseModel; stage: Stage }) {
   return null;
 }
 
+function DoorGlow({ model, rooms, floor, texture }: { model: HouseModel; rooms: Record<string, RoomLive>; floor: number; texture: THREE.Texture }) {
+  return (
+    <>
+      {Object.entries(model.doors).map(([key, door]) => {
+        if (door.f !== floor) return null;
+        const level = Math.max(...key.split("~").map((id) => rooms[id]?.light ?? 0));
+        if (level < 0.02) return null;
+        return (
+          <mesh key={key} position={[door.x, 0.016, door.z]} rotation-x={-Math.PI / 2}>
+            <planeGeometry args={[2.6, 2.6]} />
+            <meshBasicMaterial map={texture} color={WARM} transparent opacity={0.2 + level * 0.55} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+          </mesh>
+        );
+      })}
+    </>
+  );
+}
+
 function Ticker({ live }: { live: boolean }) {
   useFrame((state) => {
     if (live) state.invalidate();
@@ -1082,6 +1114,18 @@ export function Scene(props: SceneProps) {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => invalidate());
 
+  const glow = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const ctx = canvas.getContext("2d")!;
+    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(255,255,255,0.9)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(canvas);
+  }, []);
+  useEffect(() => () => glow.dispose(), [glow]);
   const tintColor = selectedPerson ? tokens.person(selectedPerson) : null;
   const animate = live && !bare;
 
@@ -1094,6 +1138,7 @@ export function Scene(props: SceneProps) {
         <FloorGroup key={floor} index={index} stage={stage}>
           <Walls walls={model.walls.filter((w) => w.floor === floor)} stage={stage} wall={mats.wall} cap={mats.cap} />
           {index === 0 && <Stairs model={model} material={mats.mass} stage={stage} />}
+          {layers.light && !bare && <DoorGlow model={model} rooms={rooms} floor={floor} texture={glow} />}
           {model.rooms
             .filter((r) => r.floor === floor)
             .map((room) => {
