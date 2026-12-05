@@ -63,7 +63,7 @@ All of them, with reasons, are in `DECISIONS.md` (coordinator first, then by are
 Details per area are in `BLOCKERS.md`. The gaps that are visible in a demo:
 
 - **Pose is not regressed from CSI.** Without MM-Fi the skeleton is a per-activity pose prior, hatched and labelled as such.
-- **Breathing is validated only on a modelled signal** added to real empty-room CSI (1.59 bpm mean error); on real recordings it is not reliable, and it only appears for a still person.
+- **Breathing is not reliable on real CSI**: 1.59 bpm on a modelled signal, but MAE 7.7 bpm (15.8% within 2 bpm) on held-out NIST breathing-manikin recordings with a reference rate; module `degraded`. Five NIST recordings with their reference rate are in the sample library so the view shows the miss; on a person it is unverified, and it only appears for a still person.
 - **NILM beyond kettle and fridge is weak**, and the kettle's on/off flag can lag or be blamed on the washer for a few seconds when the evening base load is high.
 - **Sound detection is modest** (macro-F1 0.48); fridge hum has too little data, the "failing fridge" score is experimental. The bundled sample clips are ones the model gets right, and the page says so.
 - **Savings with a gas boiler are small** (£0.63 on a £9.67 day) because only two loads and the heating can move; the heat-pump toggle shows the larger effect.

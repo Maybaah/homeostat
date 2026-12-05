@@ -33,7 +33,7 @@ Things the overnight run could not or was not allowed to finish. Area-level bloc
 ### CSI
 
 - MM-Fi obtained on the second pass (Drive quota reset): E04 subjects S31-S34, all 27 actions, wifi-csi + 3D keypoints. CSI -> pose model trained subject-disjoint (test S34): MPJPE 134.6 mm vs 124.2 mm for the mean training pose, so it does not beat a fixed pose on an unseen person. Runtime shows it for MM-Fi clips as regressed pose with that comparison in the source note (`csi.pose_mmfi`, degraded); other links keep the labelled pose prior. Details: `docs/blockers/csi.md`.
-- Breathing now has a real-CSI reference figure from NIST BreatheSmart v2 (held-out MAE 8.09 bpm, 15.5% within 2 bpm: weak), and the subject is a breathing manikin; human breathing error on real CSI is still unmeasured (the Edinburgh ESP32 + belt set needs an IEEE account).
+- Breathing on real CSI with a reference rate (NIST BreatheSmart manikin, 73 held-out recordings): MAE 7.7 bpm, 15.8% within 2 bpm; a phase-difference estimator looked good on dev (2.8 bpm) but not on held-out (9.6 bpm), so it is not shipped and `csi.breathing` is `degraded`. The subject is a manikin; on a person in a normal room the error is unmeasured.
 - Skipped for time: NIST clips in the sample library; live hardware-mode CSI inference from `/hardware/ingest/csi`; cross-dataset presence figure not written into a card.
 
 ### NILM
