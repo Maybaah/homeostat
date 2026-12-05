@@ -507,3 +507,29 @@ at the best non-degrading tempering factor); the card's `bestSubset` / `hybridMe
 comparison explicit. Heading-to top-1 (next room entered, every second within H s before a change): 10 s 0.866, 30 s
 0.835 (graph-uniform chance 0.482 / 0.552; motion model alone 0.427 / 0.504; habits alone 0.866 / 0.846). ETA median
 abs error 208 s.
+
+## Replay bundle (`frontend/public/replay/`)
+
+Rebuilt from real engine output by `uv run --project engine python tools/export-replay/export_replay.py` (headless
+engine, every plugin real, seeded `demo-day` from 06:30 for 24 h of twin time, eco 0.5 plan applied at the start).
+Format: `frontend/src/data/replay-format.ts`; every file is validated against the engine's pydantic models before it
+is written. Contents:
+
+| File | Shape | Notes |
+| --- | --- | --- |
+| `manifest.json` | `ReplayManifest` | `start` 2026-12-04T06:30, `durationS` 86400, `timeline` = 8 three-hour chunks, `rest` map below |
+| `snapshot.json` | `HomeState` | state at the start |
+| `timeline-00.json` ... `timeline-07.json` | `ReplayFrame[]` | sampled WS messages: `tick` every 300 s, `power.frame` 120 s, `flows` 300 s, `csi.window` 2 h, `intelligence` 1 h, `modules` 3 h; `comfort` changes merged per 180 s (latest decision per room and dimension); every `plan` and `audio.event`; `trace` up to 15 per module per hour (with `causes`) |
+| `market.json` | `MarketResponse` | `GET /energy/market` |
+| `plan-eco-0.json` ... `plan-eco-10.json` | `PlanResponse` | `GET /energy/plan?eco=0`, `0.1`, ..., `1` |
+
+Extra files, also listed in `manifest.rest` so `ReplayEngineClient.request` answers them without code changes:
+
+| `rest` key | File | Shape |
+| --- | --- | --- |
+| `POST /csi/infer {"activity":"<walk or family:activity>","room":"<room>"}` | `csi-<room>-<activity>.json` | `CsiInferResponse`, one per CSI room x activity (57) |
+| `GET /csi/samples` | `csi-samples.json` | `CsiSamplesResponse` (the activity list used for the lookups) |
+| `GET /modules` | `modules.json` | `ModulesResponse` (the module list with cards at the end of the day) |
+| `GET /comfort?room=<room>` | `comfort-<room>.json` | `ComfortResponse` with curves and ledger |
+| `GET /presence/card`, `/power/card`, `/audio/card`, `/fridge/card` | `presence-card.json`, `power-card.json`, `audio-card.json`, `fridge-card.json` | full model cards |
+| `GET /audio/classes`, `/energy/model`, `/twin/scenarios`, `/twin/schedule`, `/home/skills`, `/home/skills/catalog`, `/comfort/preferences` | `audio-classes.json`, `energy-model.json`, `twin-scenarios.json`, `twin-schedule.json`, `home-skills.json`, `home-skills-catalog.json`, `comfort-preferences.json` | the route's response |
