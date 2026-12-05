@@ -68,3 +68,26 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 | --- | ---: | --- |
 | `db_measurements_v2.1.0.csv.gz` | 3,033,632 | `9722be588ec3e779de21679513711e2d980138359a1b44bb9775e9499bc68380` |
 | `db_metadata.csv` | 226,093 | `af6770a2b469f079cd172bd6632d1ae726a3a663515126816ff6d2d8f51bfc10` |
+
+## ESC-50 (audio, owner: audio agent)
+
+- Source: https://github.com/karoldvl/ESC-50/archive/master.zip (official GitHub repo, K. J. Piczak 2015), downloaded 2026-12-05.
+- Licence: dataset as a whole CC BY-NC 3.0 (ESC-10 subset CC BY 3.0); per-clip Freesound licences (CC0 / CC BY / CC BY-NC) listed in `ESC-50-master/LICENSE`.
+- Size: 645,695,005 bytes zip, 2000 clips x 5 s, 44.1 kHz. SHA-256 `805afc618aff80eff0641d51311647871fead5807da68bb18e43a27db47a79ce`.
+- Path: `data/raw/esc50/ESC-50-master/`. Used for: home-event head training (folds 1-3 train, 4 val, 5 test), background mixing for augmentation (train folds only), 5-shot evaluation (fold 5).
+
+## FSD50K subset (audio, owner: audio agent)
+
+- Source: Zenodo record 4060432 (https://zenodo.org/records/4060432), Fonseca et al., FSD50K, IEEE/ACM TASLP 2022. Metadata (`FSD50K.ground_truth.zip`, `FSD50K.metadata.zip`, `FSD50K.doc.zip`) downloaded in full; audio members pulled individually from the split zip (`FSD50K.dev_audio.z01-.zip`, `FSD50K.eval_audio.z01-.zip`) with HTTP range requests by `ml/audio/fetch_fsd50k_subset.py`.
+- Licence: dataset CC BY 4.0; each clip keeps its Freesound licence (CC0, CC BY 3.0, CC BY-NC 3.0, Sampling+), recorded per clip in `data/raw/fsd50k/subset.csv` (`license`, `uploader`, `title`).
+- Size: 2582 clips (879 eval, 1703 dev), 1.97 GB, 21 minutes of downloading. SHA-256 of `subset.csv` (clip list) `129c43b00faca1e603ad512bf77676a58e15a623e68d9a6cdc729cece282f54a`; ground truth zip `db2396260a7b1fb06feb6ccac71685794fc89917d71c3a8d64a1de85c2cc0ebf`; metadata zip `9a738e032546f9a2c6e3d04566928d04a65fb79b422cc9d78bb781723537bd19`.
+- Selection: clips whose ground-truth labels map to the home-event classes (Water_tap_and_faucet, Sink, Bathtub, Fill, Pour, Drip, Boiling, Slam, Door, Thump_and_thud, Shatter, Alarm, Speech, household "other" labels) plus Freesound-tag matches for fridge, washing machine, kettle, smoke alarm and beep; capped per class, clips <= 2.6 MB.
+- Path: `data/raw/fsd50k/clips/{dev,eval}/<fname>.wav`. Demo clips derived from CC0 / CC BY eval clips are in `frontend/public/audio-samples/` with attribution in `LICENSES.md` there.
+
+## DESED, SINS (audio)
+
+- Not downloaded (see `docs/decisions/audio.md`): FSD50K + ESC-50 already covered every class within budget.
+
+## YAMNet weights (audio)
+
+- `https://storage.googleapis.com/audioset/yamnet.h5` and `yamnet_class_map.csv` from tensorflow/models (Apache 2.0), cached in `ml/audio/.cache/` (ignored); converted to `frontend/public/models/audio/yamnet.onnx`.
