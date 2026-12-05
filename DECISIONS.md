@@ -27,7 +27,7 @@ Taken during the unattended overnight run of 2026-12-05. One line each, with the
 ### Foundation
 
 - WS messages carry one named payload field and `modules` and `intelligence` messages were added: uniform shape for pydantic and TS narrowing, and the Processes view and the skills ladder need live updates without a full snapshot.
-- LoadProfileGenerator was not run, the twin uses an own activity-chain simulator labelled `synthetic`: pylpg drives the LPG Windows executable, which would mean executing downloaded code (SPEC 5 forbids it).
+- LoadProfileGenerator was not run, the twin uses an own activity-chain simulator labelled `synthetic`: pylpg drives the LPG Windows executable, which would mean executing downloaded code (SPEC 5 forbids it). A second pass looked for published LPG output to import instead and found none usable (household totals or unlicensed, no per-person actions); see `docs/blockers/foundation.md`.
 - Seven rooms and three housemates, Ava and Cleo share the bedroom and Ben sleeps in the study: the spec fixes 7 rooms but three housemates.
 - Twin physics (room temperature RC, daylight lux, humidity, noise, room power) is a simple labelled model feeding `synthetic` "twin sensor" inputs: energy may replace the thermal part later through a service.
 - Twin sounds are emitted only for kettle boil, door slams, washing done, leaks and falls: normal tap use emits water flow but no "running water" sound, so the leak alert is not triggered by every tap.

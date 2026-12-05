@@ -129,3 +129,11 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 NTU-Fi Human-ID (2.8 GB) was skipped. Total CSI download about 5.3 GB in about 5 minutes of transfer, plus about
 20 minutes of failed MM-Fi range requests. `.mat` files are read with `scipy.io.loadmat` (v5 only, object arrays
 dropped); no pickle is loaded anywhere. Prepared arrays: `data/raw/_csi_work/` (`ml/csi/prep_*.py`).
+
+## LoadProfileGenerator example results (twin, owner: foundation agent; not used)
+
+Downloaded 2026-12-05 while looking for a published LPG day; none of it drives the twin (see `docs/blockers/foundation.md`). Local path `data/raw/lpg/` (git-ignored), 18 MB.
+
+- `chr14/Results_CHH_13.zip`: https://www.loadprofilegenerator.de/results2/Results_CHH_13.zip, LPG 5.8.0 example result of CHR14 "3+ adults: couple both at work + senior at home", 2016, 1-minute household sum profiles (electricity, cold water, warm water). Licence: none stated for result files (the site's licence page covers the program: free use, link back to loadprofilegenerator.de). 9,077,124 bytes, sha256 `5f319009dcd4841f44ac911c9f0634834f45a177f3e8e0fcbb17ec591a09ed30`.
+- `chr14/CHR14_overview.pdf`: https://www.loadprofilegenerator.de/results2/Overview.CHR143adultsCouple.30-64years.bothatworkSeniorathome.pdf, report of the same run. 8,625,145 bytes, sha256 `e922c632495b56e39fee644747be07b457890ee06f2b6e598eddf904c5746891`.
+- `maintal/`: Zenodo 10513886 (CC BY 4.0), `example_output_data.zip` (HiSIM output for CHR01) 1,002,603 bytes, sha256 `593de5d50aac57534a700c904762a35192d1dcf76e05f456aab5f84b1af6de45`; `data_description.csv` sha256 `1053d1ccfb0f86b36d0db2ed4c3d9e660ec2ecf9f6aa7f85382945a5b424008b`; `HaushalteTemplates.csv` sha256 `0330a9201bc5661edaac72e2a429e3b19e5afeddff52284ae3ab6f97a6a647b1`.

@@ -14,7 +14,7 @@ Things the overnight run could not or was not allowed to finish. Area-level bloc
 
 ### Foundation
 
-- none recorded
+- LoadProfileGenerator day: no openly published LPG run with per-person actions or per-device profiles was found (LPG site results are household totals, the one per-device run on GitHub has no licence and no actions); the twin day stays the synthetic simulator. Searched sources, and the pylpg / LPG GUI recipe (CHR14, one Tuesday, 1-minute, actions + device exports, drop into `data/raw/lpg/run/`) are in `docs/blockers/foundation.md`.
 
 ### Presence
 

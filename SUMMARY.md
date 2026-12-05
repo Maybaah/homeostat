@@ -54,7 +54,7 @@ All of them, with reasons, are in `DECISIONS.md` (coordinator first, then by are
 - One product instead of three demos, working name Homeostat.
 - A Python engine next to the Cloudflare Worker; the Worker keeps only the Gemini routes and is optional at runtime.
 - The page works without a Gemini key (local chat parser, local fridge recognition).
-- LoadProfileGenerator was not used: it means running a downloaded Windows executable. The twin day comes from an own seeded simulator, labelled synthetic.
+- LoadProfileGenerator was not used: it means running a downloaded Windows executable, and no published LPG run with per-person actions under an open licence could be found to import. The twin day comes from an own seeded simulator, labelled synthetic.
 - UK-DALE came from Hugging Face mirrors (official servers failed, REFIT is behind a bot check). MM-Fi could not be downloaded (Google Drive quota), DESED and SINS were skipped for time.
 - Light theme exists; dark is the default.
 
