@@ -2,6 +2,7 @@ import type { Edge, OutputKind, Person, Room, RoomOutput } from "@hackathon418/s
 import { BellRing, Blinds, Fan, Heater, Lightbulb, Plug, Speaker, Tv, type LucideIcon } from "lucide-react";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useAllDynamics, useAllIntelligence, useBeliefs, useEdges, useOutputs, usePeople, useRooms, useTruth } from "@/data";
+import { useTheme } from "@/design/theme";
 import { personColor } from "@/design/tokens";
 import {
   center,
@@ -219,12 +220,14 @@ type RoomShapeProps = {
   outputs: RoomOutput[];
   selected: boolean;
   target: boolean;
+  occupied: boolean;
+  lightTheme: boolean;
   tint: string | null;
   prob: number | null;
   onSelect: (id: string) => void;
 };
 
-const RoomShape = memo(function RoomShape({ room, box, rx, t, rem, light, tempC, iq, outputs, selected, target, tint, prob, onSelect }: RoomShapeProps) {
+const RoomShape = memo(function RoomShape({ room, box, rx, t, rem, light, tempC, iq, outputs, selected, target, occupied, lightTheme, tint, prob, onSelect }: RoomShapeProps) {
   const cx = box.x + box.w / 2;
   const nameY = box.y + lerp(1.45 * rem, box.h * 0.33, t);
   const subY = lerp(nameY + 1.2 * rem, box.y + box.h + 1.15 * rem, t);
@@ -248,7 +251,7 @@ const RoomShape = memo(function RoomShape({ room, box, rx, t, rem, light, tempC,
       {tint ? (
         <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={rx} fill={tint} fillOpacity={Math.min(0.7, (prob ?? 0) * 0.7)} />
       ) : (
-        <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={rx} fill="var(--ink)" fillOpacity={light > 0 ? 0.07 + light * 0.3 : 0} />
+        <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={rx} fill="var(--ink)" fillOpacity={lightTheme ? (light > 0 ? 0 : 0.14) : light > 0 ? 0.17 + light * 0.25 : 0} data-lit={light > 0} />
       )}
       <rect
         x={box.x}
@@ -257,11 +260,11 @@ const RoomShape = memo(function RoomShape({ room, box, rx, t, rem, light, tempC,
         height={box.h}
         rx={rx}
         fill="none"
-        stroke={selected || target ? "var(--ink)" : "var(--line-strong)"}
-        strokeWidth={selected || target ? 2.5 : 1}
+        stroke={selected || target ? "var(--ink)" : occupied ? "var(--ink-2)" : "var(--line-strong)"}
+        strokeWidth={selected || target ? 3 : occupied ? 1.75 : 1}
         strokeDasharray={target && !selected ? "6 5" : undefined}
       />
-      <text x={cx} y={nameY} textAnchor="middle" className={narrow ? "text-meta font-semibold select-none" : "text-label font-semibold select-none"} fill="var(--ink)">
+      <text x={cx} y={nameY} textAnchor="middle" className={narrow ? "text-meta font-semibold select-none" : "text-label font-semibold select-none"} fill={occupied || selected || light > 0 ? "var(--ink)" : "var(--ink-2)"}>
         {room.name}
       </text>
       <text x={cx} y={subY} textAnchor="middle" className="readout text-meta select-none" fill="var(--ink-2)">
@@ -328,6 +331,7 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
   const t = useMorph(graph ? 1 : 0);
   const morphing = t > 0.001 && t < 0.999;
   const [dragOver, setDragOver] = useState<string | null>(null);
+  const lightTheme = useTheme((state) => state.theme) === "light";
 
   const key = structureKey(rooms, edges);
   const layout: HouseLayout | null = useMemo(
@@ -424,15 +428,19 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
     const dir = { x: (endCenter.x - last.x) / dist, y: (endCenter.y - last.y) / dist };
     const reach = Math.min(dist, lerp(1.5 * rem, 0.4 * rem, t));
     const end = { x: last.x + dir.x * reach, y: last.y + dir.y * reach };
-    const inside = { x: end.x + dir.x * 1.5 * rem, y: end.y + dir.y * 1.5 * rem };
     const first = via[0] ?? from;
+    const lead = via[0] ?? end;
+    const fromBox = roomBox(layout, belief.room, t)!;
+    const below = { x: from.x, y: from.y + markerR + 1.05 * rem };
+    const near = below.y + 0.75 * rem < fromBox.y + fromBox.h - 2 * rem ? below : lead;
     const along = { x: (first.x + last.x) / 2, y: (first.y + last.y) / 2 };
-    return [{ person, heading, points: [from, ...via, end], label: lerpPt(inside, along, t), vertical: Math.abs(dir.y) > Math.abs(dir.x), key: `${belief.room}>${heading.room}` }];
+    return [{ person, heading, points: [from, ...via, end], near, along, vertical: Math.abs(dir.y) > Math.abs(dir.x), key: `${belief.room}>${heading.room}` }];
   });
   const arrowLabels = Object.values(
-    arrows.reduce<Record<string, { key: string; label: Pt; vertical: boolean; people: Person[]; prob: number; etaS: number }>>((groups, arrow) => {
-      const group = (groups[arrow.key] ??= { key: arrow.key, label: arrow.label, vertical: arrow.vertical, people: [], prob: arrow.heading.prob, etaS: arrow.heading.etaS });
+    arrows.reduce<Record<string, { key: string; near: Pt; along: Pt; vertical: boolean; people: Person[]; prob: number; etaS: number }>>((groups, arrow) => {
+      const group = (groups[arrow.key] ??= { key: arrow.key, near: arrow.near, along: arrow.along, vertical: arrow.vertical, people: [], prob: arrow.heading.prob, etaS: arrow.heading.etaS });
       group.people.push(arrow.person);
+      group.near = { x: group.near.x + (arrow.near.x - group.near.x) / group.people.length, y: arrow.near.y };
       if (arrow.person.id === selectedPerson || group.people.length === 1) {
         group.prob = arrow.heading.prob;
         group.etaS = arrow.heading.etaS;
@@ -478,6 +486,8 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
               outputs={outputsByRoom[room.id] ?? []}
               selected={selectedRoom === room.id}
               target={dragOver === room.id}
+              occupied={(believedIn[room.id]?.length ?? 0) > 0}
+              lightTheme={lightTheme}
               tint={selected ? personColor(selected) : null}
               prob={prob}
               onSelect={onSelectRoom}
@@ -557,10 +567,13 @@ export function HouseCanvas({ graph, selectedRoom, selectedPerson, canMove, onSe
           const dots = group.people.length * 0.8 * rem;
           const text = `${Math.round(group.prob * 100)}% in ${formatEta(group.etaS)}`;
           const width = dots + (text.length * 0.5 + 1.1) * rem;
+          const side = width / 2 + 0.7 * rem;
+          const inGraph = { x: group.along.x - (group.vertical ? side : 0), y: group.along.y - (group.vertical ? 0 : 1.5 * rem) };
+          const at = lerpPt(group.near, inGraph, t);
           return (
             <g
               key={group.key}
-              transform={`translate(${Math.min(size.w - width / 2 - 4, Math.max(width / 2 + 4, group.label.x - (group.vertical ? t * (width / 2 + 0.7 * rem) : 0)))} ${group.label.y - (group.vertical ? 0 : t * 1.5 * rem)})`}
+              transform={`translate(${Math.min(size.w - width / 2 - 4, Math.max(width / 2 + 4, at.x))} ${at.y})`}
               pointerEvents="none"
               data-heading-label={group.key}
             >

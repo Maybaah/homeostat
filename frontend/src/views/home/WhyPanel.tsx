@@ -84,9 +84,9 @@ export function WhyPanel({ room }: { room: Room }) {
                   <StageMark stage={event.stage} />
                   <SourceBadge source={event.source} size="dot" />
                 </span>
-                <span className="line-clamp-2 text-label leading-tight text-ink">{event.title}</span>
+                <span className="line-clamp-3 text-label leading-tight text-ink">{event.title}</span>
                 <span className="readout truncate text-meta text-ink-3">
-                  {formatClock(event.t)} {event.module}
+                  {formatClock(event.t)} {event.module.split(".")[0]}
                 </span>
               </button>
             </li>

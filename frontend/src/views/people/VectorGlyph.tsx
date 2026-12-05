@@ -14,7 +14,7 @@ export function VectorGlyph({ values, before, color, label, className }: VectorG
   const gap = 3;
   const half = 22;
   const width = n * bar + (n - 1) * gap;
-  const scale = Math.max(1, ...values.map(Math.abs), ...(before ?? []).map(Math.abs));
+  const scale = Math.max(0.25, ...values.map(Math.abs), ...(before ?? []).map(Math.abs));
   const h = (v: number): number => Math.max(1.5, (Math.abs(v) / scale) * (half - 2));
   return (
     <svg viewBox={`0 ${-half} ${width} ${half * 2}`} className={cn("shrink-0", className)} role="img" aria-label={label}>

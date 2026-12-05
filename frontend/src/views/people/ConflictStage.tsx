@@ -58,7 +58,7 @@ function Chart({ decision, people, ghost }: { decision: ComfortDecisionDetail; p
   }, [decision.dimension, decision.curves, decision.target, decision.measured, stakes]);
 
   const { w, h, rem } = size;
-  const m = { l: 3 * rem, r: 1.25 * rem, t: 2.6 * rem, b: 4.3 * rem };
+  const m = { l: 3 * rem, r: 1.25 * rem, t: 2.6 * rem, b: 5.2 * rem };
   const pw = Math.max(10, w - m.l - m.r);
   const ph = Math.max(10, h - m.t - m.b);
   const cost = (s: PersonComfort, x: number, ideal = shown[s.person] ?? s.ideal): number => (s.weight * Math.abs(x - ideal)) / Math.max(1e-6, s.tolerance);
@@ -139,6 +139,9 @@ function Chart({ decision, people, ghost }: { decision: ComfortDecisionDetail; p
             dominantBaseline="hanging"
             className="readout text-label font-semibold"
             fill="var(--ink)"
+            stroke="var(--well)"
+            strokeWidth={5}
+            paintOrder="stroke"
           >
             {`target ${formatTarget(target, unit)}`}
           </text>
@@ -149,7 +152,7 @@ function Chart({ decision, people, ghost }: { decision: ComfortDecisionDetail; p
           {decision.measured != null && decision.measured >= lo && decision.measured <= hi && (
             <g transform={`translate(${X(decision.measured)} ${Y(0)})`} data-measured>
               <path d="M0 -7L7 0L0 7L-7 0Z" fill="var(--well)" stroke="var(--chart-truth)" strokeWidth={2} />
-              <text y={-0.95 * rem} textAnchor="middle" className="readout text-meta" fill="var(--ink-2)">
+              <text y={-0.95 * rem} textAnchor="middle" className="readout text-meta" fill="var(--ink)" stroke="var(--well)" strokeWidth={5} paintOrder="stroke">
                 {`now ${formatTarget(decision.measured, unit)}`}
               </text>
             </g>
@@ -176,6 +179,11 @@ function Chart({ decision, people, ghost }: { decision: ComfortDecisionDetail; p
               </g>
             );
           })}
+          {stakes.some((st) => st.contextShift && Math.abs(st.contextShift.delta) >= 0.05) && (
+            <text x={m.l + pw} y={h - 0.35 * rem} textAnchor="end" className="text-meta" fill="var(--chart-axis)">
+              ring = usual ideal, disc = ideal in today's context
+            </text>
+          )}
           {hover !== null && <line x1={X(hover)} x2={X(hover)} y1={m.t} y2={m.t + ph} stroke="var(--ink-3)" strokeWidth={1} />}
         </svg>
       )}
@@ -221,7 +229,7 @@ function Ledger({ decision, people }: { decision: ComfortDecisionDetail; people:
                 <div className="absolute inset-y-0 rounded-[2px]" style={{ background: personColor(person), left: balance >= 0 ? "50%" : `${50 - share}%`, width: `${Math.max(1, share)}%` }} />
                 <div className="absolute -inset-y-1 left-1/2 w-px bg-ink-3" />
               </div>
-              <span className="readout w-[4.4rem] shrink-0 text-right text-meta text-ink">{weight !== undefined ? `weight ${weight.toFixed(2)}` : ""}</span>
+              <span className="readout shrink-0 text-right text-meta whitespace-nowrap text-ink">{weight !== undefined ? `weight ${weight.toFixed(2)}` : ""}</span>
             </li>
           );
         })}

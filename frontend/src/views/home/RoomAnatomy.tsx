@@ -19,7 +19,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -76,7 +76,6 @@ const OUTPUTS: (Candidate & { kind: OutputKind })[] = [
   { kind: "fan", label: "Fan", tokens: ["out:fan"] },
 ];
 
-const ROW_REM = 2.3;
 
 function inputTokens(input: RoomInput, methods: Record<SensingMethod, boolean> | null): string[] {
   const tokens = [`in:${input.kind}`];
@@ -93,8 +92,8 @@ function formatValue(input: RoomInput): string {
 }
 
 function formatOutput(output: RoomOutput): string {
-  if (!output.on) return output.kind === "heating" && output.target !== undefined ? `off, set back to ${output.target.toFixed(0)}°C` : "off";
-  if (output.kind === "heating" && output.target !== undefined) return `heating to ${output.target.toFixed(1)}°C`;
+  if (!output.on) return output.kind === "heating" && output.target !== undefined ? `off, holds ${output.target.toFixed(0)}°C` : "off";
+  if (output.kind === "heating" && output.target !== undefined) return `on, to ${output.target.toFixed(1)}°C`;
   if (output.level !== undefined && output.kind !== "alert") return `on at ${Math.round(output.level * 100)}%`;
   return "on";
 }
@@ -126,6 +125,7 @@ function AddMenu({
   catalog,
   present,
   disabled,
+  next = false,
   onAdd,
 }: {
   label: string;
@@ -134,11 +134,12 @@ function AddMenu({
   catalog: SkillDefinition[] | null;
   present: Set<string>;
   disabled: string | null;
+  next?: boolean;
   onAdd: (kind: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = (
-    <Button size="sm" disabled={disabled !== null || candidates.length === 0} data-tour={tour}>
+    <Button size="sm" variant={next ? "primary" : "outline"} disabled={disabled !== null || candidates.length === 0} data-tour={tour} data-next={next || undefined}>
       <Plus className="size-4" />
       {label}
     </Button>
@@ -177,41 +178,49 @@ function AddMenu({
   );
 }
 
-function Links({ rows, links, active }: { rows: number; links: { from: number; to: number; live: boolean; hot: boolean }[]; active: boolean }) {
-  const h = Math.max(1, rows) * 10;
+type LinkSpec = { from: number; to: number; live: boolean; hot: boolean };
+
+function Links({ from, to, height, links, active }: { from: number[]; to: number[]; height: number; links: LinkSpec[]; active: boolean }) {
   return (
-    <svg viewBox={`0 0 10 ${h}`} preserveAspectRatio="none" className="h-full w-full" style={{ height: `${Math.max(1, rows) * ROW_REM}rem` }} aria-hidden>
-      {links.map((link) => {
-        const y0 = (link.from + 0.5) * 10;
-        const y1 = (link.to + 0.5) * 10;
-        return (
-          <path
-            key={`${link.from}-${link.to}`}
-            d={`M0 ${y0}C5 ${y0} 5 ${y1} 10 ${y1}`}
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-            stroke={link.hot ? "var(--ink)" : link.live ? "var(--ink-3)" : "var(--line-strong)"}
-            strokeWidth={link.hot ? 2 : 1}
-            strokeDasharray={link.live ? undefined : "3 3"}
-            opacity={link.hot ? 1 : active ? 0.18 : link.live ? 0.45 : 0.6}
-          />
-        );
-      })}
-    </svg>
+    <div className="relative" aria-hidden>
+      <svg viewBox={`0 0 10 ${Math.max(1, height)}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        {[...links]
+          .sort((a, b) => Number(a.hot) - Number(b.hot))
+          .map((link) => {
+            const y0 = from[link.from];
+            const y1 = to[link.to];
+            if (y0 === undefined || y1 === undefined) return null;
+            return (
+              <path
+                key={`${link.from}-${link.to}`}
+                d={`M0 ${y0}C5 ${y0} 5 ${y1} 10 ${y1}`}
+                fill="none"
+                vectorEffect="non-scaling-stroke"
+                stroke={link.hot ? "var(--ink)" : "var(--ink-3)"}
+                strokeWidth={link.hot ? 2 : 1}
+                strokeDasharray={link.live ? undefined : "2 4"}
+                opacity={link.hot ? 1 : active ? 0.12 : 0.26}
+              />
+            );
+          })}
+      </svg>
+    </div>
   );
 }
 
-function Row({ children, hot, fresh, onHover, className }: { children: ReactNode; hot?: boolean; fresh?: boolean; onHover: (on: boolean) => void; className?: string }) {
+function Row({ children, hot, fresh, onHover }: { children: ReactNode; hot?: boolean; fresh?: boolean; onHover: (on: boolean) => void }) {
   return (
     <li
+      data-row
+      tabIndex={0}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
+      onFocus={() => onHover(true)}
+      onBlur={() => onHover(false)}
       className={cn(
-        "group flex min-w-0 items-center gap-2 border-l-2 px-2 transition-colors duration-500 ease-instrument",
+        "group flex min-h-[1.95rem] min-w-0 items-center gap-2 border-l-2 px-2 py-[0.15rem] outline-none transition-colors duration-500 ease-instrument",
         fresh ? "border-ink bg-raised" : hot ? "border-ink-2 bg-hover" : "border-transparent",
-        className,
       )}
-      style={{ height: `${ROW_REM}rem` }}
     >
       {children}
     </li>
@@ -267,7 +276,13 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
   const [hover, setHover] = useState<{ col: "in" | "skill" | "out"; id: string } | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const [delta, setDelta] = useState<number | null>(null);
+  const burstBase = useRef<number | null>(null);
+  const burstTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(burstTimer.current), []);
   const baseline = useRef<{ room: string; unlocked: Set<string>; iq: number; loaded: boolean } | null>(null);
+
+  const grid = useRef<HTMLDivElement>(null);
+  const [ys, setYs] = useState<{ in: number[]; skill: number[]; out: number[]; h: number }>({ in: [], skill: [], out: [], h: 0 });
 
   const skills: Skill[] = intelligence?.skills ?? [];
   const iq = intelligence?.iq ?? 0;
@@ -278,6 +293,8 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
     const prev = baseline.current;
     baseline.current = { room: room.id, unlocked: now, iq, loaded: intelligence !== undefined };
     if (!prev || prev.room !== room.id || !prev.loaded) {
+      clearTimeout(burstTimer.current);
+      burstBase.current = null;
       setFresh(new Set());
       setDelta(null);
       return;
@@ -285,15 +302,37 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
     const gained = [...now].filter((id) => !prev.unlocked.has(id));
     const lost = [...prev.unlocked].some((id) => !now.has(id));
     if (gained.length === 0 && !lost) return;
-    setFresh(new Set(gained));
-    setDelta(iq - prev.iq);
-    const timer = setTimeout(() => {
+    burstBase.current ??= prev.iq;
+    setFresh((current) => new Set([...current].filter((id) => now.has(id)).concat(gained)));
+    setDelta(iq - burstBase.current);
+    clearTimeout(burstTimer.current);
+    burstTimer.current = setTimeout(() => {
+      burstBase.current = null;
       setFresh(new Set());
       setDelta(null);
-    }, 5000);
-    return () => clearTimeout(timer);
+    }, 6000);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.id, unlockedKey]);
+
+  const layoutKey = `${inputs.map((i) => i.id).join()}|${outputs.map((o) => `${o.id}${o.on}`).join()}|${skills.map((k) => `${k.id}${k.unlocked}${k.active}${k.missing.length}`).join()}|${[...fresh].join()}`;
+  useLayoutEffect(() => {
+    const el = grid.current;
+    if (!el) return;
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      const read = (col: string): number[] =>
+        [...el.querySelectorAll<HTMLElement>(`[data-col="${col}"] > li[data-row]`)].map((li) => {
+          const r = li.getBoundingClientRect();
+          return Math.round(r.top - box.top + r.height / 2);
+        });
+      const next = { in: read("in"), skill: read("skill"), out: read("out"), h: Math.round(box.height) };
+      setYs((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [layoutKey]);
 
   const present = useMemo(() => {
     const tokens = new Set<string>();
@@ -311,7 +350,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
   }, [catalog]);
 
   const isHot = (kind: "in" | "skill" | "out", inputIndex: number, skillIndex: number, outputIndex: number): boolean => {
-    if (!hover) return false;
+    if (!hover) return fresh.has(skills[skillIndex]?.id ?? "");
     if (hover.col === "skill") return skills[skillIndex]?.id === hover.id;
     if (hover.col === "in") return kind !== "out" && inputs[inputIndex]?.id === hover.id;
     return kind !== "in" && outputs[outputIndex]?.id === hover.id;
@@ -334,7 +373,7 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
   const hotSkills = new Set([...inLinks.filter((l) => l.hot).map((l) => skills[l.to].id), ...outLinks.filter((l) => l.hot).map((l) => skills[l.from].id)]);
   const hotOutputs = new Set(outLinks.filter((l) => l.hot).map((l) => outputs[l.to].id));
 
-  const rowCount = Math.max(inputs.length, skills.length, outputs.length, 1);
+  const hasPresence = ["method:ble", "method:thermal", "method:motion", "method:csi"].some((token) => present.has(token));
   const have = (kind: string, list: { kind: string }[]): boolean => list.some((item) => item.kind === kind);
   const blocked = canEdit ? null : REPLAY_REASON;
   const myEdges: { edge: Edge; other: Room | undefined }[] = edges
@@ -439,25 +478,31 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
         </Popover>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_1.75rem_minmax(0,1.5fr)_1.75rem_minmax(0,0.9fr)] items-center gap-y-2 border-t border-line-soft px-3 pt-2.5 pb-1.5">
+      <div className="grid grid-cols-[minmax(0,1.05fr)_1.75rem_minmax(0,1.45fr)_1.75rem_minmax(0,1fr)] items-center gap-y-2 border-t border-line-soft px-3 pt-2.5 pb-1.5">
         <div className="flex items-center gap-1.5 pl-2">
-          <AddMenu label="Sensing" tour="home-add-sensing" candidates={SENSING.filter((c) => !have(c.kind, inputs))} catalog={catalog} present={present} disabled={blocked} onAdd={addInput} />
+          <AddMenu label="Sensing" tour="home-add-sensing" candidates={SENSING.filter((c) => !have(c.kind, inputs))} catalog={catalog} present={present} disabled={blocked} next={!hasPresence} onAdd={addInput} />
           <AddMenu label="Input" tour="home-add-input" candidates={PLAIN_INPUTS.filter((c) => !have(c.kind, inputs))} catalog={catalog} present={present} disabled={blocked} onAdd={addInput} />
         </div>
         <span />
-        <p className="pl-2 text-label font-semibold text-ink">Skills this unlocks</p>
+        <p className="flex items-baseline justify-between gap-2 pr-2 pl-2 text-label font-semibold text-ink">
+          Skills this unlocks
+          <span className="flex items-center gap-1.5 text-meta font-normal text-ink-2">
+            <span className="size-2 rounded-[1px] bg-ink" aria-hidden />
+            running now
+          </span>
+        </p>
         <span />
         <div className="pl-2">
-          <AddMenu label="Output" tour="home-add-output" candidates={OUTPUTS.filter((c) => !have(c.kind, outputs))} catalog={catalog} present={present} disabled={blocked} onAdd={addOutput} />
+          <AddMenu label="Output" tour="home-add-output" candidates={OUTPUTS.filter((c) => !have(c.kind, outputs))} catalog={catalog} present={present} disabled={blocked} next={hasPresence && outputs.length === 0} onAdd={addOutput} />
         </div>
       </div>
 
       <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto px-3 pb-3">
-        <div className="grid grid-cols-[minmax(0,1fr)_1.75rem_minmax(0,1.5fr)_1.75rem_minmax(0,0.9fr)]" style={{ minHeight: `${rowCount * ROW_REM}rem` }}>
-          <ul data-tour="home-inputs">
+        <div ref={grid} className="grid grid-cols-[minmax(0,1.05fr)_1.75rem_minmax(0,1.45fr)_1.75rem_minmax(0,1fr)]">
+          <ul data-tour="home-inputs" data-col="in">
             {inputs.length === 0 && (
-              <li className="px-2 py-2 text-label text-ink-2" style={{ minHeight: `${ROW_REM * 2}rem` }}>
-                No inputs. This room senses nothing, so nothing in it reacts.
+              <li className="px-2 py-2 text-label text-ink-2">
+                <span className="font-semibold text-ink">Start here.</span> This room senses nothing, so nothing in it reacts. Add a sensing method and watch which skills unlock.
               </li>
             )}
             {inputs.map((input) => {
@@ -467,8 +512,8 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
                 <Row key={input.id} hot={hotInputs.has(input.id)} onHover={(on) => setHover(on ? { col: "in", id: input.id } : null)}>
                   <Icon className={cn("size-4 shrink-0", off ? "text-ink-3" : "text-ink")} aria-hidden />
                   <span className="min-w-0 flex-1 leading-tight">
-                    <span className={cn("block truncate text-label", off ? "text-ink-3 line-through" : "text-ink")}>{input.label}</span>
-                    <span className="readout block truncate text-meta text-ink-2">{off ? "method switched off" : formatValue(input)}</span>
+                    <span className={cn("block text-label leading-tight", off ? "text-ink-3 line-through" : "text-ink")}>{input.label}</span>
+                    <span className="readout block text-meta leading-tight text-ink-2">{off ? "method switched off" : formatValue(input)}</span>
                   </span>
                   {!sharedSource && <SourceBadge source={input.source} size="dot" />}
                   <button
@@ -485,8 +530,8 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
               );
             })}
           </ul>
-          <Links rows={rowCount} links={inLinks} active={hover !== null} />
-          <ul data-tour="home-skills">
+          <Links from={ys.in} to={ys.skill} height={ys.h} links={inLinks} active={hover !== null || fresh.size > 0} />
+          <ul data-tour="home-skills" data-col="skill">
             {skills.map((skill) => (
               <Row key={skill.id} hot={hotSkills.has(skill.id)} fresh={fresh.has(skill.id)} onHover={(on) => setHover(on ? { col: "skill", id: skill.id } : null)}>
                 <span
@@ -496,20 +541,23 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
                   {skill.unlocked ? <Check className="size-4" strokeWidth={3} /> : <Lock className="size-3.5" />}
                 </span>
                 <span className="min-w-0 flex-1 leading-tight" data-skill={skill.id} data-unlocked={skill.unlocked} title={skill.description}>
-                  <span className={cn("block truncate text-label", skill.unlocked ? "font-medium text-ink" : "text-ink-2")}>{skill.label}</span>
-                  <span className={cn("block truncate text-meta", skill.unlocked ? "text-ink-2" : "text-ink-3")} title={skill.missing.join(", ")}>
-                    {fresh.has(skill.id) ? "Just unlocked" : skill.unlocked ? (skill.active ? "Running now" : "Ready") : `Needs ${skill.missing.map(shortNeed).join(" + ")}`}
-                  </span>
+                  <span className={cn("block text-label leading-tight", skill.unlocked ? "font-medium text-ink" : "text-ink-2")}>{skill.label}</span>
+                  {(!skill.unlocked || fresh.has(skill.id)) && (
+                    <span className={cn("block text-meta leading-tight", skill.unlocked ? "text-ink" : "text-ink-3")} title={skill.missing.join(", ")}>
+                      {skill.unlocked ? "Just unlocked" : `Needs ${skill.missing.map(shortNeed).join(" + ")}`}
+                    </span>
+                  )}
                 </span>
-                {skill.active && skill.unlocked && <span className="size-2 shrink-0 rounded-[1px] bg-ink" aria-hidden />}
+                {skill.active && skill.unlocked && <span className="size-2 shrink-0 rounded-[1px] bg-ink" role="img" aria-label="running now" />}
               </Row>
             ))}
           </ul>
-          <Links rows={rowCount} links={outLinks} active={hover !== null} />
-          <ul data-tour="home-outputs">
+          <Links from={ys.skill} to={ys.out} height={ys.h} links={outLinks} active={hover !== null || fresh.size > 0} />
+          <ul data-tour="home-outputs" data-col="out">
             {outputs.length === 0 && (
-              <li className="px-2 py-2 text-label text-ink-2" style={{ minHeight: `${ROW_REM * 2}rem` }}>
-                No outputs. There is nothing here the home can switch.
+              <li className="px-2 py-2 text-label text-ink-2">
+                {hasPresence ? <span className="font-semibold text-ink">Next: </span> : null}
+                Nothing here for the home to switch. Add an output, such as a light.
               </li>
             )}
             {outputs.map((output) => {
@@ -518,8 +566,8 @@ export function RoomAnatomy({ room, onRemoved }: { room: Room; onRemoved: () => 
                 <Row key={output.id} hot={hotOutputs.has(output.id)} onHover={(on) => setHover(on ? { col: "out", id: output.id } : null)}>
                   <Icon className={cn("size-4 shrink-0", output.on ? "text-ink" : "text-ink-3")} strokeWidth={output.on ? 2.4 : 1.6} aria-hidden />
                   <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block truncate text-label text-ink">{output.label}</span>
-                    <span className={cn("readout block truncate text-meta", output.on ? "text-ink" : "text-ink-3")}>
+                    <span className="block text-label leading-tight text-ink">{output.label}</span>
+                    <span className={cn("readout block text-meta leading-tight", output.on ? "text-ink" : "text-ink-3")}>
                       {formatOutput(output)}
                       {output.mode === "manual" ? ", manual" : ""}
                     </span>

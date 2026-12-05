@@ -45,10 +45,12 @@ export function PersonCard({ person, roomName, source, previousLatent, onChanged
           </p>
         </div>
         <div className="flex flex-col items-end" title="The preference vector the comfort model learns for this person">
-          <VectorGlyph values={person.prefs.latent} before={previousLatent} color={personColor(person)} label={`${person.name}'s preference vector`} className="h-11 w-auto" />
+          <VectorGlyph values={person.prefs.latent} before={previousLatent} color={personColor(person)} label={`${person.name}'s preference vector`} className="h-12 w-auto" />
           <span className="text-meta text-ink-3">preference vector</span>
         </div>
       </header>
+
+      {person.traits?.[0] && <p className="text-label text-ink-2">{person.traits.slice(0, 2).join(", ")}</p>}
 
       <div className="flex items-end justify-between gap-3">
         <Pref label="Likes" value={person.prefs.summary.tempC.toFixed(1)} unit="°C" />
@@ -65,13 +67,12 @@ export function PersonCard({ person, roomName, source, previousLatent, onChanged
       </div>
 
       <div className="flex items-center gap-2" data-tour={`people-clothing-${person.id}`} title={canEdit ? undefined : REPLAY_REASON}>
-        <span className="shrink-0 text-meta text-ink-2">Wearing</span>
         <ToggleGroup
           type="single"
           value={person.clothing.label}
           disabled={!canEdit}
           aria-label={`What ${person.name} is wearing`}
-          className="h-9 min-w-0 flex-1 justify-between px-1"
+          className="h-9 min-w-0 flex-1 justify-between px-1.5 whitespace-nowrap"
           onValueChange={(label) => {
             const next = options.find((c) => c.label === label);
             if (next) void run(() => engine.patch(`/people/${person.id}`, { clothing: { label: next.label, clo: next.clo } })).then(onChanged);
@@ -83,7 +84,7 @@ export function PersonCard({ person, roomName, source, previousLatent, onChanged
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <span className="readout w-[4.2rem] shrink-0 text-right text-label text-ink">{person.clothing.clo.toFixed(2)} clo</span>
+        <span className="readout shrink-0 text-right text-label whitespace-nowrap text-ink">{person.clothing.clo.toFixed(2)} clo</span>
       </div>
       {error && (
         <p role="alert" className="text-meta text-crit">

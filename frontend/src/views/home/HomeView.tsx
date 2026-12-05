@@ -184,14 +184,17 @@ export function HomeView() {
   const selectPerson = useCallback((id: string) => setPersonId((current) => (current === id ? null : id)), []);
   const sensing = inputs.some((i) => i.method === "ble" || i.method === "thermal" || i.method === "motion" || i.method === "csi");
   const selected = people.find((p) => p.id === personId);
+  const mistaken = people.find((p) => truth[p.id] && beliefs[p.id] && beliefs[p.id].room !== "unknown" && truth[p.id].room !== beliefs[p.id].room);
   const hint = error
     ? `The engine refused: ${error}`
     : (notice ??
       (!sensing
         ? "No sensors anywhere: nobody is located and nothing reacts. Pick a room and add a sensing method."
-        : canMove
-          ? "Drag a person into a room. Pick a person to see where the home thinks they are."
-          : "A recording is playing. Start the engine to drag people between rooms."));
+        : mistaken
+          ? `The home has ${mistaken.name} ${beliefs[mistaken.id].room === "away" ? "out of the house" : `in the ${roomName(beliefs[mistaken.id].room).toLowerCase()}`}, the twin says ${truth[mistaken.id].room === "away" ? "out of the house" : `the ${roomName(truth[mistaken.id].room).toLowerCase()}`}.`
+          : canMove
+            ? "Drag a person into a room. Pick a person to see where the home thinks they are."
+            : "A recording is playing. Start the engine to drag people between rooms."));
 
   if (rooms.length === 0 || !room) {
     return (
@@ -204,7 +207,7 @@ export function HomeView() {
   return (
     <ViewFrame
       view="home"
-      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] gap-3"
+      className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-3"
       actions={
         <>
           <ToggleGroup type="single" value={graph ? "graph" : "plan"} onValueChange={(v) => v && setGraph(v === "graph")} aria-label="Show the house as" data-tour="home-morph">
@@ -234,7 +237,7 @@ export function HomeView() {
         <header className="flex min-h-8 items-center gap-3 px-4 pt-3 pb-1">
           <h2 className="shrink-0 text-title font-semibold text-ink">Who is where</h2>
           <span className="flex-1" />
-          <span className="flex min-w-0 items-center gap-x-3 text-meta whitespace-nowrap text-ink-2">
+          <span className="flex min-w-0 items-center gap-x-2.5 text-meta whitespace-nowrap text-ink-2">
             <span className="flex items-center gap-1">
               <LegendMark kind="belief" />
               believed
@@ -245,7 +248,7 @@ export function HomeView() {
             </span>
             <span className="flex items-center gap-1">
               <LegendMark kind="heading" />
-              heading to
+              heading
             </span>
             <span className="flex items-center gap-1.5">
               <span className="size-3 rounded-[2px] border border-line-strong" style={{ background: selected ? personColor(selected) : "var(--ink)", opacity: selected ? 0.7 : 0.35 }} />
@@ -263,7 +266,7 @@ export function HomeView() {
             const actual = truth[person.id]?.room;
             const located = belief && belief.room !== "unknown";
             const prob = located ? (belief.probs[belief.room] ?? 0) : 0;
-            const wrong = actual !== undefined && located && actual !== belief.room;
+            const wrong = actual !== undefined && (!located || actual !== belief.room);
             const on = personId === person.id;
             return (
               <button
@@ -272,18 +275,15 @@ export function HomeView() {
                 aria-pressed={on}
                 onClick={() => selectPerson(person.id)}
                 data-person-button={person.id}
-                className={cn("flex min-w-0 shrink-0 items-center gap-2 rounded-control border py-1 pr-3 pl-1 text-left hover:bg-hover", on ? "border-ink bg-raised" : "border-line-strong")}
+                title={wrong ? `${person.name} is actually ${actual === "away" ? "out of the house" : `in the ${roomName(actual).toLowerCase()}`}` : undefined}
+                className={cn("flex min-w-0 flex-1 items-center gap-2 rounded-control border py-1 pr-3 pl-1 text-left hover:bg-hover", on ? "border-ink bg-raised" : "border-line-strong")}
               >
-                <PersonChip
-                  person={person}
-                  detail={
-                    located
-                      ? `${roomName(belief.room)} ${Math.round(prob * 100)}%${wrong ? `, actually ${roomName(actual)}` : ""}`
-                      : actual
-                        ? `not located, actually ${roomName(actual)}`
-                        : "not located"
-                  }
-                />
+                <PersonChip person={person} showName={false} />
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block text-label font-medium text-ink">{person.name}</span>
+                  <span className="readout block text-meta whitespace-nowrap text-ink-2">{located ? `${roomName(belief.room)} ${Math.round(prob * 100)}%` : "not located"}</span>
+                </span>
+                {wrong && <LegendMark kind="truth" />}
               </button>
             );
           })}

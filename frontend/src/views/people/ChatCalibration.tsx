@@ -75,7 +75,7 @@ export function ChatCalibration({
       <div className="flex min-w-0 flex-col gap-2 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-title font-semibold text-ink">Tell the home</h2>
-          {source && <SourceBadge source={source} size="tag" />}
+          {source && response?.intent.parser === "gemini" && <SourceBadge source={source} size="tag" />}
         </div>
         <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Speak as">
           {people.map((person) => (
@@ -155,30 +155,31 @@ export function ChatCalibration({
                   before={response.before.latent}
                   color={subject ? personColor(subject) : "var(--chart-neutral)"}
                   label="Preference vector, lines mark the values before"
-                  className="h-14 w-auto"
+                  className="h-16 w-auto"
                 />
                 <p className="text-meta text-ink-3">vector, lines = before</p>
               </div>
-              <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-4 gap-y-1">
+              <div className="grid min-w-0 flex-1 grid-cols-3 gap-x-4 gap-y-1">
                 {response.idealBefore !== undefined && response.idealAfter !== undefined && (
-                  <Fact label={`Ideal here${response.measured !== undefined ? `, now ${formatTarget(response.measured, response.unit ?? UNIT[intent.dimension])}` : ""}`}>
+                  <Fact label="Ideal here">
                     {formatTarget(response.idealBefore, response.unit ?? UNIT[intent.dimension])}
                     <ArrowRight className="size-4 text-ink-3" />
                     {formatTarget(response.idealAfter, response.unit ?? UNIT[intent.dimension])}
                   </Fact>
                 )}
                 {result.targetBefore !== undefined && result.targetAfter !== undefined && (
-                  <Fact label="Room target follows">
+                  <Fact label="Room target">
                     {formatTarget(result.targetBefore, UNIT[intent.dimension])}
                     <ArrowRight className="size-4 text-ink-3" />
                     {formatTarget(result.targetAfter, UNIT[intent.dimension])}
                   </Fact>
                 )}
-                <Fact label="Usual preference">
+                <Fact label="Usually likes">
                   {formatTarget(summaryOf(response.before.summary, intent.dimension), UNIT[intent.dimension])}
                   <ArrowRight className="size-4 text-ink-3" />
                   {formatTarget(summaryOf(response.after.summary, intent.dimension), UNIT[intent.dimension])}
                 </Fact>
+                {response.measured !== undefined && <Fact label="Room is now">{formatTarget(response.measured, response.unit ?? UNIT[intent.dimension])}</Fact>}
                 <Fact label="Confidence">
                   {Math.round(response.before.confidence * 100)}%
                   <ArrowRight className="size-4 text-ink-3" />
@@ -186,7 +187,12 @@ export function ChatCalibration({
                 </Fact>
               </div>
             </div>
-            {response.changed === false && <p className="text-meta text-ink-2">The model already agreed, so the vector did not move.</p>}
+            {response.changed === false && (
+              <p className="text-meta text-ink-2">
+                Nothing to learn: {subject?.name ?? intent.person}'s ideal here is already {DIRECTION[intent.dimension][intent.direction > 0 ? 1 : 0]} than the room is now
+                {response.measured !== undefined ? ` (${formatTarget(response.measured, response.unit ?? UNIT[intent.dimension])})` : ""}.
+              </p>
+            )}
           </>
         )}
       </div>
