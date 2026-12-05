@@ -306,7 +306,7 @@ class PresenceService:
         if self.t is None:
             self.t = wall
         t_now = self.t + max(0.0, float(ev.sim_dt))
-        if abs(wall - t_now) > 5.0:
+        if wall - t_now > 5.0 or t_now - wall > 600.0:
             t_now = wall
         if self.graph is None or self.bank is None or not self.people:
             self.t = t_now
@@ -369,7 +369,7 @@ class PresenceService:
         g = self.graph
         assert g is not None and self.bank is not None and self.habits is not None
         B = self.bank.B
-        t = ev.t.timestamp()
+        t = self.t if self.t is not None else ev.t.timestamp()
         hour = int(ev.hour) % 24
         minute = ev.t.hour * 60 + ev.t.minute + ev.t.second / 60
         enabled = {m: bool(self.e.state.methods.get(m, True)) for m in SENSING_METHODS}

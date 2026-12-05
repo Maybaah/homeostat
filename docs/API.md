@@ -117,8 +117,8 @@ the presence (`fuse`) and comfort (`decide`) traces that justified it; `RoomOutp
 | GET / PATCH | `/presence/methods` *(stub)* | `PatchMethodsRequest` | `MethodsResponse` |
 | GET | `/comfort` *(stub)* | | `ComfortResponse` |
 | POST | `/feedback` *(stub)* | `FeedbackRequest` | `FeedbackResponse` |
-| GET | `/csi/samples` *(stub)* | | `CsiSamplesResponse` |
-| POST | `/csi/infer` *(stub)* | `CsiInferRequest` | `CsiInferResponse` |
+| GET | `/csi/samples` | | `CsiSamplesResponse` (see Wi-Fi CSI below) |
+| POST | `/csi/infer` | `CsiInferRequest` | `CsiInferResponse` (see Wi-Fi CSI below) |
 | GET | `/power/history`, `/power/card` | | see Power and NILM below |
 | GET | `/energy/plan?eco=0..1` *(stub)* | | `PlanResponse` |
 | POST | `/energy/plan/apply` *(stub)* | `PlanApplyRequest` | `PlanResponse` |
@@ -428,3 +428,72 @@ kW, `outdoorC`; per load `reason`, window, deadline and cost/carbon; per room `b
 
 Modules: `energy.market` (io), `energy.forecast` (model card with held-out MASE/WQL), `energy.thermal` (simulator,
 IDEAL-fitted time constants), `energy.optimizer` (algorithm), `energy.flows` (algorithm).
+
+## Wi-Fi CSI (`homeostat/csi`)
+
+Real recordings from a bundled sample library (`engine/artifacts/csi/library.json` + `samples/*.npz`, 51 held-out clips,
+5 MB) are spliced into each CSI room's link according to the twin truth and inferred with ONNX Runtime (no torch).
+Pure-Python API: `homeostat.csi.runtime.infer(sample_id, room=..., presence_sample=..., step=...) -> CsiWindow`.
+
+### REST
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| GET | `/csi/samples` | | `CsiSamplesResponse`: `samples[]` (`id`, `activity`, `dataset`, `family` ntufi/uthar/wallhack/intel, `model`, `split`, `recording`, `source`), `activities` as `family:activity` |
+| POST | `/csi/infer` | `CsiInferRequest` `{sampleId?, room?, activity?}`; `activity` is `walk` or `family:activity` (e.g. `intel:sitting`); empty body = the room's current splice | `CsiInferResponse` `{window}`, also published on WS; 404 for an unknown sample or activity |
+
+### `csi.window` (WS, ~1 Hz for the focused room, else the first occupied CSI room)
+
+`amplitude` is the spliced recording downsampled to at most 64 subcarriers x 120 samples. `inference.model` is
+`csi.activity_ntufi`, `csi.activity_uthar`, `csi.presence_wallhack` (empty room) or `csi.breathing` (still person).
+`inference.sources` gives a `DataSource` per part: `amplitude`, `activity`, `presence`, `breathing`, `pose`.
+`pose` is always `kind: "prior"` (synthetic, "not regressed from CSI") with `frames` (12 keyframes) and `fps`.
+`breathing` is present when the spliced clip is a still person (Intel respiratory recordings). `truth` carries the
+twin activity, person and `sampleId`.
+
+Twin -> recording: moving -> NTU-Fi walk; posture change -> UT-HAR sit down / lie down / stand up for 6 s; fallen ->
+NTU-Fi fall; cooking, tea, snack -> NTU-Fi clean; loading dishwasher -> UT-HAR pick up; personal care -> NTU-Fi circle
+(nearest classes); sitting, lying or standing still -> Intel seated-person recording; empty -> Wallhack empty room.
+
+### Bus topics
+
+| Topic | Payload | When |
+| --- | --- | --- |
+| `csi.hint` | `{room, presenceProb, activity, confidence, person, windowId, model, t}` (`CsiHint` in `csi.ts`); `person` is the twin truth occupant, for display only | every second for every room with a CSI input; consumed by presence fusion |
+| `csi.window` | `CsiWindow` | with each WS window |
+
+Trace: `sense` `csi.splicer` on every splice (cause: the twin move trace), `infer` `csi.<model>` when the label or
+occupancy flips (cause: the splice). `state.trace_refs["csi:<room>"]` holds the latest infer trace id.
+
+### Modules (held-out metrics from `ml/csi/`)
+
+| id | metrics |
+| --- | --- |
+| `csi.activity_ntufi` | accuracy 0.9697, macro-F1 0.9692 (264 test recordings) |
+| `csi.activity_uthar` | accuracy 0.924, macro-F1 0.8888 (500 test windows) |
+| `csi.presence_wallhack` | accuracy 1.0, macro-F1 1.0 (330 test windows) |
+| `csi.breathing` | synthetic MAE 1.591 bpm; real sitting-vs-empty confidence AUC 0.5592 |
+| `csi.pose_prior` | status `degraded`: synthetic prior (MM-Fi unavailable) |
+| `csi.splicer` | simulator |
+
+Hardware mode: the CSI plugin publishes nothing (no twin truth); live ESP32 CSI ingest is not wired to these models.
+
+### Measured accuracy (twin day seed 418, 24 h at 1 s, uk-terrace layout, simulated readings)
+
+From `engine/artifacts/presence/card.json` (weights fitted on seed 101, habits from seeds 200-206). Room accuracy =
+share of seconds where the filter MAP equals twin truth (incl. `away`); change-window = the 30 s after each room change.
+
+| Methods | Accuracy | Change-window | Median latency |
+| --- | --- | --- | --- |
+| ble | 0.881 | 0.750 | 4 s |
+| thermal | 0.532 | 0.210 | (70 % of changes missed) |
+| motion | 0.437 | 0.407 | 2 s (39 % missed) |
+| csi | 0.462 | 0.306 | 1 s (48 % missed) |
+| nilm | 0.268 | 0.205 | |
+| audio | 0.225 | 0.179 | |
+| ble+motion (best pair) | 0.945 | 0.811 | 4 s |
+| ble+motion+csi (best triple) | 0.958 | 0.857 | 2.5 s |
+| all six | 0.903 | 0.865 | 2 s |
+
+Heading-to top-1 (next room entered, every second within H s before a change): 10 s 0.902, 30 s 0.872 (graph-uniform
+chance 0.482 / 0.552; motion model alone 0.478 / 0.529; habits alone 0.904 / 0.873). ETA median abs error 170 s.
