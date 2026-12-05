@@ -228,7 +228,7 @@ export function HomeView() {
   return (
     <ViewFrame
       view="home"
-      className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-3"
+      className={cn("grid gap-3", shown === "3d" ? "grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : "grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]")}
       actions={
         <>
           <ToggleGroup type="single" value={mode} onValueChange={(v) => v && chooseMode(v as HomeMode)} aria-label="Show the house as" data-tour="home-morph">
@@ -273,7 +273,7 @@ export function HomeView() {
               heading
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="size-3 rounded-[2px] border border-line-strong" style={{ background: selected ? personColor(selected) : shown === "3d" ? "#ffc98f" : "var(--ink)", opacity: selected ? 0.7 : shown === "3d" ? 1 : 0.35 }} />
+              <span className="size-3 rounded-[2px] border border-line-strong" style={{ background: selected ? personColor(selected) : shown === "3d" ? "#ffe8c6" : "var(--ink)", opacity: selected ? 0.7 : shown === "3d" ? 1 : 0.35 }} />
               {selected ? `chance of ${selected.name}` : "light"}
             </span>
           </span>

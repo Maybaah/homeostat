@@ -37,7 +37,7 @@ export type RoomModel = {
   wet: { x: number; z: number; top: number; bottom: number };
   appliance: { x: number; z: number; y: number; dz: number };
   csi: [{ x: number; z: number }, { x: number; z: number }];
-  label: { x: number; z: number };
+  label: { x: number; y: number; z: number; align: "left" | "right" };
 };
 export type HouseModel = {
   rooms: RoomModel[];
@@ -231,6 +231,8 @@ export function buildHouse(rooms: Room[], edges: Edge[]): HouseModel {
     (holes[upper.id] ??= []).push(hole);
   }
 
+  const lo = { x: round(minX - ox), z: round(minZ - oz) };
+  const hi = { x: round(maxX - ox), z: round(maxZ - oz) };
   const models: RoomModel[] = rooms.map((r) => {
     const rect = rects[r.id];
     const w = rect.x1 - rect.x0;
@@ -268,7 +270,14 @@ export function buildHouse(rooms: Room[], edges: Edge[]): HouseModel {
         { x: rect.x0 + 0.22, z: rect.z1 - 0.22 },
         { x: rect.x1 - 0.22, z: rect.z0 + 0.22 },
       ],
-      label: { x: rect.x0 + Math.min(1.1, w / 2), z: rect.z0 + 0.12 },
+      label:
+        rect.z0 <= lo.z + 0.01
+          ? { x: rect.x0 + 0.1, y: 1.3, z: rect.z0 + 0.1, align: "left" }
+          : rect.z1 >= hi.z - 0.01
+            ? { x: rect.x0 + 0.1, y: 0, z: rect.z1 + 0.3, align: "left" }
+            : rect.x0 <= lo.x + 0.01
+              ? { x: rect.x0 - 0.15, y: 1.2, z: (rect.z0 + rect.z1) / 2, align: "right" }
+              : { x: rect.x1 + 0.15, y: 1.2, z: (rect.z0 + rect.z1) / 2, align: "left" },
     };
   });
 

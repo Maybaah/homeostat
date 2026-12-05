@@ -88,7 +88,7 @@ export type SceneProps = {
   onPersonDown: (person: string, event: PointerEvent) => void;
 };
 
-const WARM = "#ffc98f";
+export const WARM = "#ffe8c6";
 const FOV = 30;
 const ease = (k: number): number => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
@@ -99,9 +99,9 @@ function makePalette(tokens: ChartTokens, dark: boolean) {
   const mix = (a: string, b: string, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), t);
   return {
     plate: mix(tokens.ground, tokens.ink, dark ? 0.1 : 0.05),
-    floor: dark ? mix(tokens.raised, tokens.ink, 0.16) : mix(tokens.well, tokens.ink, 0.1),
-    wall: dark ? mix(tokens.raised, tokens.ink, 0.42) : mix(tokens.well, tokens.ink, 0.02),
-    cap: dark ? mix(tokens.raised, tokens.ink, 0.8) : mix(tokens.well, tokens.ink, 0.72),
+    floor: dark ? mix(tokens.raised, tokens.ink, 0.25) : mix(tokens.well, tokens.ink, 0.1),
+    wall: dark ? mix(tokens.raised, tokens.ink, 0.5) : mix(tokens.well, tokens.ink, 0.02),
+    cap: dark ? mix(tokens.raised, tokens.ink, 0.92) : mix(tokens.well, tokens.ink, 0.72),
     mass: dark ? mix(tokens.raised, tokens.ink, 0.3) : mix(tokens.well, tokens.ink, 0.16),
     soft: dark ? mix(tokens.raised, tokens.ink, 0.5) : mix(tokens.well, tokens.ink, 0.04),
     dim: dark ? mix(tokens.well, tokens.ink, 0.06) : mix(tokens.well, tokens.ink, 0.66),
@@ -127,6 +127,7 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
   const controls = useRef<OrbitControlsImpl>(null);
   const tween = useRef<{ t0: number; dur: number; from: Pose; to: Pose; flat: [number, number]; explode: [number, number]; done?: () => void } | null>(null);
   const aspect = useRef(1);
+  const framed = useRef<[number, number] | null>(null);
   aspect.current = size.width / Math.max(1, size.height);
   const levels = Math.max(1, model.floors.length);
   const spreadX = (model.w + FLOOR_GAP) * (levels - 1);
@@ -139,13 +140,34 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
     };
     const poseFor = (az: number, pol: number, explode: number, flat: number): Pose => {
       const spread = Math.max(explode, flat);
-      const w = model.w + spreadX * spread;
-      const h = flat > 0.5 ? 0.2 : explode > 0.5 ? WALL_HIGH + 0.5 : model.top;
-      const projW = w * Math.abs(Math.cos(az)) + model.d * Math.abs(Math.sin(az));
-      const depth = w * Math.abs(Math.sin(az)) + model.d * Math.abs(Math.cos(az));
-      const projH = depth * Math.cos(pol) + h * Math.sin(pol);
-      const fit = Math.max(projH / 2, projW / 2 / aspect.current) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-      return { az, pol, dist: fit * 1.05 + depth * Math.sin(pol) * 0.3, tx: (spreadX * spread) / 2, ty: flat > 0.5 ? 0 : explode > 0.5 ? 0.6 : model.top * 0.36, tz: 0 };
+      const m = 1.15;
+      const lo = new THREE.Vector3(-model.w / 2 - m, -0.3, -model.d / 2 - m);
+      const hi = new THREE.Vector3(model.w / 2 + spreadX * spread + m, flat > 0.5 ? 0.2 : explode > 0.5 ? WALL_HIGH + 0.8 : model.top + 0.3, model.d / 2 + m);
+      const sp = Math.sin(pol);
+      const back = new THREE.Vector3(sp * Math.sin(az), Math.cos(pol), sp * Math.cos(az));
+      const right = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az));
+      const up = new THREE.Vector3().crossVectors(back, right);
+      const tanV = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+      const tanH = tanV * aspect.current * 0.95;
+      const t = lo.clone().add(hi).multiplyScalar(0.5);
+      const v = new THREE.Vector3();
+      let dist = 10;
+      for (let pass = 0; pass < 4; pass += 1) {
+        dist = 0;
+        const seen: [number, number, number][] = [];
+        for (let i = 0; i < 8; i += 1) {
+          v.set(i & 1 ? hi.x : lo.x, i & 2 ? hi.y : lo.y, i & 4 ? hi.z : lo.z).sub(t);
+          const r = v.dot(right);
+          const u = v.dot(up);
+          const f = v.dot(back);
+          seen.push([r, u, f]);
+          dist = Math.max(dist, f + Math.abs(r) / tanH, f + Math.abs(u) / (tanV * 0.86));
+        }
+        const a = seen.map(([r, , f]) => r / (dist - f));
+        const b = seen.map(([, u, f]) => u / (dist - f));
+        t.addScaledVector(right, ((Math.min(...a) + Math.max(...a)) / 2) * dist).addScaledVector(up, ((Math.min(...b) + Math.max(...b)) / 2) * dist);
+      }
+      return { az, pol, dist, tx: t.x, ty: t.y, tz: t.z };
     };
     const current = (): Pose => {
       const t = controls.current?.target ?? new THREE.Vector3();
@@ -192,25 +214,30 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
         const room = model.byId[view.room];
         if (!room) return;
         const now = api.current();
+        framed.current = null;
         const pol = clamp(now.pol, 0.5, 1.05);
         api.go({ az: now.az, pol, dist: Math.max(room.w, room.d) * 1.5 + 7, tx: room.cx + stage.offset.x * room.floor, ty: stage.offset.y * room.floor + 0.4, tz: room.cz });
         return;
       }
       const [az, pol] = view === "front" ? [0, 1.2] : view === "top" ? [0, 0.02] : api.HOME;
       const explode = view === "home" || stage.explode > 0.5 ? 1 : 0;
+      framed.current = [az, pol];
       api.go(api.poseFor(az, pol, explode, 0), { flat: 0, explode });
     };
     stage.orbit = (az, pol) => {
       const now = api.current();
+      framed.current = null;
       api.go({ ...now, az: now.az + az, pol: clamp(now.pol + pol, 0.02, 1.5) }, { dur: 200 });
     };
     stage.zoom = (factor) => {
       const now = api.current();
+      framed.current = null;
       api.go({ ...now, dist: clamp(now.dist * factor, 6, 70) }, { dur: 200 });
     };
     stage.setExplode = (on) => {
       const now = api.current();
       const pol = Math.max(now.pol, 0.5);
+      framed.current = [now.az, pol];
       api.go(api.poseFor(now.az, pol, on ? 1 : 0, 0), { explode: on ? 1 : 0, flat: 0, dur: 1000 });
     };
     stage.enter = () => {
@@ -218,6 +245,7 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
       api.syncOffset();
       api.apply(api.poseFor(0, 0.02, stage.explode, 1));
       invalidate();
+      framed.current = api.HOME;
       api.go(api.poseFor(api.HOME[0], api.HOME[1], stage.explode > 0.5 ? 1 : 0, 0), { flat: 0, dur: 950 });
     };
     stage.leave = (done) => api.go(api.poseFor(0, 0.02, stage.explode, 1), { flat: 1, dur: 700, done });
@@ -229,6 +257,12 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
     if (stage.flat <= 0.5) api.apply(api.poseFor(api.HOME[0], api.HOME[1], stage.explode > 0.5 ? 1 : 0, 0));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!framed.current || tween.current || stage.flat > 0.5) return;
+    api.apply(api.poseFor(framed.current[0], framed.current[1], stage.explode > 0.5 ? 1 : 0, 0));
+    invalidate();
+  }, [size.width, size.height, api, invalidate, stage]);
 
   useFrame(() => {
     const t = tween.current;
@@ -257,18 +291,18 @@ function Rig({ model, stage, reduced }: { model: HouseModel; stage: Stage; reduc
     invalidate();
   });
 
-  return <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.12} minDistance={6} maxDistance={70} maxPolarAngle={1.5} zoomSpeed={0.8} rotateSpeed={0.7} />;
+  return <OrbitControls ref={controls} makeDefault onStart={() => (framed.current = null)} enableDamping dampingFactor={0.12} minDistance={6} maxDistance={70} maxPolarAngle={1.5} zoomSpeed={0.8} rotateSpeed={0.7} />;
 }
 
 const SKY: { h: number; sun: string; sunI: number; sky: string; ground: string; hemi: number; bgD: string; bgL: string }[] = [
-  { h: 0, sun: "#8499dc", sunI: 0.3, sky: "#3a4a7c", ground: "#0c1020", hemi: 0.55, bgD: "#070a16", bgL: "#b3bbcf" },
-  { h: 5.5, sun: "#8499dc", sunI: 0.3, sky: "#3a4a7c", ground: "#0c1020", hemi: 0.55, bgD: "#070a16", bgL: "#b3bbcf" },
+  { h: 0, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#b3bbcf" },
+  { h: 5.5, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#b3bbcf" },
   { h: 7.5, sun: "#ffb48a", sunI: 1.6, sky: "#93a2c6", ground: "#3a3340", hemi: 0.75, bgD: "#171826", bgL: "#ecdfda" },
   { h: 12, sun: "#fff4e2", sunI: 2.7, sky: "#d3deec", ground: "#5a5e63", hemi: 1.0, bgD: "#161a1f", bgL: "#f6f7f7" },
   { h: 16, sun: "#ffe6c2", sunI: 2.3, sky: "#c6d1e0", ground: "#5a5e63", hemi: 0.9, bgD: "#16191e", bgL: "#f3f3f0" },
   { h: 18.5, sun: "#ff9462", sunI: 1.2, sky: "#8183b0", ground: "#40303a", hemi: 0.65, bgD: "#191320", bgL: "#e8d8d3" },
-  { h: 20.5, sun: "#8499dc", sunI: 0.3, sky: "#3a4a7c", ground: "#0c1020", hemi: 0.55, bgD: "#070a16", bgL: "#b3bbcf" },
-  { h: 24, sun: "#8499dc", sunI: 0.3, sky: "#3a4a7c", ground: "#0c1020", hemi: 0.55, bgD: "#070a16", bgL: "#b3bbcf" },
+  { h: 20.5, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#b3bbcf" },
+  { h: 24, sun: "#9db0ee", sunI: 1.5, sky: "#5d70ad", ground: "#232b4a", hemi: 2.5, bgD: "#070a16", bgL: "#b3bbcf" },
 ];
 
 function Sky({ hour, bare, dark, well, reduced }: { hour: number; bare: boolean; dark: boolean; well: THREE.Color; reduced: boolean }) {
@@ -277,7 +311,7 @@ function Sky({ hour, bare, dark, well, reduced }: { hour: number; bare: boolean;
   const sun = useRef<THREE.DirectionalLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
   const goal = useMemo(() => {
-    const out = { sun: new THREE.Color("#ffffff"), sunI: 1.5, sky: new THREE.Color("#b8bcc4"), ground: new THREE.Color("#4a4c50"), hemi: 0.85, bg: well.clone(), pos: new THREE.Vector3(-5, 12, 7) };
+    const out = { sun: new THREE.Color("#ffffff"), sunI: dark ? 1 : 1.6, sky: new THREE.Color("#b8bcc4"), ground: new THREE.Color("#4a4c50"), hemi: dark ? 0.55 : 1, bg: well.clone(), pos: new THREE.Vector3(-5, 12, 7) };
     if (bare) return out;
     let i = 0;
     while (i < SKY.length - 2 && SKY[i + 1].h <= hour) i += 1;
@@ -285,10 +319,10 @@ function Sky({ hour, bare, dark, well, reduced }: { hour: number; bare: boolean;
     const b = SKY[i + 1];
     const t = clamp((hour - a.h) / (b.h - a.h || 1), 0, 1);
     out.sun.set(a.sun).lerp(new THREE.Color(b.sun), t);
-    out.sunI = lerp(a.sunI, b.sunI, t);
+    out.sunI = lerp(a.sunI, b.sunI, t) * (dark ? 0.62 : 1);
     out.sky.set(a.sky).lerp(new THREE.Color(b.sky), t);
     out.ground.set(a.ground).lerp(new THREE.Color(b.ground), t);
-    out.hemi = lerp(a.hemi, b.hemi, t) * (dark ? 1 : 1.25);
+    out.hemi = lerp(a.hemi, b.hemi, t) * (dark ? 0.6 : 1.25);
     out.bg.set(dark ? a.bgD : a.bgL).lerp(new THREE.Color(dark ? b.bgD : b.bgL), t);
     const angle = ((hour - 6) / 12) * Math.PI;
     if (angle > 0.06 && angle < Math.PI - 0.06) out.pos.set(-Math.cos(angle) * 11, 3 + Math.sin(angle) * 12, 7);
@@ -565,9 +599,9 @@ const RoomNode = memo(function RoomNode({ room, data, palette, mats, layers, bar
     if (next === now && floorMat.userData.applied) return;
     floorMat.userData.level = next;
     floorMat.userData.applied = true;
-    floorMat.emissiveIntensity = next * 0.2;
+    floorMat.emissiveIntensity = next * 0.4;
     bulbMat.emissiveIntensity = next * 3.2;
-    if (lamp.current) lamp.current.intensity = next * 11;
+    if (lamp.current) lamp.current.intensity = next * 9;
     if (next !== level) invalidate();
   });
 
@@ -611,9 +645,9 @@ const RoomNode = memo(function RoomNode({ room, data, palette, mats, layers, bar
       )}
       {(selected || hovered || drop) && (
         <Line
-          points={outline(room, 0.09, 0.03)}
+          points={outline(room, 0.16, 0.03)}
           color={selected || drop ? palette.ink : palette.ink2}
-          lineWidth={drop ? 4.5 : selected ? 2.6 : 1.4}
+          lineWidth={drop ? 4.5 : selected ? 3 : 1.5}
           dashed={drop}
           dashSize={0.22}
           gapSize={0.14}
@@ -639,7 +673,6 @@ const RoomNode = memo(function RoomNode({ room, data, palette, mats, layers, bar
             <mesh geometry={UNIT_BOX} position={[0, 0.4, 0]} scale={[rad.len, 0.48, 0.07]} castShadow>
               <meshStandardMaterial color={data.heating ? palette.heat : palette.soft} emissive={palette.heat} emissiveIntensity={data.heating ? 1.5 : 0} roughness={0.7} toneMapped={!data.heating} />
             </mesh>
-            {data.heating && <pointLight color={palette.heat} position={[0, 0.45, rad.along === "x" ? -rad.nz * 0.3 : rad.nx * 0.3]} intensity={0.9} distance={2.4} decay={1.8} />}
           </group>
         )}
         {rad && temp !== undefined && layers.heat && !bare && (
@@ -708,7 +741,7 @@ function Figure({ spec, color, ink, model, edges, stage, reduced, live, selected
   const id = spec.person.id;
   const room = spec.room ? model.byId[spec.room] : undefined;
   const front = model.rooms.find((r) => r.floor === model.floors[0]);
-  const target: Point | null = room ? slotAt(room, spec.index, spec.count) : spec.away && front ? { x: model.w / 2 + 0.9, z: -model.d / 2 + 1 + spec.index * 0.7, f: 0 } : null;
+  const target: Point | null = room ? slotAt(room, spec.index, spec.count) : spec.away && front ? { x: -model.w / 2 - 0.75, z: model.d / 2 - 0.9 - spec.index * 0.75, f: 0 } : null;
   const tx = target?.x ?? 0;
   const tz = target?.z ?? 0;
   const tf = target?.f ?? 0;
@@ -972,16 +1005,15 @@ function Projector({ model, stage }: { model: HouseModel; stage: Stage }) {
     items.sort((p, q) => q.pri - p.pri);
     const placed: Item[] = [];
     for (const it of items) {
-      const x0 = it.x - it.w / 2;
-      const y0 = it.y - it.h;
-      const clash = it.pri < 100 && placed.some((p) => x0 < p.x + p.w / 2 + 3 && x0 + it.w + 3 > p.x - p.w / 2 && y0 < p.y + 3 && it.y + 3 > p.y - p.h);
-      if (clash) {
-        it.el.style.visibility = "hidden";
-        continue;
-      }
+      const x0 = it.el.dataset.align === "left" ? it.x : it.el.dataset.align === "right" ? it.x - it.w : it.x - it.w / 2;
+      it.x = x0 + it.w / 2;
+      const base = it.y;
+      const free = (y: number) => !placed.some((p) => x0 < p.x + p.w / 2 + 3 && x0 + it.w + 3 > p.x - p.w / 2 && y - it.h < p.y + 3 && y + 3 > p.y - p.h);
+      const step = it.h + 4;
+      it.y = it.pri >= 100 ? base : ([0, -step, step, -2 * step, 2 * step, -3 * step].map((d) => base + d).find(free) ?? base);
       placed.push(it);
       it.el.style.visibility = "visible";
-      it.el.style.transform = `translate3d(${Math.round(x0)}px, ${Math.round(y0)}px, 0)`;
+      it.el.style.transform = `translate3d(${Math.round(x0)}px, ${Math.round(it.y - it.h)}px, 0)`;
     }
   });
   return null;

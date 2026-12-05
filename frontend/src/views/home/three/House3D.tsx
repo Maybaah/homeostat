@@ -11,6 +11,7 @@ import { useChartTokens } from "@/design/tokens";
 import { formatPower } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PersonChip } from "@/primitives";
+import { floorLabel } from "../geometry";
 import { buildHouse } from "./model";
 import { Scene, createStage, type FigureSpec, type Layers, type RoomLive, type SoundSpec } from "./Scene";
 
@@ -47,7 +48,7 @@ function IqRing({ iq }: { iq: number }) {
   const share = Math.min(1, Math.max(0, iq / 100));
   const c = 2 * Math.PI * 9;
   return (
-    <span key={bump} className={cn("relative grid size-6 shrink-0 place-items-center", bump > 0 && "h3d-bump")} title={`Room IQ ${Math.round(iq)} of 100`}>
+    <span key={bump} className={cn("relative grid size-5 shrink-0 place-items-center", bump > 0 && "h3d-bump")} title={`Room IQ ${Math.round(iq)} of 100`}>
       <svg viewBox="0 0 24 24" className="absolute inset-0 -rotate-90" aria-hidden>
         <circle cx="12" cy="12" r="9" fill="none" stroke="var(--line-strong)" strokeWidth="2.5" />
         <circle cx="12" cy="12" r="9" fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeDasharray={`${share * c} ${c}`} />
@@ -179,11 +180,12 @@ export default function House3D({ selectedRoom, selectedPerson, canMove, leaving
 
   useEffect(() => {
     for (const room of model.rooms) {
-      stage.anchors.set(`room:${room.id}`, { x: room.label.x, y: 1.32, z: room.label.z, f: room.floor });
+      stage.anchors.set(`room:${room.id}`, { x: room.label.x, y: room.label.y, z: room.label.z, f: room.floor });
       stage.anchors.set(`alert:${room.id}`, { x: room.cx, y: 0.5, z: room.rect.z1 - 0.5, f: room.floor });
       stage.anchors.set(`sound:${room.id}`, { x: room.cx, y: 0.7, z: room.cz + 0.5, f: room.floor });
       stage.anchors.set(`power:${room.id}`, { x: room.appliance.x, y: room.appliance.y + 0.62, z: room.appliance.z, f: room.floor });
     }
+    model.floors.forEach((_, i) => stage.anchors.set(`floor:${i}`, { x: model.w / 2, y: 0, z: model.d / 2 + 0.35, f: i }));
     stage.invalidate();
   }, [model, stage]);
 
@@ -286,7 +288,7 @@ export default function House3D({ selectedRoom, selectedPerson, canMove, leaving
       <style>{"@keyframes h3d-bump{0%{transform:scale(1)}35%{transform:scale(1.5)}100%{transform:scale(1)}}.h3d-bump{animation:h3d-bump 900ms cubic-bezier(0.2,0,0,1)}@media (prefers-reduced-motion: reduce){.h3d-bump{animation:none}}"}</style>
       <Canvas
         frameloop="demand"
-        shadows="soft"
+        shadows="percentage"
         dpr={[1, 2]}
         camera={{ fov: 30, near: 0.5, far: 240, position: [0, 34, 0.6] }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
@@ -331,15 +333,20 @@ export default function House3D({ selectedRoom, selectedPerson, canMove, leaving
         ref={(el) => {
           stage.labels = el;
         }}
-        className={cn("pointer-events-none absolute inset-0 overflow-hidden", !show && "hidden")}
+        className={cn("group pointer-events-none absolute inset-0 overflow-hidden", !show && "hidden")}
       >
         {rooms.map((room) => (
-          <div key={room.id} data-label={`room:${room.id}`} data-pri={room.id === selectedRoom ? 60 : 40} className="absolute top-0 left-0" style={{ visibility: "hidden" }}>
+          <div key={room.id} data-label={`room:${room.id}`} data-align={model.byId[room.id]?.label.align ?? "left"} data-pri={room.id === selectedRoom ? 60 : 40} className="absolute top-0 left-0" style={{ visibility: "hidden" }}>
             <span className={cn(chip, room.id === selectedRoom && "border-ink text-ink")}>
               {!bare && <IqRing iq={intelligence[room.id]?.iq ?? 0} />}
               {room.name}
               {layers.heat && roomLive[room.id]?.tempC !== undefined && <span className="readout text-ink-3">{roomLive[room.id].tempC!.toFixed(1)}°</span>}
             </span>
+          </div>
+        ))}
+        {model.floors.map((floor, i) => (
+          <div key={floor} data-label={`floor:${i}`} data-align="right" data-pri={30} className="absolute top-0 left-0" style={{ visibility: "hidden" }}>
+            <span className="text-meta font-medium whitespace-nowrap text-ink-2">{floorLabel(floor)}</span>
           </div>
         ))}
         {!bare &&
