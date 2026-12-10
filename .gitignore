@@ -46,3 +46,6 @@ data/*
 !engine/artifacts/**
 engine/artifacts/**/*.tmp
 .playwright/
+
+# README capture intermediates
+docs/assets/*.webm
