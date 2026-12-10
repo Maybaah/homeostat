@@ -1,6 +1,6 @@
 # Audio library ("home that hears")
 
-npm packages the UI agent must install in `frontend/`:
+npm packages this library needs in `frontend/`:
 
 - `onnxruntime-web@1.31.1` exactly (dependency; the library imports `onnxruntime-web/wasm`, and the wasm binary in `public/models/audio/ort/` is from this version)
 - `tsx` (devDependency; only to run the Node test)

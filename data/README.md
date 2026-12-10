@@ -2,7 +2,7 @@
 
 Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends a section: source, licence, size, checksum.
 
-## UK-DALE (NILM, owner: nilm agent)
+## UK-DALE (NILM)
 
 - **Dataset:** UK-DALE, Kelly & Knottenbelt, "The UK-DALE dataset, domestic appliance-level electricity demand and whole-house demand from five UK homes", Sci. Data 2:150007 (2015). Licence **CC BY 4.0**.
 - **Official source (unreachable 2026-12-05):** UKERC EDC `data.ukedc.rl.ac.uk` / CEDA `dap.ceda.ac.uk` (HTTP 500 and empty listings, 3 attempts). REFIT (Strathclyde Pure portal, CC BY 4.0) was also unreachable: Cloudflare bot challenge on every file (3 attempts).
@@ -51,7 +51,7 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 | `hf_soham_h1_2017/data/channel_1-00000-of-00001.parquet` | 21,544,004 | `d7b4d1e2fd9778339f63f913913b223f99665b97026d3a67134d96199d598bfb` |
 | `hf_soham_h1_2017/data/channel_10-00000-of-00001.parquet` | 17,283,131 | `47f0b8f56e128fc90e18bd5a1ec2635f0a4c9aeeecca481be5016785221445f5` |
 
-## ASHRAE Global Thermal Comfort Database II (comfort, owner: comfort agent)
+## ASHRAE Global Thermal Comfort Database II (comfort)
 
 - Source: CBE, UC Berkeley, GitHub distribution https://github.com/CenterForTheBuiltEnvironment/ashrae-db-II
   (`v2.1.0/db_measurements_v2.1.0.csv.gz`, `v2.1.0/db_metadata.csv`), downloaded 2026-12-05 with curl, first attempt.
@@ -69,14 +69,14 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 | `db_measurements_v2.1.0.csv.gz` | 3,033,632 | `9722be588ec3e779de21679513711e2d980138359a1b44bb9775e9499bc68380` |
 | `db_metadata.csv` | 226,093 | `af6770a2b469f079cd172bd6632d1ae726a3a663515126816ff6d2d8f51bfc10` |
 
-## ESC-50 (audio, owner: audio agent)
+## ESC-50 (audio)
 
 - Source: https://github.com/karoldvl/ESC-50/archive/master.zip (official GitHub repo, K. J. Piczak 2015), downloaded 2026-12-05.
 - Licence: dataset as a whole CC BY-NC 3.0 (ESC-10 subset CC BY 3.0); per-clip Freesound licences (CC0 / CC BY / CC BY-NC) listed in `ESC-50-master/LICENSE`.
 - Size: 645,695,005 bytes zip, 2000 clips x 5 s, 44.1 kHz. SHA-256 `805afc618aff80eff0641d51311647871fead5807da68bb18e43a27db47a79ce`.
 - Path: `data/raw/esc50/ESC-50-master/`. Used for: home-event head training (folds 1-3 train, 4 val, 5 test), background mixing for augmentation (train folds only), 5-shot evaluation (fold 5).
 
-## FSD50K subset (audio, owner: audio agent)
+## FSD50K subset (audio)
 
 - Source: Zenodo record 4060432 (https://zenodo.org/records/4060432), Fonseca et al., FSD50K, IEEE/ACM TASLP 2022. Metadata (`FSD50K.ground_truth.zip`, `FSD50K.metadata.zip`, `FSD50K.doc.zip`) downloaded in full; audio members pulled individually from the split zip (`FSD50K.dev_audio.z01-.zip`, `FSD50K.eval_audio.z01-.zip`) with HTTP range requests by `ml/audio/fetch_fsd50k_subset.py`.
 - Licence: dataset CC BY 4.0; each clip keeps its Freesound licence (CC0, CC BY 3.0, CC BY-NC 3.0, Sampling+), recorded per clip in `data/raw/fsd50k/subset.csv` (`license`, `uploader`, `title`).
@@ -84,7 +84,7 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 - Selection: clips whose ground-truth labels map to the home-event classes (Water_tap_and_faucet, Sink, Bathtub, Fill, Pour, Drip, Boiling, Slam, Door, Thump_and_thud, Shatter, Alarm, Speech, household "other" labels) plus Freesound-tag matches for fridge, washing machine, kettle, smoke alarm and beep; capped per class, clips <= 2.6 MB.
 - Path: `data/raw/fsd50k/clips/{dev,eval}/<fname>.wav`. Demo clips derived from CC0 / CC BY eval clips are in `frontend/public/audio-samples/` with attribution in `LICENSES.md` there.
 
-## FSD50K second pull (audio, owner: audio agent)
+## FSD50K second pull (audio)
 
 - Source and licence: as above (Zenodo record 4060432, per-clip Freesound licences: 403 CC0, 323 CC BY 3.0, 65 CC BY-NC 3.0, 18 Sampling+), pulled by `ml/audio/fetch_fsd50k_extra.py` with the same range-request reader.
 - Size: 809 clips, 0.51 GB, 7 minutes of downloading. List with role, labels, licence, uploader and byte size in `data/raw/fsd50k/extra.csv`, SHA-256 `02cdf45caac7780bcefc3bc32f452ccbdc011170acd52168da63687bcf6778d0`.
@@ -98,7 +98,7 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 
 - `https://storage.googleapis.com/audioset/yamnet.h5` and `yamnet_class_map.csv` from tensorflow/models (Apache 2.0), cached in `ml/audio/.cache/` (ignored); converted to `frontend/public/models/audio/yamnet.onnx`.
 
-## CLIP ONNX weights (fridge, owner: hardware agent)
+## CLIP ONNX weights (fridge)
 
 - **Model:** OpenAI CLIP ViT-B/32 (deployed), ViT-B/16 and ViT-L/14 (compared), ONNX exports by Xenova on Hugging Face
   (`Xenova/clip-vit-base-patch32`, `-patch16`, `clip-vit-large-patch14`). Licence **MIT** (OpenAI CLIP).
@@ -111,7 +111,7 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 | `clip-b32/vision_model_quantized.onnx` | 89,117,001 | `583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299` |
 | `clip-b32/text_model.onnx` | 254,058,553 | `3f6571f5bad13a97c469c1622e1cfc4d9aef78b79fdbfcff804ca357bfada8cc` |
 
-## Fridge recipes and photos (owner: hardware agent)
+## Fridge recipes and photos
 
 - **Recipes:** Public Domain Recipes, https://github.com/ronaldl29/public-domain-recipes at commit
   `6641f0cb2802e0bd413b4009d7b7e1e668aa7e83`, licence **Unlicense** (public domain). 447 Markdown files parsed by
@@ -121,7 +121,7 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
   `tools/sim-devices/assets/fridge/` (1.8 MB) with credits in `tools/sim-devices/assets/LICENSES.md`. Wikimedia Commons
   was the first choice but its API answered 403 (robot policy) to this client.
 
-## Wi-Fi CSI (owner: csi agent)
+## Wi-Fi CSI
 
 | Dataset | Source | Licence | Size | Checksum | Local path |
 | --- | --- | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ NTU-Fi Human-ID (2.8 GB) was skipped. Total CSI download about 5.3 GB in about 5
 20 minutes of failed MM-Fi range requests. `.mat` files are read with `scipy.io.loadmat` (v5 only, object arrays
 dropped); no pickle is loaded anywhere. Prepared arrays: `data/raw/_csi_work/` (`ml/csi/prep_*.py`).
 
-## LoadProfileGenerator example results (twin, owner: foundation agent; not used)
+## LoadProfileGenerator example results (twin; not used)
 
 Downloaded 2026-12-05 while looking for a published LPG day; none of it drives the twin. Local path `data/raw/lpg/` (git-ignored), 18 MB.
 
@@ -144,13 +144,13 @@ Downloaded 2026-12-05 while looking for a published LPG day; none of it drives t
 - `chr14/CHR14_overview.pdf`: https://www.loadprofilegenerator.de/results2/Overview.CHR143adultsCouple.30-64years.bothatworkSeniorathome.pdf, report of the same run. 8,625,145 bytes, sha256 `e922c632495b56e39fee644747be07b457890ee06f2b6e598eddf904c5746891`.
 - `maintal/`: Zenodo 10513886 (CC BY 4.0), `example_output_data.zip` (HiSIM output for CHR01) 1,002,603 bytes, sha256 `593de5d50aac57534a700c904762a35192d1dcf76e05f456aab5f84b1af6de45`; `data_description.csv` sha256 `1053d1ccfb0f86b36d0db2ed4c3d9e660ec2ecf9f6aa7f85382945a5b424008b`; `HaushalteTemplates.csv` sha256 `0330a9201bc5661edaac72e2a429e3b19e5afeddff52284ae3ab6f97a6a647b1`.
 
-## MM-Fi subset (CSI pose, owner: csi agent)
+## MM-Fi subset (CSI pose)
 
 - Source: MM-Fi (Yang et al., NeurIPS 2023 Datasets and Benchmarks), official Google Drive part `MMFi_Dataset_E04.zip` (id 1-XTwxO0ymJ1AtI5HsOOjD-XTrIHKPaA1, 20,953,639,005 bytes). Licence CC BY-NC 4.0 (research, non-commercial).
 - Fetched 2026-12-05 07:18-07:28 with `uv run --project ml/csi python ml/csi/mmfi_fetch.py --subjects 4 --minutes 17`: HTTP range requests read only the zip central directory, the `wifi-csi/frame*.mat` members and `ground_truth.npy` (about 1.5 GB transferred); no other modality, nothing executed.
 - Stored: `data/raw/mm-fi/E04/S31..S34/A01..A27/wifi.npz` (108 files, 659,130,643 bytes; amp/phase [297, 3, 114, 10] + 3D keypoints [297, 17, 3]). sha256 of the sorted `sha256sum` listing of the 108 files: `24e35ed4253579b7af2c76cc6c1445b23920788b5e9d1c4f3ceb56c959d4c0bf`. Zip index: `data/raw/mm-fi/E04_index.json`.
 
-## NIST BreatheSmart v2 (CSI breathing reference, owner: csi agent)
+## NIST BreatheSmart v2 (CSI breathing reference)
 
 - Source: data.nist.gov mds2-2963 (DOI 10.1109/ACCESS.2022.3230003), NIST open licence (https://www.nist.gov/open/license). Real 802.11n 3x3 CSI of an anatomically correct breathing manikin with programmed rate (3-30 bpm), 60 s per recording at 10 frames/s.
 - `data/raw/nist-breathesmart/BreatheSmartv2.zip`: 212,364,941 bytes, sha256 `512eca8a0c5994b0e95bbebffb2ad3cebcf963fc56ebc785533a10f73e35798f` (matches the NIST record).

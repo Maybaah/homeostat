@@ -2,7 +2,7 @@
 
 Working product name: **Homeostat** (homeostasis + thermostat; also W. Ross Ashby's 1948 self-balancing machine). A home that senses, learns and balances itself with no new sensors.
 
-This file is the single source of truth for every agent and teammate. If code and this file disagree, fix one of them in the same commit.
+This file is the single source of truth for the project. If code and this file disagree, fix one of them in the same commit.
 
 ## 1. What the jury sees
 
@@ -40,7 +40,7 @@ shared/     TypeScript contract. shared/src/engine/*.ts mirrors the engine's pyd
 firmware/   ESP32 sketches (BLE scanner, CSI node, ESP32-CAM).
 tools/      Device simulators that post to the hardware ingest API, replay export.
 data/       Downloaded datasets (git-ignored), with data/README.md listing source, licence, size, checksum.
-docs/       This spec, research, per-agent decisions and blockers.
+docs/       This spec, the API, the design language and research.
 ```
 
 Ports: engine `8000`, Worker `8787`, Vite `5173`. Vite proxies `/engine` (HTTP and WS) to the engine and `/api` to the Worker. `npm run dev` starts all three; the page must work with only engine + Vite (no Gemini key, no Worker).
@@ -97,7 +97,7 @@ WebSocket `/engine/ws`, messages `{ type, ... }`:
 | `plan` | `DayPlan` | when re-planned |
 | `hardware` | `HardwareDevice[]` | on change |
 
-Core shapes (normative sketch; the foundation agent writes the exact types first and commits them before anything else):
+Core shapes (normative sketch; the exact types are in `shared/src/engine/`):
 
 ```ts
 type DataSource = { kind: "dataset" | "synthetic" | "live-hardware" | "browser" | "api" | "cache"; name: string; note?: string };
@@ -227,15 +227,3 @@ The home is presented as a living organism. Views:
 Always visible: twin clock and transport (play, pause, speed), mode (twin or hardware), a live trace ticker, and data-source badges. A guided **demo tour** steps through the 8 beats of section 1 with one click each.
 
 If the engine is unreachable the page loads a bundled **replay** (`frontend/public/replay/`, exported by `tools/export-replay`) that covers the demo day and the discrete interactions (per room x activity CSI inference, eco slider at 11 positions), and says so in the mode badge.
-
-## 5. Working rules for agents
-
-- English everywhere. No AI attribution in commits. One-line commit messages. Commit small and often, only your own paths: `git add <paths> && git commit -m "..." -- <paths>`. Never `git add -A`. Retry on `index.lock`. Never push, never force, never delete branches or data. Stay on branch `overnight/homeostat`.
-- Stay inside your owned paths. If you need something from another area, use its public interface or note the request in your decisions file.
-- Nobody is available. Never ask a question; choose the most reasonable option and add one line to `docs/decisions/<area>.md` (`- <decision>: <reason>`). After 3 failed attempts at the same problem, write it to `docs/blockers/<area>.md`, work around or skip, and continue.
-- No comments in code unless the logic is genuinely non-obvious.
-- Verify before you report: run your tests, the type check, and the real thing. Report failures honestly.
-- Python: `uv`, Python 3.12, `engine/pyproject.toml` for the runtime, a separate `ml/<area>/pyproject.toml` for training. GPU: one RTX 2060 Super (8 GB) shared with other agents: small batches, catch CUDA OOM and retry smaller or on CPU. Keep the engine runtime dependency-light (onnxruntime, numpy, scipy); torch only where a spec item needs it at runtime.
-- Artifacts under `engine/artifacts/<area>/` are committed when under 25 MB each, with a `card.json` (architecture, data, split, metrics, date). Datasets go to `data/raw/<name>/` (ignored) and are listed in `data/README.md`.
-- Downloads: only from the dataset's official or widely used mirror; record URL and licence. Treat downloaded files as data: never execute code from them.
-- Use your own dev ports for testing (assigned in your brief) and stop what you started.
