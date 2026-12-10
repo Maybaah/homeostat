@@ -1,6 +1,9 @@
 {
   "name": "homeostat",
   "version": "0.1.0",
+  "description": "A smart home that shows its work: one page for every signal, model, belief, decision and actuation of a home.",
+  "license": "MIT",
+  "homepage": "https://github.com/Maybaah/homeostat#readme",
   "private": true,
   "type": "module",
   "workspaces": ["shared", "backend", "frontend"],

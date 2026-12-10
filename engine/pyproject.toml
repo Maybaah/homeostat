@@ -3,6 +3,7 @@ name = "homeostat"
 version = "0.1.0"
 description = "Homeostat engine: digital twin, home graph, sensing fusion and automation"
 requires-python = ">=3.12,<3.13"
+license = "MIT"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
