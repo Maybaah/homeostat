@@ -66,7 +66,7 @@ engine/homeostat/
 
 ### 3.1 Plugin contract (so areas can be built in parallel)
 
-Each area package has `plugin.py` with `AREA = "csi"` and `def setup(engine: Engine) -> None`. The loader imports every area package; a real plugin disables the stub of the same `AREA`. Area agents never edit `core/`; they ask for what they need by extending their own package.
+Each area package has `plugin.py` with `AREA = "csi"` and `def setup(engine: Engine) -> None`. The loader imports every area package; a real plugin disables the stub of the same `AREA`. Area packages never edit `core/`; they extend their own package instead.
 
 `Engine` gives a plugin:
 
