@@ -1,43 +1,56 @@
 # Contributing
 
-All code, comments, commit messages, issues and docs are written in English.
+Homeostat was built in 24 hours at a hackathon, so there is plenty left to improve. Issues and pull requests are
+welcome. All code, comments, commit messages, issues and docs are written in English.
 
-## 1. Contract first
+## Set up
 
-Before splitting up, agree on the API together and write it as types in `shared/`: devices, sensor events, AI requests and responses. Once the contract exists, frontend and backend work in parallel without waiting for each other.
+```powershell
+npm install
+uv sync --project engine
+npm run dev
+```
 
-## 2. Ownership
+See the [README](README.md#quick-start) for the optional extras (Gemini key, CLIP weights, fresh market data).
 
-- One person owns `frontend/`: screens, UX, the demo flow for the judges.
-- The other owns `backend/`: routes, the sensor simulator, Gemini prompts.
-- Do not edit the other folder without telling its owner.
-- Changes to `shared/` go in a separate commit, with a heads-up to the teammate.
-- Until a backend route is ready, the frontend works on mocks built from the `shared/` types.
+## Before you open a pull request
 
-## 3. Commits
+```powershell
+npm run check
+uv run --project engine ruff check engine
+uv run --project engine pytest
+uv run --project engine python tools/demo_check.py
+```
 
-- Everyone commits straight to `main`. No branches or pull requests.
-- `git pull --rebase` before you start and before you push.
-- Commit small and often: one logical change per commit, push right after.
-- Run `npm run check` before every push. `main` must always run.
-- One short line in the imperative mood: `Add speech-to-text endpoint`.
+All four must pass. `demo_check.py` starts its own engine on a free port and asserts the eight demo steps end to end.
 
-## 4. Syncs
+## How the code is organised
 
-- Every 1 to 2 hours, a 5-minute sync: what is done, what is blocking, what is next.
-- Once per sync, deploy with `npm run deploy` and check https://hackathon.maybaah.com together.
+- **Contract first.** The API between the engine and the UI lives in `shared/src/engine/*.ts` and is mirrored by
+  pydantic models in `engine/homeostat/models/`. Change both in the same commit, and update [docs/API.md](docs/API.md).
+- **One plugin per area.** Each area in `engine/homeostat/` has a real plugin and a stub fallback, so the UI always has
+  something to draw. A new area follows the plugin API in [engine/README.md](engine/README.md).
+- **Say where the data came from.** Every signal, number and model output carries a data source (`dataset`,
+  `synthetic`, `live-hardware`, `browser`, `api` or `cache`). Do not present simulated data as measured.
+- **Model cards carry held-out numbers.** A new or retrained model ships with its card in `engine/artifacts/<area>/`
+  and its training script in `ml/`. Report the weak metrics too.
+- **Design language.** UI changes follow [docs/DESIGN.md](docs/DESIGN.md) and the view briefs in
+  [docs/VIEWS.md](docs/VIEWS.md).
 
-## 5. Order of work
+## Commits
 
-1. One end-to-end scenario first, for example: sensor reading, AI spots an anomaly, notification.
-2. Then UI polish.
-3. README and pitch last.
+- One logical change per commit, one short line in the imperative mood: `Add speech-to-text endpoint`.
+- Changes to `shared/` go in their own commit.
 
-## 6. Feature freeze
+## Data and models
 
-In the last 2 to 3 hours, no new features. Only bug fixes, the demo script, screenshots and the pitch, built around the judging criteria: creativity, business potential, innovation, social impact, theme alignment and UI/UX.
+Raw datasets are never committed (`data/raw/` is ignored); [data/README.md](data/README.md) says where each one comes
+from. Only add data or weights whose licence allows redistribution, and list the source and licence in the README
+table.
 
 ## Secrets
 
-- Never commit API keys. Backend secrets go in `backend/.dev.vars`, which is ignored by git.
-- Add every new variable to `backend/.dev.vars.example` with an empty value and to `Env` in `backend/src/env.ts`.
+- Never commit API keys. Worker secrets go in `backend/.dev.vars`, firmware credentials in `secrets.h`; both are
+  ignored by git.
+- Add every new Worker variable to `backend/.dev.vars.example` with an empty value and to `Env` in
+  `backend/src/env.ts`.
