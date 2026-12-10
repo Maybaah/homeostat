@@ -1,5 +1,5 @@
 import { Zap } from "lucide-react";
-import type { PowerHistoryResponse } from "@hackathon418/shared";
+import type { PowerHistoryResponse } from "@homeostat/shared";
 import { useEffect, useMemo } from "react";
 import { engine, LIMITS, useApplianceSeries, useEngine, useLatestPowerFrame, useModules, usePowerSeries, useRooms } from "@/data";
 import { formatPower, parseTime } from "@/lib/format";

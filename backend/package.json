@@ -1,5 +1,5 @@
 {
-  "name": "@hackathon418/backend",
+  "name": "@homeostat/backend",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
-    "@hackathon418/shared": "0.1.0"
+    "@homeostat/shared": "0.1.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261202.1",

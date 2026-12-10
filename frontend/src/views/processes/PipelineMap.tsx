@@ -1,4 +1,4 @@
-import type { TraceEvent } from "@hackathon418/shared";
+import type { TraceEvent } from "@homeostat/shared";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useChartTokens } from "@/design/tokens";
 import { cn } from "@/lib/utils";

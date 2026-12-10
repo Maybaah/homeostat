@@ -1,4 +1,4 @@
-import type { ChatRequest } from "@hackathon418/shared";
+import type { ChatRequest } from "@homeostat/shared";
 import { client, streamChat, toContents } from "../ai/gemini";
 import type { Env } from "../env";
 import { describeError } from "../http";

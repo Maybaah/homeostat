@@ -1,4 +1,4 @@
-import type { AudioEventSource, DataSource, Severity } from "@hackathon418/shared";
+import type { AudioEventSource, DataSource, Severity } from "@homeostat/shared";
 import { CircleDot, Info, Smartphone, Trash2, TriangleAlert } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";

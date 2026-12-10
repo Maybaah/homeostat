@@ -1,4 +1,4 @@
-import type { CurrencyCode, CurrencyInfo, EnergySettings } from "@hackathon418/shared";
+import type { CurrencyCode, CurrencyInfo, EnergySettings } from "@homeostat/shared";
 import { useEffect } from "react";
 import { create } from "zustand";
 import { GBP_TARIFF } from "@/lib/format";

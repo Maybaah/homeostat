@@ -1,4 +1,4 @@
-import type { DataSource } from "@hackathon418/shared";
+import type { DataSource } from "@homeostat/shared";
 import { ChevronRight } from "lucide-react";
 import { Children, Fragment, type ReactNode } from "react";
 import { formatLatency } from "@/lib/format";

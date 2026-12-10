@@ -1,4 +1,4 @@
-import type { DataSource, DataSourceKind, ModuleInfo } from "@hackathon418/shared";
+import type { DataSource, DataSourceKind, ModuleInfo } from "@homeostat/shared";
 import { Radio } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";

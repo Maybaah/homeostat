@@ -1,5 +1,5 @@
 import { prefersReducedMotion } from "@/app/settings";
-import type { ComfortDecisionDetail, ComfortDimension, ComfortResponse } from "@hackathon418/shared";
+import type { ComfortDecisionDetail, ComfortDimension, ComfortResponse } from "@homeostat/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { engine, useAllComfort, useConnection } from "@/data";
 

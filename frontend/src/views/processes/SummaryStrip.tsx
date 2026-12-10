@@ -1,4 +1,4 @@
-import type { DataSource } from "@hackathon418/shared";
+import type { DataSource } from "@homeostat/shared";
 import { FlaskConical, Radio } from "lucide-react";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";

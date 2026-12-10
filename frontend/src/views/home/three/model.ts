@@ -1,4 +1,4 @@
-import type { Edge, Room } from "@hackathon418/shared";
+import type { Edge, Room } from "@homeostat/shared";
 
 export const FLOOR_H = 2.7;
 export const SLAB = 0.14;

@@ -1,4 +1,4 @@
-import type { TraceEvent, TraceStage } from "@hackathon418/shared";
+import type { TraceEvent, TraceStage } from "@homeostat/shared";
 import { ArrowUpToLine, Pause, Play, Search, Waypoints, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";

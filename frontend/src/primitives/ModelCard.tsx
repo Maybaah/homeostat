@@ -1,4 +1,4 @@
-import type { ModuleInfo, ModuleStatus } from "@hackathon418/shared";
+import type { ModuleInfo, ModuleStatus } from "@homeostat/shared";
 import { CircleCheck, CircleDashed, TriangleAlert, type LucideIcon } from "lucide-react";
 import { formatClock, formatCount, formatLatency } from "@/lib/format";
 import { cn } from "@/lib/utils";

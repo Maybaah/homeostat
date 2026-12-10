@@ -1,4 +1,4 @@
-import type { TraceEvent } from "@hackathon418/shared";
+import type { TraceEvent } from "@homeostat/shared";
 import { create } from "zustand";
 import { useEngine } from "@/data";
 

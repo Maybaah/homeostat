@@ -1,4 +1,4 @@
-import type { CsiPose, Keypoint } from "@hackathon418/shared";
+import type { CsiPose, Keypoint } from "@homeostat/shared";
 import { useCallback, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useCanvas, type CanvasFrame } from "@/primitives";

@@ -1,4 +1,4 @@
-import type { Carrier, FlowGraph, FlowNodeKind } from "@hackathon418/shared";
+import type { Carrier, FlowGraph, FlowNodeKind } from "@homeostat/shared";
 import { sankey, sankeyJustify, type SankeyGraph } from "d3-sankey";
 
 export type CarrierGroup = "electricity" | "heat" | "water";

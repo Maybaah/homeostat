@@ -1,4 +1,4 @@
-import type { ComfortDimension, DataSource, FeedbackResponse, Person } from "@hackathon418/shared";
+import type { ComfortDimension, DataSource, FeedbackResponse, Person } from "@homeostat/shared";
 import { ArrowRight, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";

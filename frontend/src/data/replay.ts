@@ -10,7 +10,7 @@ import type {
   TraceResponse,
   TwinControlRequest,
   TwinControlResponse,
-} from "@hackathon418/shared";
+} from "@homeostat/shared";
 import {
   Emitter,
   EngineRequestError,

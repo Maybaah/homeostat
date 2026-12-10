@@ -1,4 +1,4 @@
-import type { CurrencyInfo } from "@hackathon418/shared";
+import type { CurrencyInfo } from "@homeostat/shared";
 
 const TIME = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 const TIME_SHORT = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hour12: false });

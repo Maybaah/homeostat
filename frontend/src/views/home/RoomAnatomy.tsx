@@ -1,4 +1,4 @@
-import type { Edge, InputKind, OutputKind, Room, RoomInput, RoomOutput, SensingMethod, Skill, SkillDefinition } from "@hackathon418/shared";
+import type { Edge, InputKind, OutputKind, Room, RoomInput, RoomOutput, SensingMethod, Skill, SkillDefinition } from "@homeostat/shared";
 import {
   Activity,
   Bluetooth,

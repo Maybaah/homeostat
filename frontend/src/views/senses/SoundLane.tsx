@@ -1,4 +1,4 @@
-import type { AudioEvent } from "@hackathon418/shared";
+import type { AudioEvent } from "@homeostat/shared";
 import { AudioLines, Info, Mic, MicOff, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useAudioEvents, useModules, useRooms } from "@/data";

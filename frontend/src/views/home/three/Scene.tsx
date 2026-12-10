@@ -1,4 +1,4 @@
-import type { Edge, Person } from "@hackathon418/shared";
+import type { Edge, Person } from "@homeostat/shared";
 import { Line, OrbitControls, QuadraticBezierLine } from "@react-three/drei";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";

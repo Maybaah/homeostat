@@ -1,4 +1,4 @@
-import type { TraceChainResponse, TraceEvent, TraceResponse } from "@hackathon418/shared";
+import type { TraceChainResponse, TraceEvent, TraceResponse } from "@homeostat/shared";
 import { useSyncExternalStore } from "react";
 import { engine, useEngine } from "@/data";
 

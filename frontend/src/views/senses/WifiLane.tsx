@@ -1,4 +1,4 @@
-import type { CsiBreathing, CsiWindow } from "@hackathon418/shared";
+import type { CsiBreathing, CsiWindow } from "@homeostat/shared";
 import { Wifi } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { engine, useBeliefs, useConnection, useCsiWindow, useInputs, useModules, usePeople, useRooms } from "@/data";

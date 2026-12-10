@@ -1,4 +1,4 @@
-import type { Device, DeviceKind, DeviceValue } from "@hackathon418/shared";
+import type { Device, DeviceKind, DeviceValue } from "@homeostat/shared";
 
 type Spec = { id: string; name: string; room: string; kind: DeviceKind; unit?: string };
 

@@ -1,4 +1,4 @@
-import type { Room, RoomOutput, TraceChainResponse, TraceEvent } from "@hackathon418/shared";
+import type { Room, RoomOutput, TraceChainResponse, TraceEvent } from "@homeostat/shared";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { engine, traceChain, useRoomOutputs, useTraceIndex } from "@/data";

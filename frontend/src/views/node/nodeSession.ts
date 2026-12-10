@@ -1,4 +1,4 @@
-import type { AudioEventResponse, AudioNodesResponse, Room } from "@hackathon418/shared";
+import type { AudioEventResponse, AudioNodesResponse, Room } from "@homeostat/shared";
 import { create } from "zustand";
 import { engine } from "@/data";
 import { createAudioEngine, type AudioDetection, type AudioEngine } from "@/lib/audio";

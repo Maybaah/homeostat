@@ -1,4 +1,4 @@
-import type { JsonRequest } from "@hackathon418/shared";
+import type { JsonRequest } from "@homeostat/shared";
 import { askJson, client, toContents } from "../ai/gemini";
 import type { Env } from "../env";
 import { json } from "../http";

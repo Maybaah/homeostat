@@ -1,4 +1,4 @@
-import type { TraceEvent } from "@hackathon418/shared";
+import type { TraceEvent } from "@homeostat/shared";
 
 export type ChainRole = "root" | "cause" | "effect";
 

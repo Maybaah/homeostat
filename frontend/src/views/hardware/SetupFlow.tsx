@@ -1,4 +1,4 @@
-import type { CalibrationState, HardwareDevice, RegisterDeviceResponse } from "@hackathon418/shared";
+import type { CalibrationState, HardwareDevice, RegisterDeviceResponse } from "@homeostat/shared";
 import { Check, Mic, RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

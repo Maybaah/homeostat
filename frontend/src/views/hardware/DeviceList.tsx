@@ -1,4 +1,4 @@
-import type { HardwareDevice } from "@hackathon418/shared";
+import type { HardwareDevice } from "@homeostat/shared";
 import { FlaskConical, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";

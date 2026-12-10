@@ -1,4 +1,4 @@
-import type { SensingMethod } from "@hackathon418/shared";
+import type { SensingMethod } from "@homeostat/shared";
 import { create } from "zustand";
 import { engine, useConnection, type HttpMethod } from "@/data";
 import { createTimeCursor } from "@/primitives";

@@ -1,4 +1,4 @@
-import type { ScenarioId, SensingMethod } from "@hackathon418/shared";
+import type { ScenarioId, SensingMethod } from "@homeostat/shared";
 import { engine, useEngine } from "@/data";
 
 export type StageTools = {

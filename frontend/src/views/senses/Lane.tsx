@@ -1,4 +1,4 @@
-import type { DataSource, ModuleInfo } from "@hackathon418/shared";
+import type { DataSource, ModuleInfo } from "@homeostat/shared";
 import { ChevronRight, TriangleAlert, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";

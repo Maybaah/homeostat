@@ -1,4 +1,4 @@
-import type { ComfortDecisionDetail, ComfortDimension, Person, PersonComfort, Room } from "@hackathon418/shared";
+import type { ComfortDecisionDetail, ComfortDimension, Person, PersonComfort, Room } from "@homeostat/shared";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

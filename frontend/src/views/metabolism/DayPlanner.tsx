@@ -1,4 +1,4 @@
-import type { CurrencyInfo, DataSource, DayPlan, MarketResponse, ScheduledLoad } from "@hackathon418/shared";
+import type { CurrencyInfo, DataSource, DayPlan, MarketResponse, ScheduledLoad } from "@homeostat/shared";
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useClock, useRooms } from "@/data";

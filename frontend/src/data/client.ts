@@ -1,4 +1,4 @@
-import type { ClientMessage, EngineMessage, TwinControlRequest, TwinControlResponse } from "@hackathon418/shared";
+import type { ClientMessage, EngineMessage, TwinControlRequest, TwinControlResponse } from "@homeostat/shared";
 
 export type ClientKind = "live" | "replay";
 export type ConnectionStatus = "connecting" | "open" | "reconnecting" | "closed";

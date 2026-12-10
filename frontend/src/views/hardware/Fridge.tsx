@@ -1,4 +1,4 @@
-import type { FridgeAnalysis, FridgeAnalyzeResponse, FridgePath } from "@hackathon418/shared";
+import type { FridgeAnalysis, FridgeAnalyzeResponse, FridgePath } from "@homeostat/shared";
 import { Camera, Clock, Refrigerator, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";

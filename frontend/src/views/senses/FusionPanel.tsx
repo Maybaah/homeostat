@@ -1,5 +1,5 @@
-import type { PresenceCard, SensingMethod } from "@hackathon418/shared";
-import { SENSING_METHODS } from "@hackathon418/shared";
+import type { PresenceCard, SensingMethod } from "@homeostat/shared";
+import { SENSING_METHODS } from "@homeostat/shared";
 import { Eye } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Switch } from "@/components/ui/switch";

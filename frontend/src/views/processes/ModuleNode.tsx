@@ -1,4 +1,4 @@
-import type { ModuleKind, ModuleStatus, SensingMethod } from "@hackathon418/shared";
+import type { ModuleKind, ModuleStatus, SensingMethod } from "@homeostat/shared";
 import { Brain, Cable, CircleCheck, CircleDashed, CircleHelp, Dices, Sigma, TriangleAlert, type LucideIcon } from "lucide-react";
 import { memo } from "react";
 import { DOMAINS, METHOD_DOMAIN } from "@/design/tokens";

@@ -1,4 +1,4 @@
-import type { TraceEvent } from "@hackathon418/shared";
+import type { TraceEvent } from "@homeostat/shared";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";

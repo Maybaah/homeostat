@@ -8,8 +8,8 @@ cache, training logs) is attached to the private release `data-2026-12-05` as
 ## 1. Clone
 
 ```powershell
-gh repo clone Maybaah/hackathon418
-cd hackathon418
+gh repo clone Maybaah/homeostat
+cd homeostat
 git fetch --all
 ```
 

@@ -1,5 +1,5 @@
 import { ApiError, FinishReason, GoogleGenAI, type Content, type Part } from "@google/genai";
-import type { Attachment, ChatTurn } from "@hackathon418/shared";
+import type { Attachment, ChatTurn } from "@homeostat/shared";
 
 export const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
 export const MODEL = MODELS[0];

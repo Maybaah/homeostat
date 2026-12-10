@@ -22,7 +22,7 @@ import type {
   SensingMethod,
   Tick,
   TraceEvent,
-} from "@hackathon418/shared";
+} from "@homeostat/shared";
 import { create } from "zustand";
 import type { ClientKind, ConnectionStatus, TimeRange } from "./client";
 import { parseTime } from "@/lib/format";

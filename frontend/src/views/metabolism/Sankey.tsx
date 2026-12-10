@@ -1,4 +1,4 @@
-import type { FlowGraph } from "@hackathon418/shared";
+import type { FlowGraph } from "@homeostat/shared";
 import { useEffect, useRef, useState } from "react";
 import type { ChartTokens } from "@/design/tokens";
 import { formatMoneyRate, GBP_TARIFF } from "@/lib/format";

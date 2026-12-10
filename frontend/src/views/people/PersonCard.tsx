@@ -1,4 +1,4 @@
-import type { DataSource, Person } from "@hackathon418/shared";
+import type { DataSource, Person } from "@homeostat/shared";
 import { Smartphone, Tag, Watch, type LucideIcon } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { engine, useBelief } from "@/data";

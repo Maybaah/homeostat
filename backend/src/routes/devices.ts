@@ -1,4 +1,4 @@
-import type { DevicesResponse } from "@hackathon418/shared";
+import type { DevicesResponse } from "@homeostat/shared";
 import { simulateDevices } from "../devices/simulator";
 import { json } from "../http";
 

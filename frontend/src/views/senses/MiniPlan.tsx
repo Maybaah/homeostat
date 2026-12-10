@@ -1,4 +1,4 @@
-import type { Room } from "@hackathon418/shared";
+import type { Room } from "@homeostat/shared";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { engine, useBeliefs, useInputs, usePeople, useRooms, useTruth } from "@/data";
 import { personColor } from "@/design/tokens";

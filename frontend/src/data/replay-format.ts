@@ -1,4 +1,4 @@
-import type { DataSource, EngineMessage } from "@hackathon418/shared";
+import type { DataSource, EngineMessage } from "@homeostat/shared";
 
 export const REPLAY_BASE = "/replay";
 export const REPLAY_MANIFEST = "manifest.json";

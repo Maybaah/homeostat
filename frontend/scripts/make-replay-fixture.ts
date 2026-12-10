@@ -28,7 +28,7 @@ import type {
   Tick,
   TraceEvent,
   TraceStage,
-} from "@hackathon418/shared";
+} from "@homeostat/shared";
 import type { ReplayFrame, ReplayManifest } from "../src/data/replay-format.ts";
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "replay");

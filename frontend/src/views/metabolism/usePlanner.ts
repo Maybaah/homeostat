@@ -1,4 +1,4 @@
-import type { DayPlan, HeatSource, MarketResponse, PlanResponse } from "@hackathon418/shared";
+import type { DayPlan, HeatSource, MarketResponse, PlanResponse } from "@homeostat/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { engine, useConnection, usePlan } from "@/data";
 import { useCurrencyStore, useCurrencySync } from "@/data/currency";

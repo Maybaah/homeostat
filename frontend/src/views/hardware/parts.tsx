@@ -1,4 +1,4 @@
-import type { HardwareDevice, HardwareDeviceStatus } from "@hackathon418/shared";
+import type { HardwareDevice, HardwareDeviceStatus } from "@homeostat/shared";
 import { Check, CircleCheck, CircleDashed, CircleOff, Copy, Footprints, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";

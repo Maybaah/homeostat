@@ -1,4 +1,4 @@
-import type { ModuleInfo, TraceEvent, TraceStage } from "@hackathon418/shared";
+import type { ModuleInfo, TraceEvent, TraceStage } from "@homeostat/shared";
 import { useEffect, useState } from "react";
 import { useEngine } from "@/data";
 import { SOURCE_KINDS } from "@/design/tokens";

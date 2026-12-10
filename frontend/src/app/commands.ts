@@ -1,4 +1,4 @@
-import type { TwinControlRequest } from "@hackathon418/shared";
+import type { TwinControlRequest } from "@homeostat/shared";
 import { engine, useEngine } from "@/data";
 import { useTheme } from "@/design/theme";
 import { BEATS } from "@/tour/beats";

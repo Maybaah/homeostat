@@ -1,4 +1,4 @@
-import type { HardwareDeviceKind } from "@hackathon418/shared";
+import type { HardwareDeviceKind } from "@homeostat/shared";
 import { Camera, Mic, Plug, Radio, Smartphone, Wifi, type LucideIcon } from "lucide-react";
 
 export type SetupKind = "esp32-cam" | "ble-scanner" | "csi-node" | "power-meter" | "microphone" | "phone-mic";

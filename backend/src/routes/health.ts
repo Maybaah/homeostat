@@ -1,4 +1,4 @@
-import type { HealthResponse } from "@hackathon418/shared";
+import type { HealthResponse } from "@homeostat/shared";
 import { MODEL } from "../ai/gemini";
 import type { Env } from "../env";
 import { json } from "../http";

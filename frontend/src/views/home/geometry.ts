@@ -1,4 +1,4 @@
-import type { Edge, Room } from "@hackathon418/shared";
+import type { Edge, Room } from "@homeostat/shared";
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationNodeDatum } from "d3-force";
 
 export type Pt = { x: number; y: number };

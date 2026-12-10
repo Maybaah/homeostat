@@ -1,4 +1,4 @@
-import type { TwinTriggerRequest } from "@hackathon418/shared";
+import type { TwinTriggerRequest } from "@homeostat/shared";
 import { Coffee, DoorClosed, Droplets, PersonStanding, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";

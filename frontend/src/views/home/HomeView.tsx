@@ -1,4 +1,4 @@
-import type { CreateRoomRequest, DataSource, Room, RoomKind } from "@hackathon418/shared";
+import type { CreateRoomRequest, DataSource, Room, RoomKind } from "@homeostat/shared";
 import { Plus } from "lucide-react";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { ViewFrame } from "@/app/ViewFrame";

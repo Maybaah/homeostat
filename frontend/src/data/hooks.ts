@@ -21,7 +21,7 @@ import type {
   SensingMethod,
   Tick,
   TraceEvent,
-} from "@hackathon418/shared";
+} from "@homeostat/shared";
 import { useMemo } from "react";
 import { comfortKey, useEngine, type Connection } from "./store";
 import { parseTime } from "@/lib/format";

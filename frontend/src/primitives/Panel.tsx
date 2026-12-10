@@ -1,4 +1,4 @@
-import type { DataSource } from "@hackathon418/shared";
+import type { DataSource } from "@homeostat/shared";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { SourceBadge } from "./SourceBadge";

@@ -1,4 +1,4 @@
-import type { TraceStage } from "@hackathon418/shared";
+import type { TraceStage } from "@homeostat/shared";
 import { MAIN_STAGES, type ProcessEdge, type ProcessNode } from "./model";
 
 export type LaneStage = "learn" | "plan";

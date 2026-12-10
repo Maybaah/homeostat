@@ -1,4 +1,4 @@
-import type { CurrencyInfo, PlanSavings } from "@hackathon418/shared";
+import type { CurrencyInfo, PlanSavings } from "@homeostat/shared";
 import { Check, Coins, Leaf } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";

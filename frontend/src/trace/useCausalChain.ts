@@ -1,4 +1,4 @@
-import type { TraceEvent } from "@hackathon418/shared";
+import type { TraceEvent } from "@homeostat/shared";
 import { useEffect, useMemo } from "react";
 import { fetchTraceChain, getTraceEvent, useTraceBuffer } from "./buffer";
 import { buildChain, buildEffectsIndex, type Chain, type ChainOptions } from "./chain";

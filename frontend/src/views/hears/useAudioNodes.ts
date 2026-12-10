@@ -1,4 +1,4 @@
-import type { AudioNode, AudioNodesResponse } from "@hackathon418/shared";
+import type { AudioNode, AudioNodesResponse } from "@homeostat/shared";
 import { useEffect, useState } from "react";
 import { engine, useConnection } from "@/data";
 

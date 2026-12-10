@@ -1,4 +1,4 @@
-import type { TraceEvent, TraceStage } from "@hackathon418/shared";
+import type { TraceEvent, TraceStage } from "@homeostat/shared";
 import { STAGE_LABEL, STAGES } from "@/design/tokens";
 import { formatClock, formatLatency, parseTime } from "@/lib/format";
 import { cn } from "@/lib/utils";

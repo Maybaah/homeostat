@@ -1,4 +1,4 @@
-import type { ComfortDimension, FeedbackResponse } from "@hackathon418/shared";
+import type { ComfortDimension, FeedbackResponse } from "@homeostat/shared";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ViewFrame } from "@/app/ViewFrame";
 import { engine, useBeliefs, useMode, useModules, usePeople, useRooms, useTruth } from "@/data";

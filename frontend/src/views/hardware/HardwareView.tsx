@@ -1,4 +1,4 @@
-import type { ClockState, EngineMode } from "@hackathon418/shared";
+import type { ClockState, EngineMode } from "@homeostat/shared";
 import { useState } from "react";
 import { ViewFrame } from "@/app/ViewFrame";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";

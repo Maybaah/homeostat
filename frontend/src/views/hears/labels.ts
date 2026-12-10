@@ -1,4 +1,4 @@
-import type { DataSource, HomeEventKind, Severity } from "@hackathon418/shared";
+import type { DataSource, HomeEventKind, Severity } from "@homeostat/shared";
 import { BellRing, DoorClosed, Droplet, Droplets, GlassWater, PersonStanding, Refrigerator, Siren, Timer, WashingMachine, Coffee, type LucideIcon } from "lucide-react";
 import type { MelSource, MicProblem } from "./audioSession";
 

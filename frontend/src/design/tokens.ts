@@ -1,4 +1,4 @@
-import type { DataSourceKind, SensingMethod, TraceStage } from "@hackathon418/shared";
+import type { DataSourceKind, SensingMethod, TraceStage } from "@homeostat/shared";
 import { useMemo } from "react";
 import { useTheme } from "./theme";
 

@@ -1,4 +1,4 @@
-import type { CsiWindow } from "@hackathon418/shared";
+import type { CsiWindow } from "@homeostat/shared";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useChartTokens } from "@/design/tokens";
 import { formatClock, parseTime } from "@/lib/format";

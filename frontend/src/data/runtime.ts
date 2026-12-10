@@ -1,4 +1,4 @@
-import type { TraceResponse, TwinControlRequest } from "@hackathon418/shared";
+import type { TraceResponse, TwinControlRequest } from "@homeostat/shared";
 import type { ClientKind, EngineClient, HttpMethod } from "./client";
 import { engineIsUp, LiveEngineClient } from "./live";
 import { ReplayEngineClient } from "./replay";

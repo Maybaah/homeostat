@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { CurrencyInfo } from "@hackathon418/shared";
+import type { CurrencyInfo } from "@homeostat/shared";
 import { currencySourceLine, formatMoney, formatMoneyRate, formatUnitPrice, GBP_TARIFF } from "../src/lib/format.ts";
 
 const PLN: CurrencyInfo = {

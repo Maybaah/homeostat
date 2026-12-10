@@ -1,4 +1,4 @@
-import type { DataSource, DataSourceKind } from "@hackathon418/shared";
+import type { DataSource, DataSourceKind } from "@homeostat/shared";
 import { AppWindow, Archive, Cloud, Cpu, Database, FlaskConical, type LucideIcon } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { SOURCE_KINDS } from "@/design/tokens";

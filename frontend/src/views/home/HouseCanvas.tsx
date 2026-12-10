@@ -1,4 +1,4 @@
-import type { Edge, OutputKind, Person, Room, RoomOutput } from "@hackathon418/shared";
+import type { Edge, OutputKind, Person, Room, RoomOutput } from "@homeostat/shared";
 import { BellRing, Blinds, Fan, Heater, Lightbulb, Plug, Speaker, Tv, type LucideIcon } from "lucide-react";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useAllDynamics, useAllIntelligence, useBeliefs, useEdges, useOutputs, usePeople, useRooms, useTruth } from "@/data";

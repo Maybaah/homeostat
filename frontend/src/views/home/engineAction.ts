@@ -1,4 +1,4 @@
-import type { SkillCatalogResponse, SkillDefinition } from "@hackathon418/shared";
+import type { SkillCatalogResponse, SkillDefinition } from "@homeostat/shared";
 import { useCallback, useEffect, useState } from "react";
 import { engine, useConnection, type HttpMethod } from "@/data";
 
