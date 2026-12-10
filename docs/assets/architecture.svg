@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="Homeostat architecture: signals in, the engine pipeline from sense to act, and what reaches the screen.">
+<title>Homeostat architecture: signals in, the engine pipeline from sense to act, and what reaches the screen.</title>
+<rect x="0.5" y="0.5" width="1199" height="639" rx="16" fill="#0c0d0f" stroke="#232428"/>
+<text x="32" y="44" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="13" font-weight="500" fill="#979aa1" text-anchor="start" >Signals in</text>
+<text x="272" y="44" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="13" font-weight="500" fill="#979aa1" text-anchor="start" >Engine · Python, FastAPI, one plugin per area, each with a stub fallback</text>
+<text x="968" y="44" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="13" font-weight="500" fill="#979aa1" text-anchor="start" >On screen</text>
+<rect x="32" y="60" width="200" height="86" rx="8" fill="#17181b" stroke="#393a40"/>
+<text x="48" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f7f8f8" text-anchor="start" >Digital twin</text>
+<text x="48" y="109" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >seeded family day,</text>
+<text x="48" y="127" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >ground truth</text>
+<rect x="32" y="158" width="200" height="86" rx="8" fill="#17181b" stroke="#393a40"/>
+<rect x="46" y="173" width="4" height="56" rx="2" fill="#37b696"/>
+<text x="62" y="186" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f7f8f8" text-anchor="start" >ESP32 nodes</text>
+<text x="62" y="207" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >BLE, Wi-Fi CSI,</text>
+<text x="62" y="225" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >fridge camera</text>
+<rect x="32" y="256" width="200" height="86" rx="8" fill="#17181b" stroke="#393a40"/>
+<rect x="46" y="271" width="4" height="56" rx="2" fill="#c236a4"/>
+<text x="62" y="284" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f7f8f8" text-anchor="start" >Microphones</text>
+<text x="62" y="305" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >laptop and phones,</text>
+<text x="62" y="323" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >labels only</text>
+<rect x="32" y="354" width="200" height="86" rx="8" fill="#17181b" stroke="#393a40"/>
+<rect x="46" y="369" width="4" height="56" rx="2" fill="#c39700"/>
+<text x="62" y="382" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f7f8f8" text-anchor="start" >Mains meter</text>
+<text x="62" y="403" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >one aggregate</text>
+<text x="62" y="421" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >power reading</text>
+<rect x="32" y="452" width="200" height="86" rx="8" fill="#17181b" stroke="#393a40"/>
+<rect x="46" y="467" width="4" height="56" rx="2" fill="#e03e35"/>
+<text x="62" y="480" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f7f8f8" text-anchor="start" >Market data</text>
+<text x="62" y="501" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >Agile prices, grid</text>
+<text x="62" y="519" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >carbon, weather</text>
+<path d="M236 300H266" stroke="#979aa1" stroke-width="1.5" fill="none"/><path d="M259 295L266 300L259 305" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="272" y="60" width="664" height="478" rx="10" fill="none" stroke="#393a40"/>
+<rect x="292" y="85" width="3" height="18" rx="1" fill="#f7f8f8"/><rect x="298" y="97" width="3" height="6" rx="1" fill="#979aa1"/><rect x="304" y="97" width="3" height="6" rx="1" fill="#979aa1"/><rect x="310" y="97" width="3" height="6" rx="1" fill="#979aa1"/><rect x="316" y="97" width="3" height="6" rx="1" fill="#979aa1"/>
+<text x="330" y="102" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f7f8f8" text-anchor="start" >Sense</text>
+<rect x="392" y="82" width="116" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="402" y="102.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Device ingest</text>
+<rect x="516" y="82" width="124" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="526" y="102.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >CSI recordings</text>
+<rect x="648" y="82" width="116" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="658" y="102.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Mains splicer</text>
+<rect x="772" y="82" width="109" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="782" y="102.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Twin sensors</text>
+<path d="M304 114v22" stroke="#393a40" stroke-width="1.5"/>
+<path d="M300 132l4 5 4-5" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="292" y="155" width="3" height="10" rx="1" fill="#979aa1"/><rect x="298" y="147" width="3" height="18" rx="1" fill="#f7f8f8"/><rect x="304" y="159" width="3" height="6" rx="1" fill="#979aa1"/><rect x="310" y="159" width="3" height="6" rx="1" fill="#979aa1"/><rect x="316" y="159" width="3" height="6" rx="1" fill="#979aa1"/>
+<text x="330" y="164" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f7f8f8" text-anchor="start" >Infer</text>
+<rect x="392" y="144" width="139" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="402" y="164.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Wi-Fi CSI models</text>
+<rect x="539" y="144" width="146" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="549" y="164.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >seq2point NILM ×5</text>
+<rect x="693" y="144" width="109" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="703" y="164.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Sound events</text>
+<rect x="810" y="144" width="102" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="820" y="164.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Fridge CLIP</text>
+<path d="M304 176v22" stroke="#393a40" stroke-width="1.5"/>
+<path d="M300 194l4 5 4-5" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="292" y="217" width="3" height="10" rx="1" fill="#979aa1"/><rect x="298" y="217" width="3" height="10" rx="1" fill="#979aa1"/><rect x="304" y="209" width="3" height="18" rx="1" fill="#f7f8f8"/><rect x="310" y="221" width="3" height="6" rx="1" fill="#979aa1"/><rect x="316" y="221" width="3" height="6" rx="1" fill="#979aa1"/>
+<text x="330" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f7f8f8" text-anchor="start" >Fuse</text>
+<rect x="392" y="206" width="161" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="402" y="226.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >HMM presence fusion</text>
+<rect x="561" y="206" width="191" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="571" y="226.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Multi-microphone fusion</text>
+<path d="M304 238v22" stroke="#393a40" stroke-width="1.5"/>
+<path d="M300 256l4 5 4-5" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="292" y="279" width="3" height="10" rx="1" fill="#979aa1"/><rect x="298" y="279" width="3" height="10" rx="1" fill="#979aa1"/><rect x="304" y="279" width="3" height="10" rx="1" fill="#979aa1"/><rect x="310" y="271" width="3" height="18" rx="1" fill="#f7f8f8"/><rect x="316" y="283" width="3" height="6" rx="1" fill="#979aa1"/>
+<text x="330" y="288" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f7f8f8" text-anchor="start" >Decide</text>
+<rect x="392" y="268" width="176" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="402" y="288.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Thermal comfort model</text>
+<rect x="576" y="268" width="131" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="586" y="288.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Fair compromise</text>
+<rect x="715" y="268" width="139" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="725" y="288.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >MILP day planner</text>
+<path d="M304 300v22" stroke="#393a40" stroke-width="1.5"/>
+<path d="M300 318l4 5 4-5" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="292" y="341" width="3" height="10" rx="1" fill="#979aa1"/><rect x="298" y="341" width="3" height="10" rx="1" fill="#979aa1"/><rect x="304" y="341" width="3" height="10" rx="1" fill="#979aa1"/><rect x="310" y="341" width="3" height="10" rx="1" fill="#979aa1"/><rect x="316" y="333" width="3" height="18" rx="1" fill="#f7f8f8"/>
+<text x="330" y="350" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f7f8f8" text-anchor="start" >Act</text>
+<rect x="392" y="330" width="94" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="402" y="350.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Automation</text>
+<rect x="494" y="330" width="116" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="504" y="350.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Skills ladder</text>
+<rect x="618" y="330" width="228" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="628" y="350.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Lights, heat, flexible loads</text>
+<path d="M292 388H916" stroke="#232428"/>
+<text x="292" y="418" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f7f8f8" text-anchor="start" >Learn loop</text>
+<rect x="392" y="398" width="116" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="402" y="418.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Chat feedback</text>
+<path d="M511 413H527" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-dasharray="4 5"/><path d="M520 408L527 413L520 418" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="530" y="398" width="116" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="540" y="418.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Intent parser</text>
+<path d="M649 413H665" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-dasharray="4 5"/><path d="M658 408L665 413L658 418" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="668" y="398" width="154" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="678" y="418.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Preference vectors</text>
+<text x="292" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f7f8f8" text-anchor="start" >Plan loop</text>
+<rect x="392" y="438" width="183" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="402" y="458.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >Chronos-Bolt forecasts</text>
+<path d="M578 453H594" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-dasharray="4 5"/><path d="M587 448L594 453L587 458" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="597" y="438" width="139" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="607" y="458.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >RC thermal model</text>
+<path d="M739 453H755" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-dasharray="4 5"/><path d="M748 448L755 453L748 458" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="758" y="438" width="109" height="30" rx="6" fill="#17181b" stroke="#393a40"/><text x="768" y="458.04" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#bdbfc5" text-anchor="start" >HiGHS solver</text>
+<rect x="284" y="486" width="640" height="40" rx="6" fill="#222327" stroke="#393a40"/>
+<text x="300" y="511" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f7f8f8" text-anchor="start" >Core</text>
+<text x="348" y="511" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#bdbfc5" text-anchor="start" >clock · event bus · state store · trace log · module registry · WebSocket hub</text>
+<rect x="968" y="60" width="200" height="122" rx="8" fill="#17181b" stroke="#393a40"/>
+<text x="984" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f7f8f8" text-anchor="start" >Web UI</text>
+<text x="984" y="109" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >React + Vite, seven</text>
+<text x="984" y="127" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >views, 3D house,</text>
+<text x="984" y="145" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >causal trace explorer</text>
+<rect x="968" y="194" width="200" height="104" rx="8" fill="#17181b" stroke="#393a40"/>
+<rect x="982" y="209" width="4" height="74" rx="2" fill="#c236a4"/>
+<text x="998" y="222" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f7f8f8" text-anchor="start" >In-browser audio</text>
+<text x="998" y="243" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >YAMNet + home head,</text>
+<text x="998" y="261" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >audio never leaves</text>
+<text x="998" y="279" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >the tab</text>
+<rect x="968" y="310" width="200" height="104" rx="8" fill="#17181b" stroke="#393a40"/>
+<text x="984" y="338" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f7f8f8" text-anchor="start" >Cloudflare Worker</text>
+<text x="984" y="359" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >static site, Gemini</text>
+<text x="984" y="377" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >for chat and fridge</text>
+<text x="984" y="395" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >photos</text>
+<rect x="968" y="426" width="200" height="112" rx="8" fill="#17181b" stroke="#393a40"/>
+<text x="984" y="454" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f7f8f8" text-anchor="start" >Offline replay</text>
+<text x="984" y="475" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >the same UI plays a</text>
+<text x="984" y="493" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >recorded day with</text>
+<text x="984" y="511" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#979aa1" text-anchor="start" >no engine at all</text>
+<path d="M940 112H964" stroke="#979aa1" stroke-width="1.5" fill="none"/><path d="M957 107L964 112L957 117" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 136H940" stroke="#979aa1" stroke-width="1.5" fill="none"/><path d="M947 131L940 136L947 141" stroke="#979aa1" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="952" y="100" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#979aa1" text-anchor="middle" >WS</text>
+<text x="952" y="156" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#979aa1" text-anchor="middle" >REST</text>
+<path d="M32 554H1168" stroke="#232428"/>
+<text x="32" y="588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#f7f8f8" text-anchor="start" >Every number on screen wears a badge saying where it came from</text>
+<rect x="560" y="568" width="126" height="28" rx="4" fill="#17181b" stroke="#979aa1"/>
+<text x="572" y="587" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#f7f8f8" text-anchor="start" >Live hardware</text>
+<text x="560" y="616" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#979aa1" text-anchor="start" >a real device on the network</text>
+<rect x="770" y="568" width="79" height="28" rx="4" fill="#17181b" stroke="#979aa1"/>
+<text x="782" y="587" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#f7f8f8" text-anchor="start" >Dataset</text>
+<text x="770" y="616" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#979aa1" text-anchor="start" >real recording, replayed</text>
+<rect x="980" y="568" width="95" height="28" rx="4" fill="#17181b" stroke="#979aa1" stroke-dasharray="3 3"/>
+<text x="992" y="587" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#f7f8f8" text-anchor="start" >Synthetic</text>
+<text x="980" y="616" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#979aa1" text-anchor="start" >simulated by the twin</text>
+</svg>

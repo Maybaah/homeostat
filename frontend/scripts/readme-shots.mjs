@@ -1,4 +1,5 @@
 // Captures the README screenshots and the hero clip from a running dev server (npm run dev).
+// The Senses shot in the README was taken with SHOTS_SEEK=16:20; the clip is turned into a GIF with ffmpeg.
 // Usage: node scripts/readme-shots.mjs [welcome home senses people metabolism hears hardware processes clip]
 import { chromium } from "playwright";
 import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
@@ -62,9 +63,6 @@ if (want("home")) {
     await page.getByRole("radio", { name: "Graph" }).click();
     await sleep(3000);
     await shot("home-graph");
-    await page.getByRole("radio", { name: "Plan" }).click();
-    await sleep(3000);
-    await shot("home-plan");
     await page.getByRole("radio", { name: "3D" }).click();
   });
 }
