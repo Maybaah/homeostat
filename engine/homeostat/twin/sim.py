@@ -19,7 +19,7 @@ MODULE = "twin.sim"
 SOURCE = DataSource(
     kind="synthetic",
     name="Homeostat activity-chain simulator",
-    note="LoadProfileGenerator-style seeded weekday; LPG itself was not run (see docs/decisions/foundation.md)",
+    note="LoadProfileGenerator-style seeded weekday; LPG itself was not run",
 )
 WINDOW = {"living": 1.0, "kitchen": 0.8, "bedroom": 0.9, "study": 0.7, "hall": 0.3, "landing": 0.3, "bathroom": 0.5}
 NOISE = {

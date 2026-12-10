@@ -5,7 +5,7 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 ## UK-DALE (NILM, owner: nilm agent)
 
 - **Dataset:** UK-DALE, Kelly & Knottenbelt, "The UK-DALE dataset, domestic appliance-level electricity demand and whole-house demand from five UK homes", Sci. Data 2:150007 (2015). Licence **CC BY 4.0**.
-- **Official source (unreachable 2026-12-05):** UKERC EDC `data.ukedc.rl.ac.uk` / CEDA `dap.ceda.ac.uk` (HTTP 500 and empty listings, 3 attempts). REFIT (Strathclyde Pure portal, CC BY 4.0) was also unreachable: Cloudflare bot challenge on every file (3 attempts). See `docs/decisions/nilm.md`.
+- **Official source (unreachable 2026-12-05):** UKERC EDC `data.ukedc.rl.ac.uk` / CEDA `dap.ceda.ac.uk` (HTTP 500 and empty listings, 3 attempts). REFIT (Strathclyde Pure portal, CC BY 4.0) was also unreachable: Cloudflare bot challenge on every file (3 attempts).
 - **Mirror used:** Hugging Face `nz00shuuuu/uk-dale-haystack` (CC BY 4.0), `signals/h{1,2,5}/m{N}.npy` + `.t.npy`: float32 watts and int64 unix-ns timestamps, a 1:1 export of the official `ukdale.h5` (source sha256 `5cb9c07ec0da0ac4cc9e1a6ee6a7ba76561f4fe4367e6de78addaa2a63432092`, 6.33 GB, pinned in the mirror's `source_manifest.json`). URL: https://huggingface.co/datasets/nz00shuuuu/uk-dale-haystack
 - **Second mirror (house 1 kettle only):** Hugging Face `SohamKarandikar-eaton/uk-dale-disaggregated-2017`, house 1 channel 10 (kettle) and channel 1, 2017-01-01 to 2017-04-26, 6 s. URL: https://huggingface.co/datasets/SohamKarandikar-eaton/uk-dale-disaggregated-2017
 - **Local path:** `data/raw/ukdale/` (git-ignored). Downloaded size **1.51 GB** (1,507,092,339 bytes) in under 2 minutes. `ml/nilm/prepare.py` aligns every meter to the house mains (6 s) into `data/raw/ukdale/prepared/h{1,2,5}.npz` and writes `data/raw/ukdale/checksums.json`.
@@ -130,7 +130,7 @@ Downloaded datasets live in `data/raw/<name>/` (git-ignored). Each owner appends
 | Wallhack1.8k | Zenodo 13950918, `wallhack1.8k.zip` | CC BY 4.0 | 135,133,863 B | md5 57a0b9baa3532e1172b25d756536071a | `data/raw/wallhack1.8k/` |
 | Intel Wi-Fi CSI Respiratory Sensing Dataset | Zenodo 20122379, the seven `CSI_complex1_aligned_fixedPiOffset_20MHz_*.csv` files | CC BY 4.0 | 49.1 MB total | md5 per file in the Zenodo record | `data/raw/intel-resp/` |
 | ESP32 through-wall presence (DP_LOS, DP_NLOS) | Zenodo 8021099 | CC BY 4.0 | 7.4 MB | md5 1dc93fae1800f93598eab74a4ebdd39e, f9b318d0e9b1531caf6938cffe961293 | `data/raw/esp32-dp/` (downloaded, not used) |
-| MM-Fi | Google Drive `1zDbhfH3BV-xCZVUHmK65EgVV1HMDEYcz` (E01-E04 zips, 19-22 GB each) | CC BY-NC 4.0 | not obtained (Drive quota exceeded, see docs/blockers/csi.md) | | `data/raw/mm-fi/` (index attempts only) |
+| MM-Fi | Google Drive `1zDbhfH3BV-xCZVUHmK65EgVV1HMDEYcz` (E01-E04 zips, 19-22 GB each) | CC BY-NC 4.0 | not obtained (Drive quota exceeded) | | `data/raw/mm-fi/` (index attempts only) |
 
 NTU-Fi Human-ID (2.8 GB) was skipped. Total CSI download about 5.3 GB in about 5 minutes of transfer, plus about
 20 minutes of failed MM-Fi range requests. `.mat` files are read with `scipy.io.loadmat` (v5 only, object arrays
@@ -138,7 +138,7 @@ dropped); no pickle is loaded anywhere. Prepared arrays: `data/raw/_csi_work/` (
 
 ## LoadProfileGenerator example results (twin, owner: foundation agent; not used)
 
-Downloaded 2026-12-05 while looking for a published LPG day; none of it drives the twin (see `docs/blockers/foundation.md`). Local path `data/raw/lpg/` (git-ignored), 18 MB.
+Downloaded 2026-12-05 while looking for a published LPG day; none of it drives the twin. Local path `data/raw/lpg/` (git-ignored), 18 MB.
 
 - `chr14/Results_CHH_13.zip`: https://www.loadprofilegenerator.de/results2/Results_CHH_13.zip, LPG 5.8.0 example result of CHR14 "3+ adults: couple both at work + senior at home", 2016, 1-minute household sum profiles (electricity, cold water, warm water). Licence: none stated for result files (the site's licence page covers the program: free use, link back to loadprofilegenerator.de). 9,077,124 bytes, sha256 `5f319009dcd4841f44ac911c9f0634834f45a177f3e8e0fcbb17ec591a09ed30`.
 - `chr14/CHR14_overview.pdf`: https://www.loadprofilegenerator.de/results2/Overview.CHR143adultsCouple.30-64years.bothatworkSeniorathome.pdf, report of the same run. 8,625,145 bytes, sha256 `e922c632495b56e39fee644747be07b457890ee06f2b6e598eddf904c5746891`.

@@ -33,8 +33,7 @@ and 15:00.
 </p>
 
 The chart is drawn from this repository's own history. Four scaffold commits predate the event; after it we only
-renamed the packages and wrote this README. The decisions taken during the night, and everything that could not be
-finished, are written down in [docs/build-log](docs/build-log/).
+renamed the packages and wrote this README.
 
 ## What it does
 
@@ -295,7 +294,7 @@ firmware/        ESP32 sketches (BLE scanner, CSI node, ESP32-CAM)
 tools/           demo_check.py, export-replay/, sim-devices/, always-on/
 ml/              training scripts behind the model cards
 data/            dataset notes (raw data is git-ignored)
-docs/            SPEC, API, DESIGN, the demo script, the build log, decisions and blockers per area
+docs/            SPEC, API, DESIGN, the view briefs and the demo script
 ```
 
 ## Team
